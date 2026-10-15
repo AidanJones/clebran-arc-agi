@@ -19,6 +19,18 @@ from .dsl.registry import PRIMITIVES, CONSTANTS, compatible
 
 Fragment = tuple  # tuple[Statement, ...] with holes
 
+# A2 — within-mutation sub-operator registry. The base weights mirror
+# the hard-coded probabilities in the legacy ``mutate`` method.
+_SUB_OPS = ("swap_fn", "mut_arg", "mut_grow", "mut_insert", "mut_delete", "mut_const")
+_SUB_OP_BASE_WEIGHTS = {
+    "swap_fn": 0.25,
+    "mut_arg": 0.25,
+    "mut_grow": 0.20,
+    "mut_insert": 0.10,
+    "mut_delete": 0.10,
+    "mut_const": 0.10,
+}
+
 
 class GenomeOps:
     def __init__(
@@ -29,6 +41,7 @@ class GenomeOps:
         p_higher_order: float = 0.25,
         abstractions: dict | None = None,
         p_abstraction: float = 0.2,
+        adaptive_sub_ops: bool = False,
     ):
         self.pool = [p for p in pool if p in PRIMITIVES]
         self.rng = rng
@@ -46,6 +59,28 @@ class GenomeOps:
             self._consts_by_type.setdefault(t, []).append(name)
         for v in self._consts_by_type.values():
             v.sort()
+        # A2 — adaptive within-mutation sub-operator selection. When
+        # enabled, the within-mutation choice among swap_fn / mut_arg /
+        # mut_grow / mut_insert / mut_delete / mut_const is re-weighted
+        # by an exponentially-decayed credit per sub-operator (the
+        # fraction of recent children that matched or improved on their
+        # parent), with a small floor so no sub-operator is starved. This
+        # is the A2 ("operator self-modification") arm: the lineage
+        # observes its own mutation history and re-weights the operators
+        # that are working. See `mutate_with_op` and `sub_op_credit`.
+        self.adaptive_sub_ops = adaptive_sub_ops
+        # sub_op_w[op] = exponentially-decayed win count; sub_op_n[op] =
+        # exponentially-decayed total count. Both are updated by
+        # `sub_op_credit(win)` and read by `sub_op_weight(op)`.
+        self.sub_op_w: dict[str, float] = {op: 0.0 for op in _SUB_OPS}
+        self.sub_op_n: dict[str, float] = {op: 0.0 for op in _SUB_OPS}
+        # Callback for shared credit (set by Lineage at
+        # construction when share_sub_op_credit=True). When set,
+        # ``sub_op_weight`` reads from the shared dict instead of
+        # ``self.sub_op_{w,n}``. ``sub_op_credit`` always writes to
+        # ``self.sub_op_{w,n}`` (per-task) — the Lineage also writes
+        # to the shared dict in ``step_generation``.
+        self._shared_credit_getter = None
 
     # ---------- callable-head resolution (primitive or abstraction) ----------
 
@@ -362,6 +397,11 @@ class GenomeOps:
     # ---------- mutation ----------
 
     def mutate(self, parent: Program) -> Program | None:
+        """Apply a single sub-operator to `parent`, return the child (or
+        None on failure). The sub-operator is chosen at random from
+        the base-weight distribution. For the adaptive variant (A2),
+        use ``mutate_with_op`` instead, which returns the chosen
+        sub-operator's name for credit assignment."""
         prog = Program(list(parent.statements))
         op = self.rng.random()
         if op < 0.25:
@@ -379,6 +419,102 @@ class GenomeOps:
         if not ok:
             return None
         return self.repair(prog)
+
+    # ---------- A2: adaptive within-mutation sub-operators ----------
+
+    def mutate_with_op(self, parent: Program) -> tuple[Program | None, str]:
+        """Same as ``mutate`` but with adaptive sub-operator selection
+        (A2 / roadmap §A2) and a return tuple of ``(child, sub_op)``.
+
+        ``sub_op`` is the name of the sub-operator that was *attempted*
+        (e.g. ``"swap_fn"``, ``"mut_grow"``). When the chosen sub-op is
+        not applicable (e.g. ``mut_grow`` on a max-length program),
+        the available set is built from the parent's state and one
+        is picked. If the chosen sub-op fails (e.g. the parent has no
+        eligible statement to mutate), the returned ``child`` is
+        ``None`` and ``sub_op`` is the chosen one — the caller can
+        still credit the operator (a *failure* is information: the
+        operator doesn't work on this state).
+
+        The sub-operator weights are exponentially-decayed win rates
+        over recent children, floored at 2% so no operator is starved.
+        On a cold start, the base weights (matching the hard-coded
+        ones in ``mutate``) are used until each operator has at least
+        5 samples.
+        """
+        prog = Program(list(parent.statements))
+        # Build the set of *applicable* sub-operators from the parent's
+        # state. Operators not in the set are skipped so we never
+        # choose them (e.g. ``mut_grow`` on a max-length program).
+        avail = ["swap_fn", "mut_arg", "mut_const"]
+        if len(prog.statements) < self.max_len:
+            avail.extend(["mut_grow", "mut_insert"])
+        if len(prog.statements) > 1:
+            avail.append("mut_delete")
+        # Pick the sub-operator with adaptive weights (or uniform
+        # random for the cold start, before enough samples).
+        if self.adaptive_sub_ops:
+            weights = [self.sub_op_weight(op) for op in avail]
+        else:
+            weights = [1.0] * len(avail)
+        sub_op = self.rng.choices(avail, weights=weights, k=1)[0]
+        # Map sub_op name → method on this class. The legacy
+        # methods are named ``_mut_swap_fn``, ``_mut_arg``,
+        # ``_mut_grow``, ``_mut_insert``, ``_mut_delete``,
+        # ``_mut_const``. Most start with ``_mut_``; ``swap_fn``
+        # is the odd one (it became a sub-op of ``mutate`` but
+        # kept the ``_mut_swap_fn`` method name). Direct dispatch:
+        method = {
+            "swap_fn":   self._mut_swap_fn,
+            "mut_arg":   self._mut_arg,
+            "mut_grow":  self._mut_grow,
+            "mut_insert": self._mut_insert,
+            "mut_delete": self._mut_delete,
+            "mut_const":  self._mut_const,
+        }[sub_op]
+        ok = method(prog)
+        if not ok:
+            return None, sub_op
+        child = self.repair(prog)
+        return child, sub_op
+
+    def sub_op_weight(self, sub_op: str) -> float:
+        """Adaptive weight for a within-mutation sub-operator. The
+        weight is the operator's exponentially-decayed win rate
+        (fraction of recent children that matched or improved on
+        their parent) scaled by the operator's base weight and
+        floored at 2% so no operator is starved.
+
+        On a cold start (n < 5 samples), the base weight from
+        ``_SUB_OP_BASE_WEIGHTS`` is returned unchanged.
+
+        When the lineage has ``share_sub_op_credit=True``, the
+        shared credit dict is used instead of the per-task one
+        (via the ``_shared_credit_getter`` callback set by the
+        Lineage at construction).
+        """
+        base = _SUB_OP_BASE_WEIGHTS[sub_op]
+        # Read from the shared credit dict if sharing is enabled.
+        if self._shared_credit_getter is not None:
+            w, n = self._shared_credit_getter(sub_op)
+        else:
+            w, n = self.sub_op_w[sub_op], self.sub_op_n[sub_op]
+        if n < 5:
+            return base
+        win_rate = w / n
+        # Scale: when win_rate = 0.5 (random), weight = base. When
+        # win_rate > 0.5, weight > base. When win_rate < 0.5, weight
+        # < base (but floored at 0.02). This is the A2 "self-
+        # modification" of the operator pool.
+        return max(0.02, base * (1.0 + win_rate - 0.5))
+
+    def sub_op_credit(self, sub_op: str, win: bool, decay: float = 0.99) -> None:
+        """Update the exponentially-decayed credit for a within-
+        mutation sub-operator. ``win`` is True iff the child
+        matched or improved on its parent's fitness key. Decay
+        defaults to 0.99 (so the lookback is ~100 samples)."""
+        self.sub_op_n[sub_op] = self.sub_op_n[sub_op] * decay + 1.0
+        self.sub_op_w[sub_op] = self.sub_op_w[sub_op] * decay + (1.0 if win else 0.0)
 
     def _mut_swap_fn(self, prog: Program) -> bool:
         pos = self.rng.randrange(len(prog.statements))

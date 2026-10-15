@@ -19,7 +19,7 @@ from .data.loader import Task
 from .dsl.program import Program, Statement
 from .dsl.registry import CONSTANTS, PRIMITIVES
 from .fitness import Evaluator, Fitness
-from .genome import GenomeOps, Fragment
+from .genome import GenomeOps, Fragment, _SUB_OPS
 from .dsl.abstraction import mine_compressing
 
 
@@ -139,6 +139,8 @@ class Lineage:
         lam_mdl: float = 1.05,
         evaluator: Evaluator | None = None,
         fitness_mode: str = "accuracy",
+        adaptive_sub_ops: bool = False,
+        share_sub_op_credit: bool = True,
     ):
         self.lineage_id = lineage_id
         self.rng = random.Random(seed)  # lineage-level (library picks)
@@ -161,10 +163,46 @@ class Lineage:
         # whether it runs in isolation or interleaved with other tasks —
         # isolation probes then predict full-run behavior exactly
         self.rngs = {tid: random.Random(f"{seed}:{tid}") for tid in tasks}
+        # A2 — adaptive sub-operator selection. Each task keeps its own
+        # ``GenomeOps`` (so library picks are per-task), but the
+        # *sub-operator credit* is optionally shared across tasks
+        # (so a sub-op that fails on task A and succeeds on task B gets
+        # the right combined credit). The shared credit lives in
+        # ``self.shared_sub_op_{w,n}``; per-task ``GenomeOps`` reads
+        # from the shared dict for weights when ``share_sub_op_credit``
+        # is True, and from its own dict otherwise. The legacy
+        # behaviour (no sharing) is preserved by setting
+        # ``share_sub_op_credit=False``.
+        self.share_sub_op_credit = share_sub_op_credit
+        self.adaptive_sub_ops = adaptive_sub_ops
+        if share_sub_op_credit:
+            self.shared_sub_op_w: dict[str, float] = {
+                op: 0.0 for op in _SUB_OPS
+            }
+            self.shared_sub_op_n: dict[str, float] = {
+                op: 0.0 for op in _SUB_OPS
+            }
+        else:
+            self.shared_sub_op_w = None
+            self.shared_sub_op_n = None
         self.ops_by_task = {
-            tid: GenomeOps(pool, self.rngs[tid], abstractions=self.abstractions)
+            tid: GenomeOps(pool, self.rngs[tid],
+                           abstractions=self.abstractions,
+                           adaptive_sub_ops=adaptive_sub_ops)
             for tid in tasks
         }
+        # A2 — when share_sub_op_credit is enabled, install a
+        # callback on each per-task GenomeOps that reads the
+        # shared credit dict. The Lineage also writes to the
+        # shared dict in ``step_generation`` (per the credit
+        # assignment block below) so all tasks converge to the
+        # same per-sub-operator weights.
+        if share_sub_op_credit:
+            def _getter(sub_op):
+                return (self.shared_sub_op_w[sub_op],
+                        self.shared_sub_op_n[sub_op])
+            for gops in self.ops_by_task.values():
+                gops._shared_credit_getter = _getter
         self.ops = GenomeOps(pool, self.rng, abstractions=self.abstractions)
         # own copy: add_task (received curriculum tasks) mutates this, and the
         # same dict is shared across lineages by the orchestrator
@@ -550,14 +588,39 @@ class Lineage:
                 child, used_frag, op, parent_key = (
                     self.ops_by_task[tid].random_program(), False, None, None
                 )
+                sub_op = None
             else:
-                child, used_frag, op, parent_key = self._make_child(pop, inds)
+                result = self._make_child(pop, inds)
+                if len(result) == 5:
+                    child, used_frag, op, parent_key, sub_op = result
+                else:
+                    child, used_frag, op, parent_key = result
+                    sub_op = None
             if child is None:
                 continue
             fit = self.evaluator.evaluate_for_mode(child, task)
             next_gen.append(Individual(child, fit, from_fragment=used_frag))
             if op is not None:
                 pop.op_credit(op, fit.key >= parent_key)
+            # A2 — adaptive sub-operator credit. The sub_op is the
+            # within-mutation sub-operator that was attempted
+            # (e.g. ``swap_fn``). A *failure* (child is None) is
+            # already handled above; here we credit the sub_op
+            # based on whether the *child* matched/improved the
+            # parent. The shared credit dict (if enabled) gets
+            # the same update so other tasks see the same
+            # sub-operator weights.
+            if sub_op is not None and parent_key is not None:
+                gops = self.ops_by_task[tid]
+                gops.sub_op_credit(sub_op, fit.key >= parent_key)
+                if self.shared_sub_op_w is not None:
+                    self.shared_sub_op_n[sub_op] = (
+                        self.shared_sub_op_n[sub_op] * 0.99 + 1.0
+                    )
+                    self.shared_sub_op_w[sub_op] = (
+                        self.shared_sub_op_w[sub_op] * 0.99
+                        + (1.0 if fit.key >= parent_key else 0.0)
+                    )
         pop.individuals = next_gen
         self._sort(pop)
         for ind in pop.individuals[:5]:
@@ -633,6 +696,16 @@ class Lineage:
                 max(a.fit.key, b.fit.key),
             )
         parent = self._tournament(inds, rng)
+        if self.adaptive_sub_ops:
+            child, sub_op = gops.mutate_with_op(parent.prog)
+            # Stash the sub_op on a transient attribute so the
+            # caller (``step_generation``) can credit it after
+            # evaluation. We can't return it through the existing
+            # 4-tuple cleanly, so we wrap it as a 5-tuple
+            # opportunistically — but only when adaptive_sub_ops is
+            # enabled (to keep the legacy contract for B5).
+            return (child, parent.from_fragment, op, parent.fit.key,
+                    sub_op)
         child = gops.mutate(parent.prog)
         return child, parent.from_fragment, op, parent.fit.key
 
