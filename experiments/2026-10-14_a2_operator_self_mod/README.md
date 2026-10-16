@@ -58,6 +58,28 @@ done
 uv run python -m scripts.aggregate_a2
 ```
 
+## Resume
+
+Each `run_single` writes a `logs/<run_name>.ckpt.pkl` at the end of
+every epoch with a pickle of the full mutable state (Lineage,
+Evaluator, scheduler RNG, epoch counter). On startup the runner
+auto-loads a matching checkpoint and continues from the next epoch;
+if none is found (or its version / identity doesn't match), it starts
+fresh. A successful run clears its own checkpoint at the end so a
+later run with the same arm/seed/budget doesn't accidentally inherit
+it.
+
+```sh
+# Resume an interrupted run (default behaviour):
+uv run python -m clebran.baselines.b5_a2 --seed 4 --budget 1000000
+
+# Force a clean restart even if a checkpoint exists:
+uv run python -m clebran.baselines.b5_a2 --seed 4 --budget 1000000 --fresh
+```
+
+The atomic-write checkpoint (temp file + rename) means a SIGKILL
+mid-write can't leave a half-written file that fails to unpickle.
+
 ## Frozen data
 
 * B5A2 logs: `logs/b5a2_seed{1..5}.jsonl`.

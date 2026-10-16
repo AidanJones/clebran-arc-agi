@@ -3,10 +3,21 @@
 Compute unit: candidate-evaluations, metered by Evaluator. Every arm gets
 `budget` total evaluations; the §8.1-stage-3 audit checks the arms landed
 within ±1% of each other.
+
+Resume support (`Checkpoint`): every runner that wants to be resumable
+writes one ``logs/<run_name>.ckpt.pkl`` per epoch with a pickle of the
+full mutable state (Lineage, Evaluator, scheduler RNG, epoch counter).
+On startup, the runner tries to load a matching checkpoint; if found,
+it restores the state and continues from the next epoch. If the
+checkpoint is missing, stale (different arm/seed/budget/version), or
+corrupt, the runner starts clean. Pass ``--fresh`` to skip the load and
+overwrite any existing checkpoint.
 """
 from __future__ import annotations
 
 import json
+import os
+import pickle
 import time
 from pathlib import Path
 
@@ -15,6 +26,11 @@ from ..dsl.solver_parse import parse_all_solvers
 from ..subset import load_subset, active_subset_path, SUBSET_PATH
 
 LOG_DIR = REPO_ROOT / "logs"
+
+# Checkpoint schema version. Bump if Lineage / Evaluator / random.Random
+# serialization changes incompatibly. The ``load`` method refuses any
+# checkpoint whose version doesn't match, forcing a clean restart.
+CHECKPOINT_VERSION = 1
 
 
 def run_prefix() -> str:
@@ -43,10 +59,20 @@ def subset_pool() -> list[str]:
 
 
 class RunLog:
-    def __init__(self, run_name: str):
+    """Append-only JSONL audit log for a runner.
+
+    By default the log is truncated on open (fresh run). When ``resume``
+    is True, the log is opened in append mode and the existing events
+    are preserved; the caller is expected to follow up with a
+    ``{"event": "resume", ...}`` record so the audit trail shows where
+    the run was picked up from.
+    """
+
+    def __init__(self, run_name: str, *, resume: bool = False):
         LOG_DIR.mkdir(exist_ok=True)
         self.path = LOG_DIR / f"{run_name}.jsonl"
-        self._fh = self.path.open("w")
+        mode = "a" if resume else "w"
+        self._fh = self.path.open(mode)
         self.t0 = time.time()
 
     def write(self, record: dict) -> None:
@@ -56,3 +82,111 @@ class RunLog:
 
     def close(self) -> None:
         self._fh.close()
+
+
+class Checkpoint:
+    """Per-epoch checkpoint for resumable long-running arms.
+
+    Lifecycle:
+
+    * Instantiate at the top of ``run_single`` with the run's identity
+      (arm, seed, budget) and ``run_name``.
+    * Call ``load()`` to attempt restore. Returns the loaded state dict
+      on success or ``None`` if there is no usable checkpoint.
+    * After each epoch's JSONL ``epoch`` event, call ``save()`` with
+      the current mutable state. The write is atomic (temp file +
+      rename) so a SIGKILL mid-write can never produce a half-written
+      checkpoint that loads as garbage.
+    * After the final ``summary`` event, call ``clear()`` to remove the
+      checkpoint (a successful run should not leave a stale checkpoint
+      that the next run accidentally loads).
+
+    The state dict has the shape::
+
+        {
+            "version": 1,
+            "arm": "B5A2",
+            "seed": 4,
+            "budget": 1000000,
+            "epoch": 57,
+            "evaluations": 371776,
+            "lineage": <Lineage instance>,
+            "evaluator": <Evaluator instance>,
+            "sched_rng_state": random.Random.getstate() tuple,
+        }
+
+    Stale-checkpoint rules: ``load`` refuses if ``version`` doesn't
+    match, or if ``arm``/``seed``/``budget`` don't match the caller's
+    identity, or if the file is corrupt (pickle.load raises). In every
+    refusal case the runner falls back to a clean restart and silently
+    overwrites the stale checkpoint on the next ``save``.
+    """
+
+    def __init__(self, run_name: str, arm: str, seed: int, budget: int):
+        self.path = LOG_DIR / f"{run_name}.ckpt.pkl"
+        self.arm = arm
+        self.seed = seed
+        self.budget = budget
+
+    def load(self) -> dict | None:
+        if not self.path.exists():
+            return None
+        try:
+            with open(self.path, "rb") as f:
+                state = pickle.load(f)
+        except Exception:
+            # Corrupt or class-schema-incompatible pickle. Drop it
+            # silently — the runner is about to overwrite it anyway.
+            return None
+        if not isinstance(state, dict):
+            return None
+        if state.get("version") != CHECKPOINT_VERSION:
+            return None
+        if state.get("arm") != self.arm:
+            return None
+        if state.get("seed") != self.seed:
+            return None
+        if state.get("budget") != self.budget:
+            return None
+        return state
+
+    def save(
+        self,
+        *,
+        lineage,
+        evaluator,
+        sched_rng,
+        epoch: int,
+    ) -> None:
+        state = {
+            "version": CHECKPOINT_VERSION,
+            "arm": self.arm,
+            "seed": self.seed,
+            "budget": self.budget,
+            "epoch": epoch,
+            "evaluations": evaluator.evaluations,
+            "lineage": lineage,
+            "evaluator": evaluator,
+            "sched_rng_state": sched_rng.getstate(),
+        }
+        # Atomic write: write to temp file, then rename. SIGKILL
+        # mid-write leaves the previous (or no) checkpoint intact
+        # rather than a half-written file that fails to unpickle.
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        try:
+            with open(tmp, "wb") as f:
+                pickle.dump(state, f, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, self.path)
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+
+    def clear(self) -> None:
+        """Remove the checkpoint after a successful run."""
+        try:
+            self.path.unlink()
+        except FileNotFoundError:
+            pass

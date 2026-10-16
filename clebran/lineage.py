@@ -123,6 +123,24 @@ class Population:
         self.op_wins[op] += 1 if win else 0
 
 
+class _SharedCreditGetter:
+    """Picklable callable that lets each per-task GenomeOps read the
+    Lineage-level shared sub-operator credit. Replaces the closure that
+    used to live inside ``Lineage.__init__`` — a closure is unpicklable,
+    so the Lineage (and therefore the whole checkpoint) couldn't be
+    serialized for resume. The instance holds plain references to the
+    shared ``w`` / ``n`` dicts; pickle's memoization preserves identity
+    so all GenomeOps share the same Lineage-level credit after restore."""
+    __slots__ = ("w", "n")
+
+    def __init__(self, w: dict, n: dict):
+        self.w = w
+        self.n = n
+
+    def __call__(self, sub_op: str) -> tuple[float, float]:
+        return (self.w[sub_op], self.n[sub_op])
+
+
 class Lineage:
     def __init__(
         self,
@@ -198,11 +216,11 @@ class Lineage:
         # assignment block below) so all tasks converge to the
         # same per-sub-operator weights.
         if share_sub_op_credit:
-            def _getter(sub_op):
-                return (self.shared_sub_op_w[sub_op],
-                        self.shared_sub_op_n[sub_op])
+            getter = _SharedCreditGetter(
+                self.shared_sub_op_w, self.shared_sub_op_n
+            )
             for gops in self.ops_by_task.values():
-                gops._shared_credit_getter = _getter
+                gops._shared_credit_getter = getter
         self.ops = GenomeOps(pool, self.rng, abstractions=self.abstractions)
         # own copy: add_task (received curriculum tasks) mutates this, and the
         # same dict is shared across lineages by the orchestrator

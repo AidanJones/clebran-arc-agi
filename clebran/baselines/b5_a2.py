@@ -47,7 +47,7 @@ import random
 
 from ..fitness import Evaluator
 from ..lineage import Lineage
-from .common import RunLog, run_prefix, subset_pool, subset_tasks
+from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
 
 
 def run_single(
@@ -61,6 +61,7 @@ def run_single(
     mine_every: int = 5,
     adaptive_sub_ops: bool = True,
     share_sub_op_credit: bool = True,
+    fresh: bool = False,
 ) -> dict:
     """Run the B5+A2 arm on the frontier subset for a single seed.
 
@@ -72,38 +73,71 @@ def run_single(
       shared across tasks so all tasks converge to the same
       per-sub-op weights (a sub-op that fails on one task and
       succeeds on another gets the right combined credit).
+
+    Resume support: by default the runner looks for
+    ``logs/<run_name>.ckpt.pkl`` matching this arm/seed/budget and
+    restores the full mutable state if found, continuing from the next
+    epoch. Pass ``fresh=True`` to skip the load and start clean (any
+    existing checkpoint is overwritten on the first epoch). A successful
+    run clears its own checkpoint at the end.
     """
-    tasks = subset_tasks()
-    pool = subset_pool()
-    ev = Evaluator()
-    lin = Lineage(
-        lineage_id=f"{arm.lower()}-s{seed}",
-        pool=pool,
-        tasks=tasks,
-        seed=seed,
-        pop_size=pop_size,
-        evaluator=ev,
-        p_fragment=p_fragment,
-        adaptive_sub_ops=adaptive_sub_ops,
-        share_sub_op_credit=share_sub_op_credit,
-    )
     if run_name is None:
         prefix = run_prefix()
         log_name = f"{prefix}{arm.lower()}_seed{seed}"
     else:
         log_name = run_name
-    log = RunLog(log_name)
-    log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
-               "pool_size": len(pool), "pop_size": pop_size,
-               "self_mine": self_mine, "adaptive_sub_ops": adaptive_sub_ops,
-               "share_sub_op_credit": share_sub_op_credit})
 
-    # First seeding — standard phase-1 closure.
-    for tid in tasks:
-        lin.seed_population(tid)
+    ckpt = Checkpoint(log_name, arm=arm, seed=seed, budget=budget)
+    state = None if fresh else ckpt.load()
 
-    sched_rng = random.Random(seed + 777)
-    epoch = 0
+    tasks = subset_tasks()
+    pool = subset_pool()
+
+    if state is not None:
+        # --- Resume: restore everything and skip seeding + start event.
+        lin = state["lineage"]
+        ev = state["evaluator"]
+        epoch = state["epoch"]
+        sched_rng = random.Random(seed + 777)
+        sched_rng.setstate(state["sched_rng_state"])
+        log = RunLog(log_name, resume=True)
+        log.write({
+            "event": "resume",
+            "arm": arm, "seed": seed, "budget": budget,
+            "from_epoch": epoch,
+            "from_evals": state["evaluations"],
+        })
+        log.write({
+            "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
+            "solved": len(lin.solved_tasks()),
+        })
+    else:
+        # --- Fresh start.
+        ev = Evaluator()
+        lin = Lineage(
+            lineage_id=f"{arm.lower()}-s{seed}",
+            pool=pool,
+            tasks=tasks,
+            seed=seed,
+            pop_size=pop_size,
+            evaluator=ev,
+            p_fragment=p_fragment,
+            adaptive_sub_ops=adaptive_sub_ops,
+            share_sub_op_credit=share_sub_op_credit,
+        )
+        log = RunLog(log_name)
+        log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
+                   "pool_size": len(pool), "pop_size": pop_size,
+                   "self_mine": self_mine, "adaptive_sub_ops": adaptive_sub_ops,
+                   "share_sub_op_credit": share_sub_op_credit})
+
+        # First seeding — standard phase-1 closure.
+        for tid in tasks:
+            lin.seed_population(tid)
+
+        sched_rng = random.Random(seed + 777)
+        epoch = 0
+
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -146,6 +180,10 @@ def run_single(
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
         })
+        # Persist the full mutable state for resume. Atomic write
+        # via Checkpoint.save so a SIGKILL mid-write never leaves a
+        # half-written checkpoint that fails to unpickle.
+        ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch)
 
     solved = lin.solved_tasks()
     test_exact = sum(
@@ -177,6 +215,10 @@ def run_single(
             "w": dict(lin.shared_sub_op_w),
             "n": dict(lin.shared_sub_op_n),
         })
+    # Successful run: a stale checkpoint would shadow the next
+    # fresh run that happens to share the same arm/seed/budget.
+    ckpt.clear()
+    log.close()
     return summary
 
 
@@ -192,6 +234,9 @@ def main() -> int:
     ap.add_argument("--no-share", action="store_true",
                     help="Disable cross-task credit sharing "
                          "(per-task credit only)")
+    ap.add_argument("--fresh", action="store_true",
+                    help="Ignore any existing checkpoint and start "
+                         "a clean run (overwrites the checkpoint).")
     args = ap.parse_args()
     summary = run_single(
         seed=args.seed,
@@ -200,6 +245,7 @@ def main() -> int:
         self_mine=not args.no_self_mine,
         adaptive_sub_ops=not args.no_adaptive,
         share_sub_op_credit=not args.no_share,
+        fresh=args.fresh,
     )
     print()
     print(f"B5+A2 (seed={args.seed}, budget={args.budget}):")
