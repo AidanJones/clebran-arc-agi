@@ -133,8 +133,10 @@ mechanism is the v1 design's most likely failure mode.
   A3 null) + 1 (A2 positive) = a discovery mechanism that
   works. Scale up to 4M × 20 seeds to confirm.
 * **If null (B5A2 ≈ B5):** A2 is a no-op. The discovery-
-  bottleneck menu is 0-for-5 at 1M. Per paper 4, the right
-  next move is a new substrate (ARCTraj, ARC-AGI-3).
+  bottleneck menu is 0-for-6 of 7 items at 1M (#1–#4 closed
+  2026-09-24, #5 closed via A1 + A3, #6 closed via A2). Per
+  paper 4, after #7 the right next move is a new substrate
+  (ARCTraj, ARC-AGI-3).
 * **If negative (B5A2 < B5):** A2 actively hurts — the
   shared credit averages across tasks in a way that's worse
   than no sharing. v2 would be per-task-only credit, or a
