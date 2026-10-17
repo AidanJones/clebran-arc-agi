@@ -74,9 +74,12 @@ heterogeneous fitness (B5-strongmdl, λ = 1.5) — **null**
 **null** (`experiments/2026-09-24_novelty_search/`): finds exactly the
 6 easy tasks B5-1M also finds (100% overlap, 0 unique-to-novelty),
 mean solves 2.0 vs B5-1M 10.2, novelty degenerates in evolution phase.
-The menu is **0-for-4 at 1M × 5 seeds**. **#5 onward are un-started** —
-the structural-change bet (learned L1 as proposer, operator
-self-modification, L3 evoker; see [roadmap §A](roadmap.md)).
+The four-axis attacks close the menu at **0-for-4 at 1M × 5 seeds** on
+2026-09-24. **#5 onward are the structural-change bet** — adding a new
+dimension the lineage can search. As of 2026-10-16, #5 (A1 + A3 L1
+attempts, both null) and #6 (A2 operator self-modification, null) have
+also closed; the menu is **0-for-6 of 7 items**, with **#7 (L3 evoker)
+as the only remaining bet** (see [roadmap §A](roadmap.md)).
 
 ## Headline
 
@@ -437,18 +440,20 @@ with [cost.txt](experiments/2026-08-30_b5d_4m/cost.txt),
 [library.txt](experiments/2026-08-30_b5d_4m/library.txt), and
 [dream_split.txt](experiments/2026-08-30_b5d_4m/dream_split.txt).
 
-## Discovery-bottleneck menu 1M pilots (2026-09-24) — #1, #2, #3, #4 all null
+## Discovery-bottleneck menu 1M pilots (2026-09-24 → 2026-10-16) — #1–#6 all null, #7 (L3 evoker) is the only remaining bet
 
 The transport side of clebran is solved (Paper 1: B5 is 7–10× more
 cost-efficient than every multi-agent arm, +0.85 SE-significant vs the
 recovered-primitive channel; dreaming builds libraries 2×/13×/124× richer
 than B5 at 4M). The discovery side is the open problem: every arm in the
 rig runs the same DSL, the same interpreter, the same pure-outcome fitness,
-on the same 30 frontier tasks. **Four concrete attacks on the
-discovery-bottleneck menu (the README's "the open problem") returned null
-at 1M × 5 seeds each.** Each was chosen for a different reason (a
+on the same 30 frontier tasks. **Six concrete attacks on the
+discovery-bottleneck menu (the README's "the open problem") have returned
+null at 1M × 5 seeds each.** Each was chosen for a different reason (a
 different *axis* of the rig), so the menu returns *one null at a time*,
-not the same null four times. Focused paper at
+not the same null six times. The seventh and last bet — the L3 evoker,
+the world-modeling capstone — is the only item still on the menu.
+Focused paper at
 [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
 
 ### #1 Failure-mode dreaming — null at 1M (B5D-NM-cons, B5D-NM-aggr)
@@ -537,22 +542,23 @@ None of the three mechanisms expanded B5's frontier at 1M:
 | 2 | heterogeneous fitness | change the *fitness signal* (parsimony pressure) | null | stronger MDL → mild regression; produces *shorter*, not *more compositional*, programs |
 | 3 | task-subset specialization | change *what the lineage searches on* (subset) | null | hard set out of reach; random subset gain = compute |
 | 4 | novelty search (B5N) | change the *objective* (behavioral diversity) | null | finds the same 6 easy tasks B5-1M also finds (100% overlap); novelty-as-objective degenerates |
+| 5 | learned L1 as proposer (A1: B5L1, A3: B5L1P) | add a *new primitive distribution* (substrate) | null | A1: −0.40 frontier, A3: −0.20 frontier; both within noise; neither expands B5's reach |
+| 6 | operator self-modification (B5A2) | add a *new operator pool* (substrate) | null | +0.20 on every metric (frontier, evo, test-exact); within SE = 0.51; per-seed reshuffling, no frontier expansion |
 
-The four attack the same search space from four different angles:
-practice pool, fitness signal, task pool, **objective**. All four
-return null at 1M. The cheapest reading is that **no mechanism
-operating *inside* the current DSL/interpreter/fitness on the current
-30-task frontier will expand B5's reach at 1M, regardless of which
-axis you vary.** The next bets in the menu — learned L1 as proposer
-(#5, programmatic L1), operator self-modification (#6, learning to
-learn), L3 evoker (#7, 9f.4 world-modeling capstone) — all attack the
-problem by adding a *new dimension* the lineage can search (a new
-primitive distribution, a new operator pool, a new world model),
-rather than redistributing budget across the same DSL. **The
-structural-change bet is now the dominant remaining strategy on this
-rig.** If #5–#7 also return null, the menu closes and the project's
-natural next move is to bring in a genuinely new substrate (ARCTraj,
-ARC-AGI-3) — not to keep attacking the same DSL with new mechanisms.
+The six attack the same search space from six different angles:
+practice pool, fitness signal, task pool, **objective**, primitive
+distribution, and operator pool. All six return null at 1M. The
+cheapest reading is that **no mechanism operating *inside* the current
+DSL/interpreter/fitness on the current 30-task frontier will expand
+B5's reach at 1M, regardless of which axis you vary — and adding a
+*new dimension* the lineage can search (a learned L1, a self-modifying
+operator pool) also does not help on the current rig.** The last
+remaining bet — the L3 evoker (#7, 9f.4 world-modeling capstone) —
+attacks the problem by adding a *new world model* the lineage can
+search, rather than redistributing budget across the same DSL. **If
+#7 also returns null, the menu closes and the project's natural next
+move is to bring in a genuinely new substrate (ARCTraj, ARC-AGI-3) —
+not to keep attacking the same DSL with new mechanisms.**
 
 *Artifacts:* the four pilots are frozen at
 [`experiments/2026-08-31_b5d_nm_1m/`](experiments/2026-08-31_b5d_nm_1m/),

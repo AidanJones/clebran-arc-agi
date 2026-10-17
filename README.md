@@ -2,7 +2,7 @@
 
 *clebran* (Welsh: to chatter, to gossip) — gossip protocols for divergent program evolution. Multiple populations of DSL programs evolve under pure reward on ARC-AGI-1 tasks, diverge into different solution strategies, and pass fragments of "what works" to each other through a deliberately narrow communication channel. The experiment tests whether that constrained gossip preserves better abstractions than isolation, ensembling, or unconstrained sharing — at matched compute, with baselines strong enough that a null result is trustworthy.
 
-The full design is in [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md). **What the experiment found: [FINDINGS.md](FINDINGS.md).** What has been done, structured by topic: [STATUS.md](STATUS.md). Open work with hypothesis / expected payoff: [roadmap.md](roadmap.md). **The papers: [papers/](papers/README.md)** — one focused paper per set of experiments (paper 1: communication cost; paper 2: how you learned it; paper 3: world modeling; paper 4: discovery-bottleneck 0-for-4) plus a combined summary at `papers/00-combined/`.
+The full design is in [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md). **What the experiment found: [FINDINGS.md](FINDINGS.md).** What has been done, structured by topic: [STATUS.md](STATUS.md). Open work with hypothesis / expected payoff: [roadmap.md](roadmap.md). **The papers: [papers/](papers/README.md)** — one focused paper per set of experiments (paper 1: communication cost; paper 2: how you learned it; paper 3: world modeling; paper 4: discovery-bottleneck 0-for-6 of 7) plus a combined summary at `papers/00-combined/`.
 
 > **Headline result.** At matched compute on ARC, a single population that mines its own solutions into a growing abstraction library (a DreamCoder/Stitch-style central learner, arm **B5**) *significantly* outperforms divergent lineages communicating over a constrained channel (B6): `B5 2.65 > B0 2.25 > B7≈B6 1.8 > B2 1.6 > B1 1.45` evolution-phase solves; B6−B5 = −0.85 (~2.2 se, the only significant comparison). The central hypothesis is not supported — the strongest control wins. A trustworthy negative result, which is exactly what the baselines were built to make believable.
 
@@ -42,15 +42,19 @@ The full design is in [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md). **Wh
   positive on starved GP (500K-1M, ties B5 with 1 unique task) and
   *null at scale* (4M, 20 seeds: 12.45 ± 1.15 vs 12.35 ± 0.99,
   mean delta −0.10, t = 0.26). (Paper 3.)
-- **Discovery bottleneck — the open problem.** Four pre-registered
+- **Discovery bottleneck — the open problem.** Six pre-registered
   attacks on the central library's reach (failure-mode dreaming,
-  heterogeneous fitness, task-subset specialization, novelty search)
-  return null at 1M × 5 seeds. The discovery-bottleneck menu is
-  **0-for-4**: *no mechanism operating inside the current
+  heterogeneous fitness, task-subset specialization, novelty search,
+  learned L1 as proposer, operator self-modification) return null at
+  1M × 5 seeds. The discovery-bottleneck menu is **0-for-6 of 7**:
+  *no mechanism operating inside the current
   DSL/interpreter/fitness on this frontier will expand B5's reach at
-  1M, regardless of which axis you vary*. The remaining bets (learned
-  L1 as proposer #5, operator self-modification #6, L3 evoker #7) all
-  change the *substrate* — they are the structural-change bet. (Paper 4.)
+  1M, regardless of which axis you vary, and adding a new dimension
+  the lineage can search (a learned L1, a self-modifying operator
+  pool) also does not help.* The only remaining bet is the L3 evoker
+  (#7, world-modeling capstone). After it — regardless of outcome —
+  the natural next move is a genuinely new substrate (ARCTraj,
+  ARC-AGI-3). (Paper 4.)
 - **What's next.** See [roadmap.md](roadmap.md) for the open work,
   organised by research strand with hypothesis and expected payoff for
   each.
@@ -135,16 +139,19 @@ Each is a mechanism for an *individual* lineage to find something
 genuinely new, distinct from its prior. After discovery, the existing
 transport machinery can carry it.
 
-**Menu status (2026-09-24):** #1, #2, #3, #4 have been run at 1M × 5
-seeds and all returned **null** — **0-for-4 at 1M**, across four
-different axes (practice pool, fitness signal, task pool, objective).
-See [STATUS.md §F](STATUS.md) for the four pilots' results, the
-discovery-bottleneck pattern, and frozen data pointers; the focused
-paper is at [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
-**#5 onward are un-started.** The discovery-bottleneck menu is now
-the structural-change bet — each remaining item tests whether
-adding a *new dimension* (a new primitive distribution, a new operator
-pool, a new world model) can expand B5's reach.
+**Menu status (2026-10-16):** #1–#6 have been run at 1M × 5 seeds and
+all returned **null** — **0-for-6 of 7 at 1M**. The four-axis attacks
+(#1–#4: practice pool, fitness signal, task pool, objective) closed
+on 2026-09-24. The structural-change bet (#5: learned L1 as proposer
+via A1 + A3 attempts, #6: operator self-modification via A2) also
+closed null. **#7 (L3 evoker, world-modeling capstone) is the only
+remaining bet.** See [STATUS.md §F](STATUS.md) for the six pilots'
+results, the discovery-bottleneck pattern, and frozen data pointers;
+the focused paper is at
+[`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
+Per the decision rule, after #7 (regardless of outcome) the natural
+next move is a genuinely new substrate (ARCTraj, ARC-AGI-3) — not
+more mechanism on the current rig.
 
 1. ~~**Failure-mode dreaming**~~ — **DONE 2026-09, NULL.** B5D-NM-aggr
    regresses (8.80 vs B5 10.40, **p = 0.007**); B5D-NM-cons 9.80 (ns).
@@ -179,22 +186,26 @@ pool, a new world model) can expand B5's reach.
    ([STATUS §F #4](STATUS.md); focused paper at
    [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).)
 
-5. **Learned L1 as proposer** (large, ~1 week) — **next
-   discovery-bottleneck bet, on the [roadmap](roadmap.md) as item 1.**
-   Train a small programmatic L1 on the trace dataset
-   ([`data/traces.jsonl`](data/traces.jsonl), 16,149 rows from
-   Hodel's 400 solvers). Use the L1 to *propose* candidate
-   programs for unsolved frontier tasks. The L1's generalization
-   is what it has learned across all 400 reference solvers —
-   a different *kind* of discovery from the lineage's own search.
-   If null at 1M, the menu is 0-for-5 and the structural-change bet
-   continues with #6.
+5. ~~**Learned L1 as proposer**~~ — **DONE 2026-10-12, NULL.** A1
+   (B5L1, L1-as-proposer): −0.40 frontier solves vs B5 (10.00 ±
+   0.32 vs 10.40 ± 0.51, ns). A3 (B5L1P, L1-as-rollout-engine):
+   −0.20 frontier solves (10.20 ± 0.20, ns). Both attempts close
+   #5 to null: a learned L1, even with high in-distribution
+   accuracy, does not add what B5's own search already gets.
+   See [`experiments/2026-10-07_a1_l1_proposer/`](experiments/2026-10-07_a1_l1_proposer/),
+   [`experiments/2026-10-12_a3_l1_rollout_planner/`](experiments/2026-10-12_a3_l1_rollout_planner/).
+   The structural-change bet continues with #6.
 
-6. **Operator self-modification** (large, ~2 weeks). The lineage
-   modifies its own mutation/crossover operators based on what
-   works. Modifications are shareable across lineages. Closer to
-   "learning to learn", and a real direction in the world-modeling
-   direction's spirit. ([roadmap](roadmap.md) item 3.)
+6. ~~**Operator self-modification**~~ — **DONE 2026-10-16, NULL.**
+   A2 (B5A2, adaptive sub-operator selection with shared credit):
+   +0.20 frontier solves vs B5 (10.60 ± 0.51 vs 10.40 ± 0.51);
+   same +0.20 on evo-solved and test-exact — well within seed-
+   level noise. Per-seed delta +1, 0, +2, −2, 0. The union over
+   seeds shows a small redistribution effect (B5A2 finds 14
+   distinct tasks vs B5's 13, with 12 overlap) but no frontier
+   expansion. See
+   [`experiments/2026-10-14_a2_operator_self_mod/`](experiments/2026-10-14_a2_operator_self_mod/).
+   The structural-change bet continues with #7.
 
 7. **L3 evoker (9f.4)** (large, ~2 weeks). The world model that
    improves on failed predictions. The trace dataset and L2
@@ -260,15 +271,17 @@ B5 and B5+planner are 7–10× more cost-efficient than every multi-agent
 arm, on top of solving 6× more tasks.
 
 **Discovery side** (the open problem; STATUS §F and FINDINGS §Discovery-
-bottleneck menu): four concrete attacks on the discovery-bottleneck
+bottleneck menu): six concrete attacks on the discovery-bottleneck
 menu (failure-mode dreaming, heterogeneous fitness, task-subset
-specialization, novelty search) return null at 1M × 5 seeds. The menu
-is **0-for-4** — no mechanism operating *inside* the current
+specialization, novelty search, learned L1 as proposer, operator
+self-modification) return null at 1M × 5 seeds. The menu is
+**0-for-6 of 7** — no mechanism operating *inside* the current
 DSL/interpreter/fitness has expanded B5's reach, regardless of which
-axis is varied. The remaining bets (learned L1 as proposer, operator
-self-modification, L3 evoker) all attack the problem by adding a *new
-dimension* the lineage can search — the **structural-change bet**.
-Focused paper at
+axis is varied, and adding a *new dimension* the lineage can search
+(a learned L1, a self-modifying operator pool) also does not help.
+The only remaining bet is the L3 evoker (#7, world-modeling
+capstone); after it — regardless of outcome — the natural next move
+is a genuinely new substrate (ARCTraj, ARC-AGI-3). Focused paper at
 [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
 
 ## External repositories and references

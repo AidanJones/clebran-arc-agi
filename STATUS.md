@@ -272,8 +272,9 @@ cost-efficient than every multi-agent arm, +0.85 SE-significant vs the
 recovered-primitive channel; dreaming builds libraries 2×/13×/124×
 richer than B5 at 4M). The discovery side is the open problem: every
 arm in the rig runs the same DSL, the same interpreter, the same pure-
-outcome fitness, on the same 30 frontier tasks. **Four concrete
-attacks on the discovery-bottleneck menu returned null at 1M pilots.**
+outcome fitness, on the same 30 frontier tasks. **Six concrete
+attacks on the discovery-bottleneck menu have returned null at 1M
+pilots. The seventh — and last — bet is the L3 evoker.**
 
 | # | mechanism | kind of attack | result |
 |---|---|---|---|
@@ -281,18 +282,20 @@ attacks on the discovery-bottleneck menu returned null at 1M pilots.**
 | 2 | heterogeneous fitness (B5-strongmdl, λ = 1.5) | change the *fitness signal* (parsimony pressure) | **null** — 9.60, ns; produces *shorter*, not *more compositional*, programs |
 | 3 | task-subset specialization (hard15, random15) | change *what the lineage searches on* (subset) | **null** — hard subset: 0 test-exact (B5-4M also 0 at 2× per-task compute); random subset: gain = 2× per-task compute |
 | 4 | novelty search (B5N) | change the *objective* (behavioral diversity) | **null** — finds 6 tasks (overlap = 100% with B5-1M); mean 2.0 vs B5-1M 10.2; novelty degenerates in evolution phase |
+| 5 | learned L1 as proposer (A1 = L1-as-proposer, A3 = L1-as-rollout-engine) | add a *new primitive distribution* (substrate) | **null** — A1: B5L1 = 10.00 vs B5 = 10.40 (−0.40); A3: B5L1P = 10.20 (−0.20). Both within noise; neither expands B5's reach |
+| 6 | operator self-modification (B5A2, A2) | add a *new operator pool* (substrate) | **null** — B5A2 = 10.60 vs B5 = 10.40 (+0.20, within SE = 0.51); same +0.20 on evo-solved and test-exact; small per-seed reshuffling, no frontier expansion |
 
-**Reading**: the four attack the same search space from four different
-angles (practice pool, fitness signal, task pool, **objective**); all
-four return null at 1M. **No mechanism operating inside the current
-DSL/interpreter/fitness on this frontier will expand B5's reach at
-1M, regardless of which axis you vary.** The remaining bets — learned
-L1 as proposer (#5), operator self-modification (#6), L3 evoker (#7) —
-all attack the problem by adding a *new dimension* the lineage can
-search (a new primitive distribution, a new operator pool, a new
-world model), rather than redistributing budget across the same DSL.
-The **structural-change bet is now the dominant remaining strategy on
-this rig.**
+**Reading**: the six attack the same search space from six different
+angles (practice pool, fitness signal, task pool, objective, primitive
+distribution, operator pool); all six return null at 1M. **No
+mechanism operating inside the current DSL/interpreter/fitness on
+this frontier will expand B5's reach at 1M, regardless of which axis
+you vary, and adding a *new dimension* the lineage can search also
+does not help.** Only one menu item remains — the L3 evoker (#7), the
+world-modeling capstone — and the natural next move after it (per
+Paper 4's decision rule, regardless of its outcome) is a genuinely
+new substrate (ARCTraj, ARC-AGI-3), not more mechanism on the current
+rig.
 
 **Frozen data**:
 - `#1`: `experiments/2026-08-31_b5d_nm_1m/`,
@@ -308,8 +311,14 @@ this rig.**
   fills, the eval rate collapses. The data of record is from the
   seeding phase + early evolution (see the README's "Honest scope"
   for details).
-  B5-hard15 / B5-random15 arms so the menu pilots roll into the cost
-  ranking).
+- `#5` (A1 + A3 attempts): `experiments/2026-10-07_a1_l1_proposer/`
+  (B5L1, L1-as-proposer) and
+  `experiments/2026-10-12_a3_l1_rollout_planner/` (B5L1P,
+  L1-as-rollout-engine). A1 v1 was deliberately narrow (geometric-only);
+  A3 v1 was a hybrid L1-then-interpreter. Both null, closing #5.
+- `#6` (A2): `experiments/2026-10-14_a2_operator_self_mod/` (B5A2,
+  adaptive sub-operator selection with shared credit). Null at 1M × 5
+  seeds (delta +0.20, within SE = 0.51 on every metric).
 
 ---
 
@@ -380,7 +389,7 @@ papers and the experiments directory.)
 | continual learning without rigidity (plasticity) | **missing**, and possibly already violated (the §8b negative-transfer test is the diagnostic) |
 | compositional generalisation to novel combinations | **partial** — topsim and cross-task reuse exist; held-out compositional split does not |
 | generalisation to genuinely unseen tasks | **missing** — eval split untouched |
-| meta-learning — adapting the *learning algorithm* itself | **missing** — `Operator self-modification` is #6 in the discovery-bottleneck menu |
+| meta-learning — adapting the *learning algorithm* itself | **null at 1M** — `Operator self-modification` (#6) closed null on 2026-10-16; the L3 evoker (#7) is the last menu bet |
 | reflection — credit assignment over *how* it learned | **missing**, and the least-explored anywhere |
 
 The last row is the sharpest form of the thesis and is largely open in

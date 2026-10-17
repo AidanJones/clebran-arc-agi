@@ -10,11 +10,18 @@ payoff if positive.
 **What's been done:** [STATUS.md](STATUS.md). **Narrative:**
 [FINDINGS.md](FINDINGS.md). **Publishable claims:** [papers/](papers/README.md).
 
-Status as of 2026-09-24. The discovery-bottleneck menu is **0-for-4 at 1M**;
-the four closed pilots (#1 failure-mode dreaming, #2 heterogeneous
-fitness, #3 task-subset specialization, #4 novelty search) are
-frozen in `experiments/2026-08-31_*` and `experiments/2026-09-22_*`
-and `experiments/2026-09-24_novelty_search/`, with the focused paper at
+Status as of 2026-10-16. The discovery-bottleneck menu is **0-for-6 of 7 at 1M × 5 seeds**;
+the six closed pilots are #1 failure-mode dreaming, #2 heterogeneous
+fitness, #3 task-subset specialization, #4 novelty search, #5
+learned L1 as proposer (A1 + A3 attempts), and #6 operator
+self-modification (A2). Only #7 (L3 evoker, world-modeling capstone)
+remains. The four-axis pilots (#1–#4) are frozen in
+`experiments/2026-08-31_*` and `experiments/2026-09-22_*` and
+`experiments/2026-09-24_novelty_search/`; the structural-change
+pilots (#5 A1, #5 A3, #6 A2) are frozen in
+`experiments/2026-10-07_a1_l1_proposer/`,
+`experiments/2026-10-12_a3_l1_rollout_planner/`, and
+`experiments/2026-10-14_a2_operator_self_mod/`. Focused paper at
 [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
 
 ---
@@ -37,14 +44,15 @@ and `experiments/2026-09-24_novelty_search/`, with the focused paper at
   124× more cross-task-reused than B5, but the frontier remains tied.
   **The library mechanism is the asset; the channel/divergence
   framing is not.**
-- **Discovery is open.** The discovery-bottleneck menu is **0-for-4 at
-  1M × 5 seeds**. Four attacks from four different axes (practice
-  pool, fitness signal, task pool, objective) all returned null. *No
-  mechanism operating inside the current DSL/interpreter/fitness has
-  expanded B5's reach at 1M, regardless of which axis you vary.* The
-  remaining bets (#5 L1 proposer, #6 operator self-modification, #7
-  L3 evoker) all attack the problem by adding a *new dimension* the
-  lineage can search — the **structural-change bet**.
+- **Discovery is open (closing).** The discovery-bottleneck menu is
+  **0-for-6 of 7 at 1M × 5 seeds**. Six attacks from six different
+  axes (practice pool, fitness signal, task pool, objective, primitive
+  distribution, operator pool) all returned null. *No mechanism
+  operating inside the current DSL/interpreter/fitness has expanded
+  B5's reach at 1M, regardless of which axis you vary, and adding a
+  new dimension the lineage can search (a learned L1, a self-modifying
+  operator pool) also does not help.* Only the L3 evoker (#7,
+  world-modeling capstone) remains — the last bet in the menu.
 - **Generalisation is un-validated.** All headline numbers are
   training-split. The eval split and compositional-OOD split have
   never been evolved against.
@@ -58,81 +66,12 @@ and `experiments/2026-09-24_novelty_search/`, with the focused paper at
 
 ## Strand A — Discovery bottleneck (the structural-change bet)
 
-The discovery-bottleneck menu has run #1–#4 (all null at 1M × 5
-seeds). Three bets remain; all three *change the substrate*, not the
+The discovery-bottleneck menu has run #1–#6 (all null at 1M × 5
+seeds). One bet remains — the L3 evoker (#7, world-modeling
+capstone). All six closed items *change the substrate*, not the
 distribution of budget across the same DSL.
 
-### A1. #5 Learned L1 as proposer (large, ~1 week)
-
-**Question.** Can a learned programmatic `(state, action) → next_state`
-predictor over the 16K-row trace dataset propose candidate programs
-that B5's search wouldn't otherwise reach?
-
-**Hypothesis.** Two programmatic L1s already exist (`LookupTableL1`,
-25.5% exact, memoriser; `GPL1`, 18.7% exact, 52.7% shape) but neither
-has been used as a *proposer*. The L1's generalisation — what it has
-learned across all 400 reference solvers — is a different *kind* of
-discovery from the lineage's own search: the L1 has seen 400
-different strategies for combining primitives, while B5's search
-starts from random and finds one strategy per task. A successful
-proposer would *suggest* plausible program prefixes that B5's search
-would take many more evals to find.
-
-**Expected payoff if positive.** A *new* discovery mechanism with a
-clear mechanism story — the L1's generalisation, not B5's local
-search. The transport layer can carry the new candidates across
-lineages as it already does for B5's library.
-
-**Expected payoff if null.** A learned L1, even one with high
-in-distribution accuracy, doesn't add what B5 already gets from its
-own search. The trace-dataset direction is informative for what an
-L1 *cannot* do on this substrate; the question becomes whether the
-9f.4 L3 evoker (an L1 that *learns from its own failed predictions*)
-can do what a fixed L1 cannot.
-
-**Build (rough).** Train a programmatic L1 (lookup-table or GP),
-plug it into the L2 planner's candidate set as an additional
-proposer, compare B5 + L1-proposer vs B5 alone at 1M × 5 seeds.
-
-**Pre-conditions met:** trace dataset, KnnL1 / LookupTableL1 /
-GPL1 baselines, L2 planner, B5+planner arm at 20 seeds × 4M.
-
----
-
-### A2. #6 Operator self-modification (large, ~2 weeks)
-
-**Question.** Can a B5 lineage modify its own mutation / crossover
-operators based on what works, with modifications shareable across
-lineages?
-
-**Hypothesis.** Meta-learning on the mutation operator is "learning
-to learn": the lineage observes which mutations produce high-fitness
-offspring and biases the operator pool accordingly. The clebran
-adaptive operator selection (AOS) does a primitive version of this
-already — fragment injection self-suppresses / self-amplifies by
-recent success. Operator self-modification extends AOS from "weight
-operator k by recent success" to "rewrite operator k based on the
-patterns in its recent successes". Modifications are shareable
-across lineages the same way B5's library is shareable.
-
-**Expected payoff if positive.** A *new* discovery mechanism on the
-same rig that compounds with the existing transport layer.
-Modifications that work on one lineage can be ported to others.
-
-**Expected payoff if null.** Even meta-learning on the mutation
-operator can't expand B5's reach. Combined with #1–#5, this would
-close the discovery-bottleneck menu structurally, not just by failed
-attack on this objective or that pool. The natural next move becomes
-a genuinely new substrate (ARCTraj, ARC-AGI-3).
-
-**Build (rough).** Add a lineage-level metadata channel (analog of
-the per-arm payload modes) for operator modifications; re-implement
-two or three primitive operators as parameterised and let the
-lineage re-parameterise them by local learning-progress signal.
-
----
-
-### A3. #7 L3 evoker (9f.4, large, ~2 weeks)
+### A3. #7 L3 evoker (9f.4, large, ~2 weeks) — the only remaining bet
 
 **Question.** Can a learned world model that refines itself on
 failed predictions (the L3 step of the Agentic World Modeling
@@ -158,7 +97,10 @@ starved GP, null at 4M) to a positive integration at all budgets.
 small-sample effect; even a self-refining world model can't beat B5
 at matched compute on this frontier. The world-modeling direction's
 value stays in its *substrate* contribution (the trace dataset, the
-planner-as-substrate), not in B5 expansion.
+planner-as-substrate), not in B5 expansion. **Either way — positive
+or null — the menu is closed and the natural next move is a
+genuinely new substrate (ARCTraj, ARC-AGI-3)**, per the discovery-
+bottleneck decision rule.
 
 **Build (rough).** Pick a learned L1 (the GPL1 baseline is the
 natural choice — best OOD coverage), wrap it in an L3 wrapper that
@@ -168,6 +110,22 @@ vs B5 at 4M × 20 seeds.
 
 **Pre-conditions met:** trace dataset, KnnL1 / LookupTableL1 /
 GPL1 baselines, L2 planner, B5+planner arm at 20 seeds × 4M.
+
+### Strand A — completed items (the structural-change bet, closed null at 1M × 5 seeds)
+
+| # | pilot | kind of attack | result | frozen data |
+|---|---|---|---|---|
+| 5 | A1 — learned L1 as proposer (B5L1) | add a *new primitive distribution* (L1-as-proposer, geometric-only v1) | **null**; B5L1 = 10.00 ± 0.32 vs B5 = 10.40 ± 0.51 (Δ −0.40) | [`experiments/2026-10-07_a1_l1_proposer/`](experiments/2026-10-07_a1_l1_proposer/) |
+| 5 | A3 — L1-as-rollout-engine (B5L1P) | add a *new primitive distribution* (L1 in the planner's rollout, hybrid L1-then-interpreter) | **null**; B5L1P = 10.20 ± 0.20 vs B5 = 10.40 ± 0.51 (Δ −0.20). A3 v1 was a more sophisticated attempt; closing #5 to null | [`experiments/2026-10-12_a3_l1_rollout_planner/`](experiments/2026-10-12_a3_l1_rollout_planner/) |
+| 6 | A2 — operator self-modification (B5A2) | add a *new operator pool* (adaptive sub-operator selection with shared credit) | **null**; B5A2 = 10.60 ± 0.51 vs B5 = 10.40 ± 0.51 (Δ +0.20, within SE). Same +0.20 on evo-solved and test-exact. Per-seed reshuffling, no frontier expansion | [`experiments/2026-10-14_a2_operator_self_mod/`](experiments/2026-10-14_a2_operator_self_mod/) |
+
+**Reading the six closed structural-change attacks together**: no
+mechanism that *changes the substrate* the lineage can search — a
+learned L1 (two different attempts, #5), a self-modifying operator
+pool (#6) — expands B5's reach at 1M × 5 seeds. The remaining
+question on this rig is whether a *self-refining world model* (#7,
+A3 in roadmap) can do what a fixed learned L1 and a self-modifying
+operator pool cannot.
 
 ---
 
@@ -357,7 +315,7 @@ learner over seen solutions.
 
 ---
 
-## Completed items (the discovery-bottleneck menu, 0-for-4 at 1M × 5 seeds)
+## Completed items (the discovery-bottleneck menu, 0-for-6 of 7 at 1M × 5 seeds)
 
 | # | pilot | kind of attack | result | frozen data |
 |---|---|---|---|---|
@@ -365,12 +323,15 @@ learner over seen solutions.
 | 2 | heterogeneous fitness (B5-strongmdl, λ = 1.5) | change the *fitness signal* (parsimony pressure) | **null**; produces *shorter*, not *more compositional*, programs | [`experiments/2026-08-31_b5_heterogeneous_1m/`](experiments/2026-08-31_b5_heterogeneous_1m/) |
 | 3 | task-subset specialization (B5-hard15, B5-random15) | change *what the lineage searches on* (subset) | **null**; hard subset out of reach at 1M, also at 4M | [`experiments/2026-09-22_task_subset_specialization/`](experiments/2026-09-22_task_subset_specialization/) |
 | 4 | novelty search (B5N) | change the *objective* (behavioral diversity) | **null**; finds the same 6 easy tasks B5-1M also finds (100% overlap); novelty-as-objective degenerates | [`experiments/2026-09-24_novelty_search/`](experiments/2026-09-24_novelty_search/) |
+| 5 | A1 + A3 — learned L1 as proposer (B5L1, B5L1P) | add a *new primitive distribution* (substrate) | **null**; A1: Δ −0.40, A3: Δ −0.20; both within noise | [`experiments/2026-10-07_a1_l1_proposer/`](experiments/2026-10-07_a1_l1_proposer/), [`experiments/2026-10-12_a3_l1_rollout_planner/`](experiments/2026-10-12_a3_l1_rollout_planner/) |
+| 6 | A2 — operator self-modification (B5A2) | add a *new operator pool* (substrate) | **null**; Δ +0.20 on every metric, within SE; per-seed reshuffling, no frontier expansion | [`experiments/2026-10-14_a2_operator_self_mod/`](experiments/2026-10-14_a2_operator_self_mod/) |
 
-Reading the four together, the cheapest is: **no mechanism operating
+Reading the six together, the cheapest is: **no mechanism operating
 *inside* the current DSL/interpreter/fitness on the 30-task frontier
-will expand B5's reach at 1M, regardless of which axis you vary.**
-The remaining bets (A1–A3) all change the *substrate* — they are the
-structural-change bet. Focused paper:
+will expand B5's reach at 1M, regardless of which axis you vary, and
+adding a *new dimension* the lineage can search (a learned L1, a
+self-modifying operator pool) also does not help.** Only #7 (L3
+evoker, world-modeling capstone) remains. Focused paper:
 [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
 
 ---
@@ -378,9 +339,10 @@ structural-change bet. Focused paper:
 ## Build order across strands
 
 **Discovery-bottleneck strand** (the structural-change bet):
-A1 (L1 proposer, ~1wk), A2 (operator self-mod, ~2wk), A3 (L3
-evoker, ~2wk). If all three return null, the discovery menu is
-*structurally* closed and the right next move is a new substrate.
+A3 (L3 evoker, ~2wk) is the only remaining bet — A1 (L1
+proposer) and A2 (operator self-mod) have closed null. After A3
+either way, the discovery menu is *structurally* closed and the
+right next move is a new substrate.
 
 **Generalisation strand** (independent of the menu, can run in
 parallel): B1 (eval split, ~1wk), B2 (compositional OOD, ~1wk).
@@ -394,5 +356,5 @@ end): C1 (B5D negative transfer, ~3d), C2 (amortization gap,
 where it could actually pay off (amortisation across N students,
 cross-architecture transfer, curriculum-as-payload).
 
-**Cheapest first sweep:** C1 (3d) → A1 (1wk) → B1 (1wk) → C2 (1wk)
-→ B2 (1wk) → C3 (1wk) → D1 (2wk) → A2 (2wk) → A3 (2wk).
+**Cheapest first sweep:** C1 (3d) → B1 (1wk) → C2 (1wk) → B2 (1wk)
+→ C3 (1wk) → D1 (2wk) → A3 (2wk). A1 and A2 have closed null.
