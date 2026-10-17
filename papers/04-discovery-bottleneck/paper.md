@@ -14,11 +14,16 @@ library's reach at 1M, regardless of which axis you vary*. The remaining
 bets on the menu — learned L1 as proposer (#5), operator self-modification
 (#6), the L3 evoker (#7) — all attack the problem by adding a *new
 dimension* the lineage can search, rather than redistributing budget across
-the same DSL. If they too return null, the menu closes and the natural next
-move is to bring in a genuinely new substrate (ARCTraj, ARC-AGI-3) — not to
-keep attacking the same DSL with new mechanisms. The asset of the work is
-the matched-compute rig: the baselines were strong enough that four
-independent nulls are a *pattern*, not four underpowered anecdotes.
+the same DSL. As of 2026-10-16, #5 (via A1: B5L1, and A3: B5L1P) and
+#6 (via A2: B5A2) have also returned null at 1M × 5 seeds, closing the
+menu to **0-for-6 of 7 items**, with #7 (L3 evoker) the only remaining bet.
+If #7 also returns null, the menu closes and the natural next move is to
+bring in a genuinely new substrate (ARCTraj, ARC-AGI-3) — not to keep
+attacking the same DSL with new mechanisms. The asset of the work is the
+matched-compute rig: the baselines were strong enough that four independent
+nulls are a *pattern*, not four underpowered anecdotes, and the
+structural-change follow-ups have now extended the same null across the
+*substrate* axis as well.
 
 ## 1. Introduction
 
@@ -262,23 +267,80 @@ integration at all budgets. **Expected payoff if null:** closes the
 discovery-bottleneck menu structurally; the right move becomes a new
 substrate.
 
+### 5.4 Postscript (2026-10-16): #5 and #6 closed null on the structural-change bet
+
+Two of the three structural-change bets listed above have been run since
+this paper was first written. Both returned null at 1M × 5 seeds. We
+report them here as an addendum to the menu.
+
+**#5 Learned L1 as proposer** was attempted twice:
+
+* **A1 — B5L1** ([`experiments/2026-10-07_a1_l1_proposer/`](../../experiments/2026-10-07_a1_l1_proposer/)):
+  a programmatic L1 trained on the 16K-row trace dataset is used as a
+  *proposer* that injects candidates into B5's initial population. At
+  1M × 5 seeds: B5L1 = 10.00 ± 0.32 frontier solves vs B5 = 10.40 ±
+  0.51 (Δ = −0.40, within SE). A1 v1 was deliberately narrow
+  (geometric-only) but the read was the same: a learned L1, even with
+  high in-distribution accuracy, does not add what B5's own search
+  already gets.
+* **A3 — B5L1P** ([`experiments/2026-10-12_a3_l1_rollout_planner/`](../../experiments/2026-10-12_a3_l1_rollout_planner/)):
+  a more sophisticated attempt that uses the learned L1 as the L2
+  planner's *rollout engine* (hybrid L1-then-interpreter). At 1M × 5
+  seeds: B5L1P = 10.20 ± 0.20 vs B5 = 10.40 ± 0.51 (Δ = −0.20, within
+  SE). Same metric, same null. The A1 + A3 pair closes **#5** to null
+  with two independent attempts on the same underlying bet.
+
+**#6 Operator self-modification** was attempted once:
+
+* **A2 — B5A2** ([`experiments/2026-10-14_a2_operator_self_mod/`](../../experiments/2026-10-14_a2_operator_self_mod/)):
+  the lineage re-weights its within-mutation sub-operator probabilities
+  (swap_fn, mut_arg, mut_grow, mut_insert, mut_delete, mut_const) by
+  an exponentially-decayed credit per sub-operator, with credit shared
+  across tasks. At 1M × 5 seeds: B5A2 = 10.60 ± 0.51 vs B5 = 10.40 ±
+  0.51 (Δ = +0.20, within SE = 0.51). The same +0.20 appears on
+  evo-solved (3.40 vs 3.20) and test-exact (10.40 vs 10.20). Per-seed
+  delta: +1, 0, +2, −2, 0 — well within seed-level noise. The union
+  over seeds shows a small redistribution (B5A2 finds 14 distinct
+  tasks vs B5's 13, with 12 overlap) but no frontier expansion. This
+  closes **#6** to null.
+
+| pilot | menu # | arm | frontier solves (1M, 5 seeds) | Δ vs B5 | result |
+|---|---|---|---|---|---|
+| A1 | 5 | B5L1 (L1-as-proposer) | 10.00 ± 0.32 | −0.40 | **null** |
+| A3 | 5 | B5L1P (L1-as-rollout-engine) | 10.20 ± 0.20 | −0.20 | **null** |
+| A2 | 6 | B5A2 (operator self-modification) | 10.60 ± 0.51 | +0.20 | **null** |
+
+The combined picture is sharp: the four-axis attacks (this paper, §3)
+showed that no mechanism *redistributing* budget inside the current DSL
+expands B5's reach. The structural-change bet (§5.1–§5.3 above) was the
+last remaining strategy on this rig: add a *new dimension* the lineage
+can search. The first two structural-change bets (#5 via A1 + A3, #6
+via A2) are now closed null. Only #7 (L3 evoker) remains. **Per the
+decision rule stated in this paper's abstract, after #7 the natural
+next move — regardless of outcome — is a genuinely new substrate
+(ARCTraj, ARC-AGI-3) rather than a seventh mechanism on the same rig.**
+
 ## 6. Conclusion
 
-Four concrete attacks on whether any mechanism inside the current
+Six concrete attacks on whether any mechanism inside the current
 discovery rig can expand B5's reach on the 30-task ARC-AGI-1 frontier at
-matched compute — practice pool, fitness signal, task pool, and objective
-— all return null at 1M × 5 seeds. Three regress, one degenerates. The
-cheapest reading is that **the rig has reached a saturation point on this
-frontier at 1M**, and the structural-change bet (#5–#7) is now the dominant
-remaining strategy.
+matched compute — practice pool, fitness signal, task pool, objective,
+primitive distribution, and operator pool — all return null at 1M × 5
+seeds. Three regress, one degenerates, two tie within noise. The cheapest
+reading is that **the rig has reached a saturation point on this
+frontier at 1M**, and the structural-change bet has only one item left
+(#7, L3 evoker, world-modeling capstone).
 
-The result is what the rig was built to make believable: the four attacks
+The result is what the rig was built to make believable: the six attacks
 were pre-registered against the same fixed-DSL evolutionary loop, the same
 30-task frontier, the same 1M eval budget, and the same 5-seed sweep. The
-asset of the work is the rig, not any individual mechanism. If the
-structural-change bets also return null, the menu closes and the right
-next move is a new substrate, not a fifth redistribution inside the same
-DSL.
+asset of the work is the rig, not any individual mechanism. With six
+mechanisms null across two distinct kinds of attack (budget redistribution
+and substrate replacement), the cheapest reading of the menu is now
+**closed in its current form**: per the decision rule stated in the
+abstract, after #7 — positive or null — the natural next move is a
+genuinely new substrate (ARCTraj, ARC-AGI-3), not a seventh mechanism on
+the same rig.
 
 ## A. Frozen data
 
@@ -287,6 +349,9 @@ DSL.
 * [`experiments/2026-08-31_b5_heterogeneous_1m/`](../../experiments/2026-08-31_b5_heterogeneous_1m/)
 * [`experiments/2026-09-22_task_subset_specialization/`](../../experiments/2026-09-22_task_subset_specialization/)
 * [`experiments/2026-09-24_novelty_search/`](../../experiments/2026-09-24_novelty_search/)
+* [`experiments/2026-10-07_a1_l1_proposer/`](../../experiments/2026-10-07_a1_l1_proposer/) (#5, A1 — B5L1)
+* [`experiments/2026-10-12_a3_l1_rollout_planner/`](../../experiments/2026-10-12_a3_l1_rollout_planner/) (#5, A3 — B5L1P)
+* [`experiments/2026-10-14_a2_operator_self_mod/`](../../experiments/2026-10-14_a2_operator_self_mod/) (#6, A2 — B5A2)
 
 Logs are at `logs/b5_1m_seed{1..5}.jsonl` (B5-1M control),
 `logs/b5d_nm_1m_seed{1..5}.jsonl`,
@@ -294,7 +359,10 @@ Logs are at `logs/b5_1m_seed{1..5}.jsonl` (B5-1M control),
 `logs/b5_heterogeneous_1m_seed{1..5}.jsonl`,
 `logs/b5_hard15_1m_seed{1..5}.jsonl`,
 `logs/b5_random15_1m_seed{1..5}.jsonl`,
-`logs/b5n_1m_seed{1..5}.jsonl`.
+`logs/b5n_1m_seed{1..5}.jsonl`,
+`logs/b5l1_seed{1..5}.jsonl` (#5, A1),
+`logs/b5l1p_seed{1..5}.jsonl` (#5, A3),
+`logs/b5a2_seed{1..5}.jsonl` (#6, A2).
 
 ## B. Related papers
 

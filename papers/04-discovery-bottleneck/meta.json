@@ -3,5 +3,5 @@
   "subtitle": "Evidence from the clebran rig that no mechanism inside the current DSL, interpreter, or fitness expands B5's reach on the 30-task frontier at 1M x 5 seeds",
   "author": "Aidan Jones",
   "date": "September 2026",
-  "footnote": "Source: clebran-arc-agi. Evidence reproduction in this directory's REPRODUCE.md; per-experiment data under experiments/2026-08-31_*, experiments/2026-09-22_*, experiments/2026-09-24_*."
+  "footnote": "Source: clebran-arc-agi. Evidence reproduction in this directory's REPRODUCE.md; per-experiment data under experiments/2026-08-31_*, experiments/2026-09-22_*, experiments/2026-09-24_* (the four-axis attacks) and experiments/2026-10-07_a1_l1_proposer/, experiments/2026-10-12_a3_l1_rollout_planner/, experiments/2026-10-14_a2_operator_self_mod/ (the structural-change attacks that closed #5 and #6 in the §5.4 Postscript). Menu status: 0-for-6 of 7 at 1M × 5 seeds, only #7 (L3 evoker) remaining."
 }

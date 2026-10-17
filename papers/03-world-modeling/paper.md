@@ -1112,15 +1112,20 @@ Result: B5N finds exactly the 6 easy tasks B5-1M also finds
 partway through evolution (novelty plateau near 0 once the
 per-task archive filled with distinct outputs, and accuracy was
 not the primary objective so accuracy-improving mutations got no
-reward). The discovery-bottleneck menu is now **0-for-4 at 1M × 5
-seeds** (paper 1, §3.6.5). For the world-modeling direction this
-matters in two ways: (i) it removes "novelty search" from the
-open-work list — the only remaining structural-change bets are the
-ones that change the *substrate* (learned L1 as proposer #5,
-operator self-modification #6, L3 evoker #7); (ii) it strengthens
-the case for #7, because *changing the objective* with the same
-DSL/integration was shown to be null, so a different objective in
-the same evolution loop is unlikely to be the unlock.
+reward). As of 2026-10-16 the discovery-bottleneck menu is
+**0-for-6 of 7 at 1M × 5 seeds** (paper 1, §3.6.5 and
+[`papers/04-discovery-bottleneck/`](../../papers/04-discovery-bottleneck/)):
+#1–#4 closed on 2026-09-24, #5 (via A1: B5L1, and A3: B5L1P) and
+#6 (via A2: B5A2) closed on 2026-10-16 — all null. For the
+world-modeling direction this matters in two ways: (i) it
+strengthens the case for #7, because *changing the objective* with
+the same DSL/integration was shown to be null, *and* a learned
+L1 used as a proposer or a rollout engine was also null, so a
+different integration of the same evolution loop is unlikely to
+be the unlock; (ii) it removes the other structural-change
+bets from the open-work list — only #7 (L3 evoker) remains, and
+per the decision rule after #7 the natural next move is a
+genuinely new substrate (ARCTraj, ARC-AGI-3).
 
 # 6. Conclusion
 

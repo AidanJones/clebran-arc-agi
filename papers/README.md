@@ -12,7 +12,7 @@ submitted separately.
 | [`01-communication-cost/`](01-communication-cost/) | *On the Cost of Communication in Divergent Program Evolution* | at matched compute, a single agent with a central library significantly beats divergent agents communicating over a constrained channel |
 | [`02-how-you-learned-it/`](02-how-you-learned-it/) | *Not What You Know, How You Learned It* | teaching content between agents is neutral/harmful, but the *order* of acquisition significantly changes capability |
 | [`03-world-modeling/`](03-world-modeling/) | *A World-Model Substrate for ARC Program Synthesis* | the clebran interpreter is a perfect L1; an L2 multi-pair planner + B5 seed ties B5 at matched compute — the first positive integration result on the rig |
-| [`04-discovery-bottleneck/`](04-discovery-bottleneck/) | *A Trustworthy Negative: Four Discovery Mechanisms, Four Nulls at 1M in ARC Program Synthesis* | four pre-registered attacks on the central library's reach (practice pool, fitness signal, task pool, objective) all return null at 1M × 5 seeds — closes the "more mechanism on the same DSL" menu |
+| [`04-discovery-bottleneck/`](04-discovery-bottleneck/) | *A Trustworthy Negative: Four Discovery Mechanisms, Four Nulls at 1M in ARC Program Synthesis* | four pre-registered attacks on the central library's reach (practice pool, fitness signal, task pool, objective) all return null at 1M × 5 seeds; the §5.4 Postscript extends the same null across the substrate axis (A1 + A3 close #5, A2 closes #6); the menu is 0-for-6 of 7, with only #7 (L3 evoker) remaining |
 
 The four focused papers are complementary. Paper 1 is the
 **falsification** (content transfer does not help), paper 2 is the
@@ -21,7 +21,9 @@ The four focused papers are complementary. Paper 1 is the
 that ties B5 at matched compute), and paper 4 is the
 **discovery-side falsification** (no mechanism *inside* the current
 DSL/interpreter/fitness expands B5's reach at 1M, regardless of which
-axis you vary). Paper 1 is the natural first read; the combined
+axis you vary, and adding a *new dimension* the lineage can search
+also does not help — only the L3 evoker #7 remains). Paper 1 is the
+natural first read; the combined
 paper at `00-combined/` is the natural second read if you want the
 synthesis.
 

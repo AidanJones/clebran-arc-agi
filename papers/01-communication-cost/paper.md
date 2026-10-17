@@ -249,7 +249,7 @@ self-regulation explains all three: unconstrained sharing cannot crowd out
 productive mutation because the learner down-weights a failing channel. In this
 substrate the constraint neither helps nor hurts.
 
-## 3.6 The discovery bottleneck — four concrete nulls at 1M (2026-09-24)
+## 3.6 The discovery bottleneck — six concrete nulls at 1M (2026-09-24 → 2026-10-16)
 
 The transport side of clebran is solved: B5 sits at the top of the frontier
 ranking (§3.3), is 7–10× more cost-efficient than every multi-agent arm, and
@@ -259,10 +259,14 @@ The discovery side is the open problem: every arm in the rig runs the same
 DSL, the same interpreter, the same pure-outcome fitness, on the same 30
 frontier tasks.
 
-We attacked the discovery bottleneck four times, each through a different
+We attacked the discovery bottleneck six times, each through a different
 *kind* of mechanism — the practice pool, the fitness signal, the task
-pool, and the **objective** — at 1M evals × 5 seeds each. All four
-returned null.
+pool, the **objective**, a new primitive distribution, and a new
+operator pool — at 1M evals × 5 seeds each. All six returned null.
+The four-axis attacks (#1–#4, closed 2026-09-24) and the structural-
+change attacks (#5 via A1 + A3, #6 via A2; both closed 2026-10-16)
+are summarised in [`papers/04-discovery-bottleneck/`](../../papers/04-discovery-bottleneck/);
+only #7 (L3 evoker, world-modeling capstone) remains.
 
 ### 3.6.1 #1 Failure-mode dreaming — null at 1M
 
@@ -379,18 +383,16 @@ practice pool, fitness signal, task pool, **objective**. All four
 return null at 1M. The cheapest reading is that **no mechanism
 operating *inside* the current DSL/interpreter/fitness on the current
 30-task frontier will expand B5's reach at 1M, regardless of which axis
-you vary.** The remaining bets — learned L1 as proposer (#5,
-programmatic L1), operator self-modification (#6, learning to learn),
-L3 evoker (#7, 9f.4 world-modeling capstone) — all attack the problem
-by adding a *new dimension* the lineage can search (a new primitive
-distribution, a new operator pool, a new world model), rather than
-redistributing budget across the same DSL. **The structural-change bet
-is now the dominant remaining strategy on this rig.** If #5–#7 also
-return null, the menu closes and the project's natural next move is to
-bring in a genuinely new substrate (ARCTraj, ARC-AGI-3) — not to keep
-attacking the same DSL with new mechanisms.
+you vary, and adding a *new dimension* the lineage can search (a
+learned L1, a self-modifying operator pool) also does not help.** The
+remaining bet — the L3 evoker (#7, 9f.4 world-modeling capstone) —
+attacks the problem by adding a *new world model* the lineage can
+search. **Per the discovery-bottleneck decision rule, after #7
+(regardless of outcome) the menu closes and the natural next move
+is to bring in a genuinely new substrate (ARCTraj, ARC-AGI-3) — not
+to keep attacking the same DSL with new mechanisms.**
 
-*Artifacts:* the four pilots are frozen at
+*Artifacts:* the six pilots are frozen at
 [`experiments/2026-08-31_b5d_nm_1m/`](../../experiments/2026-08-31_b5d_nm_1m/),
 [`experiments/2026-08-31_b5d_nm_aggressive_1m/`](../../experiments/2026-08-31_b5d_nm_aggressive_1m/) (#1),
 [`experiments/2026-08-31_b5_heterogeneous_1m/`](../../experiments/2026-08-31_b5_heterogeneous_1m/) (#2),
@@ -400,7 +402,12 @@ and
 The cost-axis loader (`clebran/metrics/cost.py`) now picks up the #3
 arms so the menu pilots roll into the cost-axis ranking; #4's
 truncated logs (5 seeds that all degenerated before 1M) are at
-`logs/b5n_1m_seed{1..5}.jsonl`.
+`logs/b5n_1m_seed{1..5}.jsonl`. The structural-change pilots are
+frozen at [`experiments/2026-10-07_a1_l1_proposer/`](../../experiments/2026-10-07_a1_l1_proposer/) (#5, A1),
+[`experiments/2026-10-12_a3_l1_rollout_planner/`](../../experiments/2026-10-12_a3_l1_rollout_planner/) (#5, A3),
+and [`experiments/2026-10-14_a2_operator_self_mod/`](../../experiments/2026-10-14_a2_operator_self_mod/) (#6, A2); logs at
+`logs/b5l1_seed{1..5}.jsonl`, `logs/b5l1p_seed{1..5}.jsonl`, and
+`logs/b5a2_seed{1..5}.jsonl`.
 
 # 4. Discussion
 
@@ -473,12 +480,13 @@ mechanism, and in this substrate transport does not pay back the cost of
 dividing the compute.
 
 The follow-on sweep of the discovery-bottleneck menu (§3.6) closes the
-same way. Four concrete attacks on whether any mechanism *inside* the
+same way. Six concrete attacks on whether any mechanism *inside* the
 central learner can expand its frontier — practice pool, fitness
-signal, task pool, and objective — all return null at 1M × 5 seeds
-each. The transport side of clebran is solved; the discovery side is
-open. The remaining bets on the menu all change the same scope, and
-the natural next substrate for the project is one where the search
+signal, task pool, objective, primitive distribution, and operator
+pool — all return null at 1M × 5 seeds each. The transport side of
+clebran is solved; the discovery side is closing, with only #7 (L3
+evoker, world-modeling capstone) the last bet on the menu. The
+natural next substrate for the project is one where the search
 space itself is wider (ARCTraj, ARC-AGI-3). The result is what the
 design's baselines were built to make believable, and it is the result
 any future multi-agent program-synthesis proposal in this area has to

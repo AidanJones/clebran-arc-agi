@@ -132,12 +132,14 @@ The three results are complementary. Paper 1 falsifies the
 content-transfer hypothesis at the level of *what* an agent
 knows, and a follow-on sweep of the discovery-bottleneck menu
 shows that no mechanism *inside* the central learner
-(practice pool, fitness signal, task pool, **objective**)
-expands B5's frontier at 1M either — **four concrete nulls in
-four different mechanisms**, with the most aggressive variant
-regressing at p = 0.007. Paper 2 turns the question to *how* a
-system learns, and shows that the order of acquisition is the
-only axis that moves capability with content held fixed.
+(practice pool, fitness signal, task pool, **objective**,
+primitive distribution, operator pool) expands B5's frontier
+at 1M either — **six concrete nulls in six different
+mechanisms** (#1–#6), with the most aggressive variant (B5D-NM-
+aggressive) regressing at p = 0.007. Paper 2 turns the question
+to *how* a system learns, and shows that the order of
+acquisition is the only axis that moves capability with content
+held fixed.
 Paper 3 builds the substrate for a *next* question — whether a
 learned world model, used to plan, helps the search — and
 produces a **budget-conditional integration result**: positive
@@ -250,16 +252,16 @@ baseline any multi-agent framing must beat, not merely match.
 The multi-agent framing, the channel, and the constraint regime
 are the parts to rethink. The measurement rig is the asset.
 
-**The discovery bottleneck — four concrete nulls at 1M (2026-09-24).**
+**The discovery bottleneck — six concrete nulls at 1M (2026-09-24 → 2026-10-16).**
 Paper 1 establishes that the central library sits at the top of
 the matching-compute ranking and that no multi-agent channel
 beats it. The natural follow-up is to ask whether any mechanism
 *inside* the central learner itself — anything other than "more
 compute on the same DSL" — can expand B5's frontier. We attacked
-that question four times, each through a different *kind* of
+that question six times, each through a different *kind* of
 mechanism (the practice pool, the fitness signal, the task pool,
-the **objective**), at 1M evals × 5 seeds each. All four
-returned null.
+the **objective**, a new primitive distribution, a new operator
+pool), at 1M evals × 5 seeds each. All six returned null.
 
 | # | mechanism | kind of attack | result | what we learned |
 |---|---|---|---|---|
@@ -267,30 +269,33 @@ returned null.
 | 2 | heterogeneous fitness (B5-strongmdl, λ = 1.5) | change the *fitness signal* (parsimony pressure) | null | stronger MDL → mild regression (9.60, ns); produces *shorter*, not *more compositional*, programs |
 | 3 | task-subset specialization (hard15, random15) | change *what the lineage searches on* (subset) | null | hard subset out of reach (0 test-exact); random subset gain = 2× per-task compute |
 | 4 | novelty search (B5N) | change the *objective* (behavioral diversity) | null | finds exactly the 6 easy tasks B5-1M also finds (100% overlap); novelty-as-objective degenerates |
+| 5 | learned L1 as proposer (A1: B5L1, A3: B5L1P) | add a *new primitive distribution* (substrate) | null | A1: −0.40; A3: −0.20. Both within noise; the L1's generalisation does not add what B5's own search already gets |
+| 6 | operator self-modification (A2: B5A2) | add a *new operator pool* (substrate) | null | +0.20 on every metric, within SE; per-seed reshuffling, no frontier expansion |
 
-Three of the four regress, not just fail: B5D-NM-aggressive at p
-= 0.007, B5-strongmdl at −0.80 (~1 SE), and the B5N novelty arm
-at −8.20 mean solves (degeneration). The pattern across the
-four pilots is that **no mechanism operating inside the current
+Three of the four-axis pilots (#1–#4) regress, not just fail:
+B5D-NM-aggressive at p = 0.007, B5-strongmdl at −0.80 (~1 SE), and the
+B5N novelty arm at −8.20 mean solves (degeneration). The two
+structural-change pilots (#5 via A1 + A3, #6 via A2) tie within
+seed-level noise on every metric. The pattern across all six is
+that **no mechanism operating inside the current
 DSL/interpreter/fitness on this frontier will expand B5's reach
-at 1M, regardless of which axis you vary.** Even B5-4M (15
-seeds, 2× per-task compute) fails to solve any test-exact task
-in the hard15 subset; the only frontier "solves" on hard15 are
-train-only overfits on `1f85a75f`, which the held-out test pairs
-catch.
+at 1M, regardless of which axis you vary, and adding a *new
+dimension* the lineage can search (a learned L1, a self-modifying
+operator pool) also does not help.** Even B5-4M (15 seeds, 2× per-task
+compute) fails to solve any test-exact task in the hard15 subset;
+the only frontier "solves" on hard15 are train-only overfits on
+`1f85a75f`, which the held-out test pairs catch.
 
-The remaining bets in the menu — learned L1 as proposer (#5,
-programmatic L1 trained on the 16K-row trace dataset), operator
-self-modification (#6, learning to learn), and the L3 evoker
-(#7, the 9f.4 world-modeling capstone) — all attack the problem
-by adding a *new dimension* the lineage can search (a new
-primitive distribution, a new operator pool, a new world model),
-rather than redistributing budget across the same DSL. **The
-structural-change bet is now the dominant remaining strategy on
-this rig.** If #5–#7 also return null, the menu closes and the
-project's natural next move is to bring in a genuinely new
-substrate (ARCTraj, ARC-AGI-3) — not to keep attacking the same
-DSL with new mechanisms. The transport side of clebran is solved
+The remaining bet in the menu — the L3 evoker (#7, the 9f.4
+world-modeling capstone) — attacks the problem by adding a *new
+world model* the lineage can search, rather than redistributing
+budget across the same DSL. With #1–#6 closed null across two
+kinds of attack (budget redistribution and substrate replacement),
+only #7 remains. **Per the discovery-bottleneck decision rule,
+after #7 — positive or null — the menu closes and the natural
+next move is to bring in a genuinely new substrate (ARCTraj,
+ARC-AGI-3) — not to keep attacking the same DSL with new
+mechanisms.** The transport side of clebran is solved
 (this paper, §6); the discovery side is open.
 
 See [`papers/01-communication-cost/`](../01-communication-cost/)
@@ -701,12 +706,17 @@ library-mining mechanism transfer directly. (Paper 3.)
    be measured against its predictions, and a planner using
    the interpreter as L1 establishes the ceiling any learned
    L1 has to recover.
-5. *One null is anecdote; four nulls in four different
+5. *One null is anecdote; six nulls in six different
    mechanisms are a pattern.* The discovery-bottleneck menu
-   (#1–#4) was chosen to attack the same problem (the central
-   library's reach) from four different angles. Returning null
-   from all four is *evidence* the bottleneck is real, not
-   four independent underpowered tests.
+   (#1–#6) was chosen to attack the same problem (the central
+   library's reach) from six different angles: four budget-
+   redistribution attacks (#1–#4: practice pool, fitness signal,
+   task pool, objective) and two structural-change attacks (#5:
+   learned L1 as proposer via A1+A3, #6: operator self-modification
+   via A2). Returning null from all six is *evidence* the
+   bottleneck is real on this rig, not six independent
+   underpowered tests. Only #7 (L3 evoker, world-modeling
+   capstone) remains on the menu.
 
 **The asset of the work is the matched-compute measurement
 rig.** A cheap critique of any null in evolutionary synthesis
@@ -726,19 +736,20 @@ agent-design question.
 The three papers together open four productive work items, in
 order of immediacy.
 
-1. **Learned L1 as proposer (#5, discovery-bottleneck menu).**
-   The novelty-search arm (#4) was run on 2026-09-24 and
-   returned null — finds exactly the 6 easy tasks B5-1M also
-   finds (100% overlap), novelty-as-objective degenerates. The
-   menu is now 0-for-4 at 1M, and the remaining three bets
-   all change the substrate: #5 trains a programmatic L1 on the
-   16K-row trace dataset and uses it to *propose* candidates to
-   B5's initial population (the L1 has seen 400 reference
-   solvers; B5's local search starts from scratch per task).
-   #6 lets the lineage modify its own mutation operators.
-   #7 is the L3 evoker — a learned world model that refines on
-   failed predictions. See [`roadmap.md`](../../roadmap.md)
-   for hypothesis / expected payoff / build for each.
+1. **Discovery-bottleneck menu — close out.** As of 2026-10-16,
+   the menu is **0-for-6 of 7** at 1M × 5 seeds. The four-axis
+   attacks (#1–#4: practice pool, fitness signal, task pool,
+   objective) closed on 2026-09-24. The structural-change bet
+   then closed on the same null: #5 (learned L1 as proposer,
+   via A1: B5L1 and A3: B5L1P) and #6 (operator self-modification,
+   via A2: B5A2) all returned null at 1M × 5 seeds. Only #7
+   (L3 evoker, world-modeling capstone) remains. **Per the
+   decision rule, after #7 — positive or null — the menu
+   closes and the natural next move is a genuinely new
+   substrate (ARCTraj, ARC-AGI-3)**, not a seventh mechanism on
+   the same rig. See [`roadmap.md`](../../roadmap.md) and the
+   [§5.4 Postscript](../../papers/04-discovery-bottleneck/paper.md#54-postscript-2026-10-16-5-and-6-closed-null-on-the-structural-change-bet)
+   in the focused paper for the A1/A3/A2 results.
 
 2. **Object-aware distance metric.** The L2 planner's Hamming
    metric is too coarse for many ARC tasks — the 28.2% Hodel
