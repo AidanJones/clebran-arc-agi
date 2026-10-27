@@ -6,7 +6,9 @@ Verifies:
 3. A subsequent run with the same args starts fresh (no leftover
    checkpoint shadowing it) and reproduces the same result.
 4. ``--fresh`` forces a clean restart even when a checkpoint exists.
-5. A manually-injected checkpoint is loaded on the next run.
+5. The end-to-end crash -> resume round-trip (kill a run mid-flight,
+   resume it, assert the result matches an uninterrupted run) lives in
+   ``tests/smoke_resume_all.py``, which exercises every checkpointed arm.
 
 Marked ``slow`` because each run spends wall-clock time on the
 population search; excluded from the default pytest collection.

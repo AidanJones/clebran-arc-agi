@@ -34,7 +34,7 @@ from ..curriculum import generate_task
 from ..fitness import Evaluator
 from ..lineage import Lineage
 from ..metrics.recovery import abstraction_stats
-from .common import RunLog, run_prefix, subset_pool, subset_tasks
+from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
 
 
 def _budget_suffix(budget: int) -> str:
@@ -46,6 +46,27 @@ def _budget_suffix(budget: int) -> str:
     if budget % 1_000 == 0:
         return f"{budget // 1_000}k"
     return str(budget)
+
+
+def _variant(
+    *, arm: str, pop_size: int, p_fragment: float, self_mine: bool,
+    mine_every: int, dream: bool, dream_source: str,
+    dream_near_miss_min: float, dream_near_miss_aggressive: bool,
+    lam_mdl: float, fitness_mode: str,
+) -> str:
+    """Identity string for the checkpoint.
+
+    ``b0.run_single`` serves five arms (B0 / B5 / B5N / B5D / B5D-NM),
+    and B5D-NM alone has two variants that differ only by
+    ``dream_near_miss_aggressive``. Every knob that changes the search
+    trajectory has to be in here, otherwise a checkpoint from one
+    configuration would be silently loaded by another.
+    """
+    return (
+        f"pop={pop_size},pfrag={p_fragment},mine={self_mine}/{mine_every},"
+        f"dream={dream}/{dream_source}/{dream_near_miss_min}/"
+        f"{dream_near_miss_aggressive},lam={lam_mdl},fit={fitness_mode}"
+    )
 
 
 def run_single(
@@ -63,44 +84,87 @@ def run_single(
     dream_near_miss_aggressive: bool = False,
     lam_mdl: float = 1.05,
     fitness_mode: str = "accuracy",
+    fresh: bool = False,
 ) -> dict:
+    log_name = run_name or (
+        f"{run_prefix()}{arm.lower()}_{_budget_suffix(budget)}_seed{seed}"
+    )
+    ckpt = Checkpoint(
+        log_name, arm=arm, seed=seed, budget=budget,
+        variant=_variant(
+            arm=arm, pop_size=pop_size, p_fragment=p_fragment,
+            self_mine=self_mine, mine_every=mine_every, dream=dream,
+            dream_source=dream_source,
+            dream_near_miss_min=dream_near_miss_min,
+            dream_near_miss_aggressive=dream_near_miss_aggressive,
+            lam_mdl=lam_mdl, fitness_mode=fitness_mode,
+        ),
+    )
+    state = None if fresh else ckpt.load()
+
     tasks = subset_tasks()
     pool = subset_pool()
-    ev = Evaluator(lam_mdl=lam_mdl, fitness_mode=fitness_mode)
-    lin = Lineage(
-        lineage_id=f"{arm.lower()}-s{seed}",
-        pool=pool,
-        tasks=tasks,
-        seed=seed,
-        pop_size=pop_size,
-        evaluator=ev,
-        p_fragment=p_fragment,
-        fitness_mode=fitness_mode,
-    )
-    log = RunLog(
-        run_name
-        or f"{run_prefix()}{arm.lower()}_{_budget_suffix(budget)}_seed{seed}"
-    )
-    log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
-               "pool_size": len(pool), "pop_size": pop_size,
-               "self_mine": self_mine, "dream": dream,
-               "dream_source": dream_source,
-               "dream_near_miss_min": dream_near_miss_min})
 
-    sched_rng = random.Random(seed + 777)
-    # Independent RNG for dream-task generation (deterministic, isolated
-    # from the scheduling RNG so dream count and identity are reproducible
-    # given the seed).
-    dream_rng = random.Random(seed + 31337) if dream else None
-    # Failure-mode dreaming: track per-task last-dreamed-from program hash
-    # so we don't re-dream from the same near-miss every epoch. Dream only
-    # fires when the best near-miss for a task has *changed* (got better).
-    near_miss_last_hash: dict[str, str] = {}
-    near_miss_synthesised = 0
-    n_dream_added = 0
-    n_dream_solved = 0
+    if state is not None:
+        # --- Resume: restore the full mutable state and skip seeding.
+        lin = state["lineage"]
+        ev = state["evaluator"]
+        epoch = state["epoch"]
+        tasks = state["tasks"]
+        sched_rng = random.Random(seed + 777)
+        sched_rng.setstate(state["sched_rng_state"])
+        dream_rng = random.Random(seed + 31337) if dream else None
+        if dream_rng is not None and state.get("dream_rng_state") is not None:
+            dream_rng.setstate(state["dream_rng_state"])
+        near_miss_last_hash = state["near_miss_last_hash"]
+        n_dream_added = state["n_dream_added"]
+        near_miss_synthesised = state["near_miss_synthesised"]
+        n_dream_solved = state["n_dream_solved"]
+        log = RunLog(log_name, resume=True)
+        log.write({
+            "event": "resume", "arm": arm, "seed": seed, "budget": budget,
+            "from_epoch": epoch, "from_evals": state["evaluations"],
+        })
+        log.write({
+            "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
+            "solved": len(lin.solved_tasks()),
+            "n_dream_added": n_dream_added,
+            "n_dream_near_miss": near_miss_synthesised,
+        })
+    else:
+        # --- Fresh start.
+        ev = Evaluator(lam_mdl=lam_mdl, fitness_mode=fitness_mode)
+        lin = Lineage(
+            lineage_id=f"{arm.lower()}-s{seed}",
+            pool=pool,
+            tasks=tasks,
+            seed=seed,
+            pop_size=pop_size,
+            evaluator=ev,
+            p_fragment=p_fragment,
+            fitness_mode=fitness_mode,
+        )
+        log = RunLog(log_name)
+        log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
+                   "pool_size": len(pool), "pop_size": pop_size,
+                   "self_mine": self_mine, "dream": dream,
+                   "dream_source": dream_source,
+                   "dream_near_miss_min": dream_near_miss_min})
 
-    epoch = 0
+        sched_rng = random.Random(seed + 777)
+        # Independent RNG for dream-task generation (deterministic, isolated
+        # from the scheduling RNG so dream count and identity are reproducible
+        # given the seed).
+        dream_rng = random.Random(seed + 31337) if dream else None
+        # Failure-mode dreaming: track per-task last-dreamed-from program hash
+        # so we don't re-dream from the same near-miss every epoch. Dream only
+        # fires when the best near-miss for a task has *changed* (got better).
+        near_miss_last_hash: dict[str, str] = {}
+        near_miss_synthesised = 0
+        n_dream_added = 0
+        n_dream_solved = 0
+        epoch = 0
+
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -252,6 +316,20 @@ def run_single(
             "n_dream_added": n_dream_added,
             "n_dream_near_miss": near_miss_synthesised,
         })
+        # Persist the full mutable state for resume. Atomic write via
+        # Checkpoint.save so a SIGKILL mid-write never leaves a
+        # half-written checkpoint that fails to unpickle.
+        ckpt.save(
+            lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch,
+            extra={
+                "tasks": tasks,
+                "dream_rng_state": dream_rng.getstate() if dream_rng else None,
+                "near_miss_last_hash": near_miss_last_hash,
+                "n_dream_added": n_dream_added,
+                "near_miss_synthesised": near_miss_synthesised,
+                "n_dream_solved": n_dream_solved,
+            },
+        )
 
     if ev.fitness_mode == "novelty":
         # Novelty mode: pop.solution is the most-novel individual, not
@@ -289,6 +367,7 @@ def run_single(
             summary["abstraction_stats"] = {lin.lineage_id: abstraction_stats(lin)}
         log.write(summary)
         log.close()
+        ckpt.clear()
         return summary
 
     solved = lin.solved_tasks()
@@ -327,17 +406,20 @@ def run_single(
         summary["abstraction_stats"] = {lin.lineage_id: abstraction_stats(lin)}
     log.write(summary)
     log.close()
+    ckpt.clear()
     return summary
 
 
 def run_b0(seed: int, budget: int = 500_000, pop_size: int = 100,
-           run_name: str | None = None, p_fragment: float = 0.15) -> dict:
-    return run_single(seed, budget, pop_size, run_name, p_fragment, arm="B0")
+           run_name: str | None = None, p_fragment: float = 0.15,
+           fresh: bool = False) -> dict:
+    return run_single(seed, budget, pop_size, run_name, p_fragment, arm="B0",
+                      fresh=fresh)
 
 
 def run_b5(seed: int, budget: int = 500_000, pop_size: int = 100,
            run_name: str | None = None,
-           lam_mdl: float = 1.05) -> dict:
+           lam_mdl: float = 1.05, fresh: bool = False) -> dict:
     """B5: single population + self-mined growing abstraction library.
 
     `lam_mdl` is the NEO-style adaptive-length factor: tiebreak is
@@ -345,12 +427,12 @@ def run_b5(seed: int, budget: int = 500_000, pop_size: int = 100,
     harder for shorter programs (more compositional search).
     """
     return run_single(seed, budget, pop_size, run_name, arm="B5",
-                      self_mine=True, lam_mdl=lam_mdl)
+                      self_mine=True, lam_mdl=lam_mdl, fresh=fresh)
 
 
 def run_b5_dream(seed: int, budget: int = 500_000, pop_size: int = 100,
                  run_name: str | None = None,
-                 lam_mdl: float = 1.05) -> dict:
+                 lam_mdl: float = 1.05, fresh: bool = False) -> dict:
     """B5D: B5 + dreaming (roadmap §9b).
 
     After every solve, the lineage synthesises a variant task from its
@@ -360,12 +442,12 @@ def run_b5_dream(seed: int, budget: int = 500_000, pop_size: int = 100,
     """
     return run_single(seed, budget, pop_size, run_name, arm="B5D",
                       self_mine=True, dream=True, dream_source="solved",
-                      lam_mdl=lam_mdl)
+                      lam_mdl=lam_mdl, fresh=fresh)
 
 
 def run_b5_novelty(seed: int, budget: int = 500_000, pop_size: int = 100,
                    run_name: str | None = None,
-                   lam_mdl: float = 1.05) -> dict:
+                   lam_mdl: float = 1.05, fresh: bool = False) -> dict:
     """B5N: B5 + novelty-search primary score (roadmap §1 #4, discovery-
     bottleneck menu).
 
@@ -380,14 +462,15 @@ def run_b5_novelty(seed: int, budget: int = 500_000, pop_size: int = 100,
     """
     return run_single(seed, budget, pop_size, run_name, arm="B5N",
                       self_mine=True, lam_mdl=lam_mdl,
-                      fitness_mode="novelty")
+                      fitness_mode="novelty", fresh=fresh)
 
 
 def run_b5_dream_near_miss(seed: int, budget: int = 500_000, pop_size: int = 100,
                             run_name: str | None = None,
                             near_miss_min: float = 0.4,
                             aggressive: bool = False,
-                            lam_mdl: float = 1.05) -> dict:
+                            lam_mdl: float = 1.05,
+                            fresh: bool = False) -> dict:
     """B5D-NM: B5 + failure-mode dreaming (roadmap §9b #1).
 
     Like B5D, but the lineage dreams from *near-miss* programs (high
@@ -409,6 +492,7 @@ def run_b5_dream_near_miss(seed: int, budget: int = 500_000, pop_size: int = 100
         arm="B5D-NM", self_mine=True, dream=True,
         dream_source="near_miss", dream_near_miss_min=near_miss_min,
         dream_near_miss_aggressive=aggressive, lam_mdl=lam_mdl,
+        fresh=fresh,
     )
 
 
@@ -433,6 +517,11 @@ if __name__ == "__main__":
         help="Override the NEO adaptive-length factor (default 1.05 for B5; "
              "higher values push harder for shorter programs).",
     )
+    ap.add_argument(
+        "--fresh", action="store_true",
+        help="Ignore any existing checkpoint and start a clean run "
+             "(overwrites the checkpoint).",
+    )
     args = ap.parse_args()
     if args.arm == "B5":
         runner = (lambda **kw: run_b5(lam_mdl=args.lam_mdl or 1.05, **kw))
@@ -449,7 +538,8 @@ if __name__ == "__main__":
         )
     else:
         runner = run_b0
-    s = runner(seed=args.seed, budget=args.budget, pop_size=args.pop)
+    s = runner(seed=args.seed, budget=args.budget, pop_size=args.pop,
+               fresh=args.fresh)
     extra = ""
     if args.arm in ("B5D", "B5D-NM"):
         extra = (

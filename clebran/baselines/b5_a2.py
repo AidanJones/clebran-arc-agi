@@ -87,7 +87,12 @@ def run_single(
     else:
         log_name = run_name
 
-    ckpt = Checkpoint(log_name, arm=arm, seed=seed, budget=budget)
+    ckpt = Checkpoint(
+        log_name, arm=arm, seed=seed, budget=budget,
+        variant=(f"pop={pop_size},pfrag={p_fragment},mine={self_mine}/"
+                 f"{mine_every},adaptive={adaptive_sub_ops},"
+                 f"share={share_sub_op_credit}"),
+    )
     state = None if fresh else ckpt.load()
 
     tasks = subset_tasks()

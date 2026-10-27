@@ -37,7 +37,7 @@ from pathlib import Path
 from ..fitness import Evaluator
 from ..lineage import Lineage
 from ..world_model.l1_proposer import L1Proposer
-from .common import RunLog, run_prefix, subset_pool, subset_tasks
+from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
 
 
 def run_single(
@@ -52,6 +52,7 @@ def run_single(
     trace_path: Path = Path("data/traces.jsonl"),
     proposer_k: int = 3,
     exclude_frontier: bool = True,
+    fresh: bool = False,
 ) -> dict:
     """Run the B5+L1-proposer arm on the frontier subset for a single
     seed.
@@ -89,32 +90,58 @@ def run_single(
         log_name = f"{prefix}{arm.lower()}_seed{seed}"
     else:
         log_name = run_name
-    log = RunLog(log_name)
-    log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
-               "pool_size": len(pool), "pop_size": pop_size,
-               "self_mine": self_mine, "trace_path": str(trace_path),
-               "proposer_k": proposer_k,
-               "exclude_frontier": exclude_frontier})
+    ckpt = Checkpoint(
+        log_name, arm=arm, seed=seed, budget=budget,
+        variant=(f"pop={pop_size},pfrag={p_fragment},mine={self_mine}/"
+                 f"{mine_every},k={proposer_k},excl={exclude_frontier},"
+                 f"trace={trace_path}"),
+    )
+    state = None if fresh else ckpt.load()
+    if state is not None:
+        # --- Resume: restore state, skip seeding, reopen the log in
+        # append mode.
+        lin = state["lineage"]
+        ev = state["evaluator"]
+        epoch = state["epoch"]
+        sched_rng = random.Random(seed + 777)
+        sched_rng.setstate(state["sched_rng_state"])
+        log = RunLog(log_name, resume=True)
+        log.write({
+            "event": "resume", "arm": arm, "seed": seed, "budget": budget,
+            "from_epoch": epoch, "from_evals": state["evaluations"],
+        })
+        log.write({
+            "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
+            "solved": len(lin.solved_tasks()),
+        })
+    else:
+        log = RunLog(log_name)
+        log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
+                   "pool_size": len(pool), "pop_size": pop_size,
+                   "self_mine": self_mine, "trace_path": str(trace_path),
+                   "proposer_k": proposer_k,
+                   "exclude_frontier": exclude_frontier})
 
-    # Build the L1 proposer. We exclude the frontier subset's
-    # task IDs so the proposer is truly OOD w.r.t. the test
-    # subset.
-    exclude_task_ids = []
-    if exclude_frontier:
-        exclude_task_ids = list(tasks.keys())
-    proposer = L1Proposer(trace_path=trace_path,
-                          exclude_task_ids=exclude_task_ids)
-    log.write({"event": "proposer_build",
-               "n_shapes_covered": proposer.n_shapes_covered()})
+        # Build the L1 proposer. We exclude the frontier subset's
+        # task IDs so the proposer is truly OOD w.r.t. the test
+        # subset.
+        exclude_task_ids = []
+        if exclude_frontier:
+            exclude_task_ids = list(tasks.keys())
+        proposer = L1Proposer(trace_path=trace_path,
+                              exclude_task_ids=exclude_task_ids)
+        log.write({"event": "proposer_build",
+                   "n_shapes_covered": proposer.n_shapes_covered()})
 
-    # First seeding — standard phase-1 closure, then L1-proposer seeds
-    # on top.
-    for tid in tasks:
-        lin.seed_population(tid)
-        lin.seed_with_l1_proposer(tid, proposer, k=proposer_k)
+        # First seeding — standard phase-1 closure, then L1-proposer seeds
+        # on top.
+        for tid in tasks:
+            lin.seed_population(tid)
+            lin.seed_with_l1_proposer(tid, proposer, k=proposer_k)
 
-    sched_rng = random.Random(seed + 777)
-    epoch = 0
+        sched_rng = random.Random(seed + 777)
+        epoch = 0
+
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -149,6 +176,7 @@ def run_single(
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
         })
+        ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch)
 
     solved = lin.solved_tasks()
     test_exact = sum(
@@ -173,6 +201,8 @@ def run_single(
         "solved": sorted(list(solved)),
     }
     log.write({"event": "summary", **summary})
+    ckpt.clear()
+    log.close()
     return summary
 
 
@@ -197,6 +227,9 @@ def main() -> int:
                          "trace dataset).")
     ap.add_argument("--no-self-mine", action="store_true",
                     help="Disable central library mining (B0 mode).")
+    ap.add_argument("--fresh", action="store_true",
+                    help="Ignore any existing checkpoint and start a clean "
+                         "run (overwrites the checkpoint).")
     args = ap.parse_args()
     summary = run_single(
         seed=args.seed,
@@ -206,6 +239,7 @@ def main() -> int:
         trace_path=args.trace_path,
         proposer_k=args.proposer_k,
         exclude_frontier=not args.no_exclude_frontier,
+        fresh=args.fresh,
     )
     print()
     print(f"B5+L1-proposer (seed={args.seed}, budget={args.budget}):")

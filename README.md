@@ -556,6 +556,32 @@ divergence, reuse rate, messages published). The **compute unit is
 candidate-evaluations**, metered inside `fitness.Evaluator` — wall-clock never
 enters any comparison.
 
+### Resuming an interrupted run
+
+Every long arm checkpoints its full mutable state to `logs/<run>.ckpt.pkl`
+after each epoch (atomic write: temp file + rename, so a kill mid-write can
+never leave a half-written checkpoint), so a crash costs at most one epoch of
+compute. Re-run the *same* command — the runner picks the checkpoint up,
+appends to the existing JSONL log and writes a `resume` record showing the
+epoch and evaluation count it continued from.
+
+```sh
+# after a crash, just run the same command again
+uv run python -m clebran.baselines.b0 --seed 1 --budget 1000000
+```
+
+A checkpoint is only reused when its arm, seed, budget **and** variant match
+the caller. The variant string carries every config knob that changes the
+trajectory (pop size, mining cadence, planner/proposer settings, …), so a
+checkpoint from a different configuration is ignored rather than silently
+resurrected. Pass `--fresh` to ignore any existing checkpoint and start over.
+The checkpoint is deleted when a run finishes, so a completed run never leaves
+state behind.
+
+The round-trip is tested by `uv run python -m tests.smoke_resume_all`, which
+crashes a run mid-flight and asserts the resumed run reproduces the
+uninterrupted result exactly.
+
 ## Reports
 
 Three report surfaces, all reading `logs/`:

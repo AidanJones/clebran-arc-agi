@@ -51,7 +51,7 @@ from ..lineage import Lineage
 from ..world_model.l1_gp import GPL1
 from ..world_model.l1_rollout import make_l1_rollout
 from ..world_model.l2_planner import L2Planner, _safe_call
-from .common import RunLog, run_prefix, subset_pool, subset_tasks
+from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
 
 
 def _load_gpl1_from_log_or_train(
@@ -108,6 +108,7 @@ def run_single(
     planner_top_k: int = 1,
     trace_path: Path = Path("data/traces.jsonl"),
     exclude_frontier: bool = True,
+    fresh: bool = False,
 ) -> dict:
     """Run the B5 + L1-rollout-planner arm on the frontier subset
     for a single seed.
@@ -139,56 +140,83 @@ def run_single(
         log_name = f"{prefix}{arm.lower()}{suffix}_seed{seed}"
     else:
         log_name = run_name
-    log = RunLog(log_name)
-    log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
-               "pool_size": len(pool), "pop_size": pop_size,
-               "self_mine": self_mine, "planner_max_steps": planner_max_steps,
-               "planner_lookahead": planner_lookahead,
-               "planner_distance": planner_distance,
-               "planner_top_k": planner_top_k,
-               "trace_path": str(trace_path),
-               "exclude_frontier": exclude_frontier})
-
-    # Build the GPL1 (the learned L1).
-    gp = _load_gpl1_from_log_or_train(
-        seed=seed, budget=budget, trace_path=trace_path,
-        exclude_frontier=exclude_frontier,
+    ckpt = Checkpoint(
+        log_name, arm=arm, seed=seed, budget=budget,
+        variant=(f"pop={pop_size},pfrag={p_fragment},mine={self_mine}/"
+                 f"{mine_every},steps={planner_max_steps},"
+                 f"look={planner_lookahead},dist={planner_distance},"
+                 f"k={planner_top_k},excl={exclude_frontier},"
+                 f"trace={trace_path}"),
     )
-    n_learned = sum(1 for evo in gp.evolved.values()
-                    if evo is not None and evo.program is not None)
-    log.write({"event": "l1_build", "n_primitives_learned": n_learned,
-               "evolved_primitives": sorted(p for p, e in gp.evolved.items()
-                                            if e is not None and e.program is not None)})
+    state = None if fresh else ckpt.load()
+    if state is not None:
+        # --- Resume: restore state, skip the L1 build + seeding.
+        lin = state["lineage"]
+        ev = state["evaluator"]
+        epoch = state["epoch"]
+        sched_rng = random.Random(seed + 777)
+        sched_rng.setstate(state["sched_rng_state"])
+        log = RunLog(log_name, resume=True)
+        log.write({
+            "event": "resume", "arm": arm, "seed": seed, "budget": budget,
+            "from_epoch": epoch, "from_evals": state["evaluations"],
+        })
+        log.write({
+            "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
+            "solved": len(lin.solved_tasks()),
+        })
+    else:
+        log = RunLog(log_name)
+        log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
+                   "pool_size": len(pool), "pop_size": pop_size,
+                   "self_mine": self_mine, "planner_max_steps": planner_max_steps,
+                   "planner_lookahead": planner_lookahead,
+                   "planner_distance": planner_distance,
+                   "planner_top_k": planner_top_k,
+                   "trace_path": str(trace_path),
+                   "exclude_frontier": exclude_frontier})
 
-    # Build the L2 planner with the L1-then-interpreter rollout.
-    rollout = make_l1_rollout(gp)
-    planner = L2Planner(
-        lookahead=planner_lookahead,
-        distance=planner_distance,
-        rollout_fn=rollout,
-    )
-    log.write({"event": "planner_build", "rollout": "L1-then-interpreter",
-               "n_primitives_learned": n_learned})
+        # Build the GPL1 (the learned L1).
+        gp = _load_gpl1_from_log_or_train(
+            seed=seed, budget=budget, trace_path=trace_path,
+            exclude_frontier=exclude_frontier,
+        )
+        n_learned = sum(1 for evo in gp.evolved.values()
+                        if evo is not None and evo.program is not None)
+        log.write({"event": "l1_build", "n_primitives_learned": n_learned,
+                   "evolved_primitives": sorted(p for p, e in gp.evolved.items()
+                                                if e is not None and e.program is not None)})
 
-    # First seeding — standard phase-1 closure, then planner seeds
-    # on top. The planner uses ALL demo pairs, not just the first,
-    # and uses loop avoidance so it doesn't oscillate.
-    for tid in tasks:
-        lin.seed_population(tid)
-        if planner_top_k > 1:
-            lin.seed_with_planner_topk(
-                tid, k=planner_top_k,
-                planner=planner,
-                lookahead=planner_lookahead, distance=planner_distance,
-            )
-        else:
-            lin.seed_with_planner(tid, max_steps=planner_max_steps,
-                                  planner=planner,
-                                  lookahead=planner_lookahead,
-                                  distance=planner_distance)
+        # Build the L2 planner with the L1-then-interpreter rollout.
+        rollout = make_l1_rollout(gp)
+        planner = L2Planner(
+            lookahead=planner_lookahead,
+            distance=planner_distance,
+            rollout_fn=rollout,
+        )
+        log.write({"event": "planner_build", "rollout": "L1-then-interpreter",
+                   "n_primitives_learned": n_learned})
 
-    sched_rng = random.Random(seed + 777)
-    epoch = 0
+        # First seeding — standard phase-1 closure, then planner seeds
+        # on top. The planner uses ALL demo pairs, not just the first,
+        # and uses loop avoidance so it doesn't oscillate.
+        for tid in tasks:
+            lin.seed_population(tid)
+            if planner_top_k > 1:
+                lin.seed_with_planner_topk(
+                    tid, k=planner_top_k,
+                    planner=planner,
+                    lookahead=planner_lookahead, distance=planner_distance,
+                )
+            else:
+                lin.seed_with_planner(tid, max_steps=planner_max_steps,
+                                      planner=planner,
+                                      lookahead=planner_lookahead,
+                                      distance=planner_distance)
+
+        sched_rng = random.Random(seed + 777)
+        epoch = 0
+
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -223,6 +251,7 @@ def run_single(
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
         })
+        ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch)
 
     solved = lin.solved_tasks()
     test_exact = sum(
@@ -247,6 +276,8 @@ def run_single(
         "solved": sorted(list(solved)),
     }
     log.write({"event": "summary", **summary})
+    ckpt.clear()
+    log.close()
     return summary
 
 
@@ -263,6 +294,9 @@ def main() -> int:
     ap.add_argument("--no-self-mine", action="store_true")
     ap.add_argument("--trace-path", type=Path, default=Path("data/traces.jsonl"))
     ap.add_argument("--no-exclude-frontier", action="store_true")
+    ap.add_argument("--fresh", action="store_true",
+                    help="Ignore any existing checkpoint and start a clean "
+                         "run (overwrites the checkpoint).")
     args = ap.parse_args()
     summary = run_single(
         seed=args.seed,
@@ -275,6 +309,7 @@ def main() -> int:
         planner_top_k=args.planner_top_k,
         trace_path=args.trace_path,
         exclude_frontier=not args.no_exclude_frontier,
+        fresh=args.fresh,
     )
     print()
     print(f"B5+L1-rollout-planner (seed={args.seed}, budget={args.budget}):")

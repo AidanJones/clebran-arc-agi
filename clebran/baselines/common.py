@@ -108,25 +108,39 @@ class Checkpoint:
             "arm": "B5A2",
             "seed": 4,
             "budget": 1000000,
+            "variant": "",
             "epoch": 57,
             "evaluations": 371776,
             "lineage": <Lineage instance>,
             "evaluator": <Evaluator instance>,
             "sched_rng_state": random.Random.getstate() tuple,
+            ... <arm-specific extras, if any>
         }
 
     Stale-checkpoint rules: ``load`` refuses if ``version`` doesn't
-    match, or if ``arm``/``seed``/``budget`` don't match the caller's
-    identity, or if the file is corrupt (pickle.load raises). In every
-    refusal case the runner falls back to a clean restart and silently
-    overwrites the stale checkpoint on the next ``save``.
+    match, or if ``arm``/``seed``/``budget``/``variant`` don't match
+    the caller's identity, or if the file is corrupt (pickle.load
+    raises). In every refusal case the runner falls back to a clean
+    restart and silently overwrites the stale checkpoint on the next
+    ``save``.
+
+    ``variant`` exists because several arms share one ``arm`` name
+    across different configurations (e.g. ``b0.run_single`` serves
+    B0 / B5 / B5N / B5D / B5D-NM, and B5D-NM alone has two variants
+    that differ only by ``dream_near_miss_aggressive``). Without it, a
+    checkpoint from one configuration could be silently loaded by
+    another and the run would no longer be reproducible. The caller
+    is responsible for putting every config knob that changes the
+    trajectory into the variant string.
     """
 
-    def __init__(self, run_name: str, arm: str, seed: int, budget: int):
+    def __init__(self, run_name: str, arm: str, seed: int, budget: int,
+                 variant: str = ""):
         self.path = LOG_DIR / f"{run_name}.ckpt.pkl"
         self.arm = arm
         self.seed = seed
         self.budget = budget
+        self.variant = variant
 
     def load(self) -> dict | None:
         if not self.path.exists():
@@ -148,6 +162,8 @@ class Checkpoint:
             return None
         if state.get("budget") != self.budget:
             return None
+        if state.get("variant", "") != self.variant:
+            return None
         return state
 
     def save(
@@ -157,18 +173,22 @@ class Checkpoint:
         evaluator,
         sched_rng,
         epoch: int,
+        extra: dict | None = None,
     ) -> None:
         state = {
             "version": CHECKPOINT_VERSION,
             "arm": self.arm,
             "seed": self.seed,
             "budget": self.budget,
+            "variant": self.variant,
             "epoch": epoch,
             "evaluations": evaluator.evaluations,
             "lineage": lineage,
             "evaluator": evaluator,
             "sched_rng_state": sched_rng.getstate(),
         }
+        if extra:
+            state.update(extra)
         # Atomic write: write to temp file, then rename. SIGKILL
         # mid-write leaves the previous (or no) checkpoint intact
         # rather than a half-written file that fails to unpickle.
