@@ -18,7 +18,7 @@ from .b5_planner import run_single as run_b5_planner
 from .b5_l1_proposer import run_single as run_b5_l1_proposer
 from .b5_l1_planner import run_single as run_b5_l1_planner
 from .b5_a2 import run_single as run_b5_a2
-from .common import LOG_DIR, run_prefix
+from .common import LOG_DIR, run_prefix, subset_size
 
 ARM_CHANNEL = {
     "B1": dict(kind="none"),
@@ -88,7 +88,7 @@ def sweep(arms: list[str], seeds: list[int], budget: int, **kw) -> None:
             s = run_arm(arm, seed, budget, **kw)
             print(
                 f"{arm} seed={seed}: solved "
-                f"{s.get('solved_union', s.get('solved'))}/30 "
+                f"{s.get('solved_union', s.get('solved'))}/{subset_size()} "
                 f"evals={s['evals']}"
             )
             results.append(s)

@@ -1,0 +1,3233 @@
+{
+  "seed": 20260718,
+  "recipe": "ARC-AGI-1 evaluation split, all tasks (roadmap B1)",
+  "split": "evaluation",
+  "composition": {
+    "evaluation": 400
+  },
+  "tasks": [
+    {
+      "task_id": "00576224",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "009d5c81",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "00dbd492",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "03560426",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "05a7bcf2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "0607ce86",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "0692e18c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "070dd51e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "08573cc6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "0934a4d8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "09c534e7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "0a1d4ef5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "0a2355a6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "0b17323b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "0bb8deee",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "0becf7df",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "0c786b71",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "0c9aba6e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "0d87d2a6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "0e671a1a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "0f63c0b9",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "103eff5b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "11e1fe23",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "12422b43",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "12997ef3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "12eac192",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "136b0064",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "13713586",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "137f0df0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "140c817e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "14754a24",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "15113be4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "15663ba9",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "15696249",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "16b78196",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "17b80ad2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "17cae0c1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "18419cfa",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "184a9768",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "195ba7dc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "1990f7a8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "19bb5feb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "1a2e2828",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "1a6449f1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "1acc24af",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "1c02dbbe",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "1c0d0a4b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "1c56ad9f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "1d0a4b61",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "1d398264",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "1da012fc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "1e81d6f9",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "1e97544e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "2037f2c7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "2072aba6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "20818e16",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "20981f0e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "212895b5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "21f83797",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "22a4bbc2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "25094a63",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "2546ccf6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "256b0a75",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "2685904e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "2697da3f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "2753e76c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "27a77e38",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "27f8ce4f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "281123b4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "292dd178",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "29700607",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "2a5f8217",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "2b01abd0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "2c0b0aff",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "2c737e39",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "2f0c5170",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "310f3251",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "3194b014",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "319f2597",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "31adaf00",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "31d5ba1a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "32e9702f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "332efdb3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "3391f8c0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "33b52de3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "3490cc26",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "34b99a2b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "351d6448",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "358ba94e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "37d3e8b2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "3979b1a8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "3a301edc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "3b4c2228",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "3d31c5b3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "3ed85e70",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "3ee1011a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "3f23242b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "40f6cd08",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "414297c0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "423a55dc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "42918530",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "42a15761",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "4364c1c4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "456873bc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "45737921",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "45bbe264",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "477d2879",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "47996f11",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "48131b3c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "4852f2fa",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "48f8583b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "4aab4007",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "4acc7107",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "4b6b68e5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "4c177718",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "4cd1b7b2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "4e45f183",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "4e469f39",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "4f537728",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "4ff4c9da",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "505fff84",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "506d28a5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "50a16a69",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "50aad11f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "50f325b5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "516b51b7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "5207a7b5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "5289ad53",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "52fd389e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "54db823b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "55059096",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "551d5bf1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "55783887",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "575b1a71",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "5783df64",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "5833af48",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "58743b76",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "58e15b12",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "59341089",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "5a5a2103",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "5af49b42",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "5b526a93",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "5b692c0f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "5b6cbef5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "5d2a5c43",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "5ffb2104",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "604001fa",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "60a26a3e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "60c09cac",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "626c0bcc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "62ab2642",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "62b74c02",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "639f5a19",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "642248e4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "642d658d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "64a7c07e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "66e6c45b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "66f2d22f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "67636eac",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "67b4a34d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "67c52801",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "68b67ca3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "692cd3b6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "695367ec",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "696d4842",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "69889d6e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "6a11f6da",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "6ad5bdfd",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "6df30ad6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "6ea4a07e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count"
+      ]
+    },
+    {
+      "task_id": "6f473927",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "7039b2d7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "705a3229",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "712bf12e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "72207abc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "72a961c9",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "73182012",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "73c3b0d8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "73ccf9c2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "759f3fd3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "762cd429",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "770cc55f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "782b5218",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "79369cc6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "7953d61e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "79fb03f4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "7bb29440",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "7c8af763",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "7c9b52a0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "7d18a6fb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "7d1f7ee8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "7d419a02",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "7e02026e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "7ee1c6ea",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "817e6c09",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "81c0276b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "833dafe3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "845d6e51",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "84db8fc4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "84f2aca1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "8597cfd7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "85b81ff1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "85fa5666",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "8719f442",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "88207623",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "891232d6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "896d5239",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "8a371977",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "8b28cd80",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "8ba14f53",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "8cb8642d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "8dae5dfc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "8e2edd66",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "8ee62060",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "8fbca751",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "90347967",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "903d1b4a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "9110e3c5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "917bccba",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "929ab4e9",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "92e50de0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9356391f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "93b4f4b3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "93c31fbe",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "94133066",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "94414823",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "94be5b80",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "95a58926",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "963f59bc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "96a8c0cd",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "97239e3d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9772c176",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "981571dc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "992798f6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "99306f82",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9a4bb226",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "9b2a60aa",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9b365c51",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "9b4c17c4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "9bebae7a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "9c1e755f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9c56f360",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "9caba7c3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9ddd00f0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9def23fe",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "9f27f097",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "a04b2602",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "a096bf4d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "a3f84088",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "a406ac07",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "a57f2f04",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "a59b95c0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "a680ac02",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "a8610ef7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "a934301b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "aa18de87",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "aa300dc3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "aa4ec2a5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "aab50785",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ac0c5833",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ac2e8ecf",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "ac3e2b04",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ac605cbb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ad7e01d0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ae58858e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "aee291af",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "af22c60d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "af24b4cc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b0722778",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b0f4d537",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b15fca0b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "b1fc8b8e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b20f7c8b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "b457fec5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "b4a43f3b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b7999b51",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b7cb93ac",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "b7f8a4d8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "b7fb29bc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "b942fd60",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "b9630600",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "ba9d41b8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "baf41dbf",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "bb52a14b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "bbb1b8b6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "bc4146bd",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "bcb3040b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "bd14c3bf",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "be03b35f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "bf32578f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "bf699163",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "bf89d739",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "c074846d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "c1990cce",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c3202e5a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c35c1b4c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "c48954c1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c62e2108",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "c64f1187",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c658a4bd",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c663677b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "c6e1b8da",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "c7d4e6ad",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "c87289bb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "c8b7cc0f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c92b942c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "c97c0139",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ca8de6ea",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ca8f78db",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "cad67732",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "cb227835",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ccd554ac",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "cd3c21df",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ce039d91",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "ce8d95cc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "cf133acc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "cfb2ce5a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "d017b73f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "d19f7514",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "d282b262",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "d2acf2cb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "d304284e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "d37a1ef5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "d47aa2ff",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "d492a647",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "d4b1c2b1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "d4c90558",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "d56f2372",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "d5c634a2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "d931c21c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "d94c3b52",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "da2b0fe3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "da515329",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "dc2aa30b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "dc2e9a9d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "dd2401ed",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "de493100",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "df8cc377",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e0fb7511",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "e133d23d",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e1baa8a4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e1d2900e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e2092e0c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e21a174a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e345f17b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e4075551",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e41c6fd3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e57337a4",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e5790162",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e5c44e8f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e619ca6e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e633a9e5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e66aafb8",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e681b708",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "e69241bd",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e6de6e8f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e74e1818",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e760a62e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e7639916",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "e78887d1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e7a25a18",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e7b06bea",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e7dd8335",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "e872b94a",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e88171ec",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "e95e3d8e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e99362f0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e9ac8c9e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e9b4f6fc",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "e9bb6954",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "e9c9d9a1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ea959feb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "ea9794b1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ecaa0ec1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "ed74f2f2",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "object-count",
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ed98d772",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "ef26cbf6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "f0afb749",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "f0df5ff0",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "f21745ec",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f3b10344",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "f3cdc58f",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f3e62deb",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f4081712",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "f45f5ca7",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f5aa3634",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "f5c89df1",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f823c43c",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f83cb3f6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "f8be4b64",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "f9a67cb5",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "f9d67f8b",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "fafd9572",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "fb791726",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "size-change"
+      ]
+    },
+    {
+      "task_id": "fc754716",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "other"
+      ]
+    },
+    {
+      "task_id": "fd096ab6",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "fd4b2b02",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "fe9372f3",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    },
+    {
+      "task_id": "fea12743",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "recolour"
+      ]
+    },
+    {
+      "task_id": "ff72ca3e",
+      "depth": null,
+      "bucket": null,
+      "tags": [
+        "symmetry-repair"
+      ]
+    }
+  ]
+}

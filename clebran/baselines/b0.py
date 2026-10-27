@@ -34,7 +34,8 @@ from ..curriculum import generate_task
 from ..fitness import Evaluator
 from ..lineage import Lineage
 from ..metrics.recovery import abstraction_stats
-from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
+from .common import (Checkpoint, RunLog, run_prefix, subset_pool, subset_size,
+                     subset_tasks)
 
 
 def _budget_suffix(budget: int) -> str:
@@ -547,6 +548,6 @@ if __name__ == "__main__":
             f"dream_solved={s.get('n_dream_solved', 0)}"
             f" dream_near_miss={s.get('n_dream_near_miss_synthesised', 0)}"
         )
-    print(f"{args.arm} seed={s['seed']}: solved {s['solved']}/30 "
+    print(f"{args.arm} seed={s['seed']}: solved {s['solved']}/{subset_size()} "
           f"(test-exact {s['test_exact']}) in {s['evals']} evals; "
           f"mean len {s['mean_solution_len']}{extra}")

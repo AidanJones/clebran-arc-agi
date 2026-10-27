@@ -22,8 +22,9 @@ import time
 from pathlib import Path
 
 from ..data.loader import Task, load_task, REPO_ROOT
+from ..dsl.registry import PRIMITIVES
 from ..dsl.solver_parse import parse_all_solvers
-from ..subset import load_subset, active_subset_path, SUBSET_PATH
+from ..subset import load_subset, active_subset_path, active_subset_split, SUBSET_PATH
 
 LOG_DIR = REPO_ROOT / "logs"
 
@@ -44,13 +45,40 @@ def run_prefix() -> str:
 
 
 def subset_tasks() -> dict[str, Task]:
-    return {row["task_id"]: load_task("training", row["task_id"]) for row in load_subset()}
+    """The active subset's tasks, loaded from the split they belong to.
+
+    Training-split subsets are the default; the eval-split manifest
+    (roadmap B1) points at ARC-AGI's ``evaluation`` directory.
+    """
+    split = active_subset_split()
+    return {row["task_id"]: load_task(split, row["task_id"])
+            for row in load_subset()}
+
+
+def subset_size() -> int:
+    """Number of tasks in the active subset.
+
+    Cheap (reads the manifest only) — used by the CLI drivers to report
+    "solved N/<total>" without hard-coding the 30-task stage-1 size.
+    """
+    return len(load_subset())
 
 
 def subset_pool() -> list[str]:
-    """Primitive pool for Stage 1: union of primitives used by the subset
-    tasks' reference solvers. Guarantees every subset task is solvable
-    within the pool; uses training-split info only."""
+    """Primitive pool for the active subset.
+
+    For a training-split subset this is the union of primitives used by
+    the subset tasks' reference solvers, which guarantees every subset
+    task is solvable within the pool. The evaluation split has no
+    reference solvers (Hodel's solvers.py covers the 400 training tasks
+    only), so there is no solver-derived pool to build: we use the full
+    primitive registry instead. That cannot handicap an unseen task by
+    withholding a primitive it needs, at the cost of a larger depth-1/2
+    enumeration per task — a documented protocol difference between the
+    training-split and eval-split runs.
+    """
+    if active_subset_split() != "training":
+        return sorted(PRIMITIVES)
     progs = parse_all_solvers()
     pool: set[str] = set()
     for row in load_subset():

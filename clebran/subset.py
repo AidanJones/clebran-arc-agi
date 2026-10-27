@@ -211,24 +211,92 @@ def build_frontier(write: bool = True) -> dict:
     )
 
 
+# The ARC-AGI-1 evaluation split (roadmap B1).
+#
+# Hodel's solvers.py covers the 400 *training* tasks only — upstream
+# arc-dsl has not published reference solutions for the evaluation
+# split, and the local clone is at the same upstream commit. So the
+# solver-derived depth proxy (Step A) and the reproduction gate (Step D)
+# do not exist for eval tasks. Rather than invent a proxy that could
+# bias the selection, the eval manifest takes the *whole* split: with
+# no selection there is no selection bias, and the Step-B tags (grid
+# statistics, solver-free) are still recorded for characterisation.
+EVAL_SPLIT = "evaluation"
+EVAL_SUBSET_PATH = DATA_DIR / "eval_split.json"
+
+
+def build_eval_subset(write: bool = True) -> dict:
+    """Manifest of the full ARC-AGI-1 evaluation split (roadmap B1).
+
+    Deterministic: every task in the split, lexicographically ordered.
+    ``depth`` and ``bucket`` are null because the depth proxy requires a
+    reference solver, which the evaluation split does not have.
+    """
+    tasks = load_split(EVAL_SPLIT)
+    rows = [
+        {
+            "task_id": tid,
+            "depth": None,
+            "bucket": None,
+            "tags": tag_task(tasks[tid]),
+        }
+        for tid in sorted(tasks)
+    ]
+    subset = {
+        "seed": SEED,
+        "recipe": "ARC-AGI-1 evaluation split, all tasks (roadmap B1)",
+        "split": EVAL_SPLIT,
+        "composition": {EVAL_SPLIT: len(rows)},
+        "tasks": rows,
+    }
+    if write:
+        EVAL_SUBSET_PATH.parent.mkdir(exist_ok=True)
+        EVAL_SUBSET_PATH.write_text(json.dumps(subset, indent=2))
+    return subset
+
+
+def load_subset_manifest(path: Path | None = None) -> dict:
+    """Full manifest of the active subset (tasks + provenance)."""
+    return json.loads((path or active_subset_path()).read_text())
+
+
 def load_subset(path: Path | None = None) -> list[dict]:
-    return json.loads((path or active_subset_path()).read_text())["tasks"]
+    return load_subset_manifest(path)["tasks"]
+
+
+def active_subset_split() -> str:
+    """Which ARC-AGI split the active subset's tasks come from.
+
+    "training" for every subset built by ``build_subset``; "evaluation"
+    for the eval-split manifest. The runners need this because the two
+    splits are loaded from different directories and only the training
+    split has reference solvers.
+    """
+    return load_subset_manifest().get("split", "training")
 
 
 if __name__ == "__main__":
     import argparse
+    from collections import Counter as C
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--frontier", action="store_true",
                     help="build the D2/D3-heavy frontier subset instead")
+    ap.add_argument("--eval", action="store_true",
+                    help="build the ARC-AGI-1 evaluation-split manifest "
+                         "(roadmap B1) instead")
     args = ap.parse_args()
-    s = build_frontier() if args.frontier else build_subset()
-    from collections import Counter as C
-
-    print(f"wrote {len(s['tasks'])} tasks (composition {s['composition']})")
-    for b in ("D1", "D2", "D3"):
-        rows = [t for t in s["tasks"] if t["bucket"] == b]
-        if not rows:
-            continue
-        tag_hist = C(tag for t in rows for tag in t["tags"])
-        print(b, len(rows), dict(tag_hist))
+    if args.eval:
+        s = build_eval_subset()
+        print(f"wrote {len(s['tasks'])} tasks (split {s['split']})")
+        hist = C(tag for t in s["tasks"] for tag in t["tags"])
+        print("tags:", dict(hist))
+    else:
+        s = build_frontier() if args.frontier else build_subset()
+        print(f"wrote {len(s['tasks'])} tasks (composition {s['composition']})")
+        for b in ("D1", "D2", "D3"):
+            rows = [t for t in s["tasks"] if t["bucket"] == b]
+            if not rows:
+                continue
+            tag_hist = C(tag for t in rows for tag in t["tags"])
+            print(b, len(rows), dict(tag_hist))

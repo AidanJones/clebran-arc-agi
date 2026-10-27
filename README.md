@@ -549,6 +549,33 @@ uv run python scripts/build_traces.py
 uv run python -m clebran.world_model l2 --lookahead 1
 ```
 
+### Running against the eval split (roadmap B1)
+
+The ARC-AGI-1 evaluation split — the 400 tasks reserved for the
+"does this generalise to genuinely unseen tasks" question — has its own
+manifest and is selected with one environment variable, which every
+runner, gate and report follows:
+
+```sh
+uv run python -m clebran.subset --eval          # -> data/eval_split.json
+CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.b0 --arm B5 --seed 1 --budget 1000000
+```
+
+On PowerShell: `$env:CLEBRAN_SUBSET = "eval_split"` before the run.
+
+The eval manifest takes the **whole** split, deliberately: no reference
+solver exists for an eval task (Hodel's `solvers.py` covers the 400
+training tasks only), so the solver-derived depth proxy cannot be
+computed for them and there is no depth-based selection to make. Taking
+everything means there is no selection bias. The solver-free Step-B tags
+are still recorded for characterisation.
+
+Two protocol differences from the training-split runs follow from the
+missing reference solvers, and apply identically to every arm so the
+comparisons stay matched: the primitive pool is the **full registry**
+(160 primitives, versus the 69 derived from the training subset's
+solvers), and the eval tasks have no depth bucket.
+
 Every run writes a JSONL log to `logs/<arm>_seed<...>.jsonl`: a `start` record
 (config), `solve` records (task, evals consumed, program JSON, test-exact flag),
 `epoch` records, and a final `summary` (solved sets, per-lineage breakdowns,
