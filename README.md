@@ -603,7 +603,11 @@ trajectory (pop size, mining cadence, planner/proposer settings, …), so a
 checkpoint from a different configuration is ignored rather than silently
 resurrected. Pass `--fresh` to ignore any existing checkpoint and start over.
 The checkpoint is deleted when a run finishes, so a completed run never leaves
-state behind.
+state behind. It holds the whole lineage, so its size scales with the subset
+(~1 MB per task); the write cadence scales with it — one write per 20 tasks,
+i.e. every epoch for the usual 30-task subsets and every 20 epochs on the
+400-task eval split — so a long run doesn't write terabytes. A crash loses at
+most that many epochs of work.
 
 The round-trip is tested by `uv run python -m tests.smoke_resume_all`, which
 crashes a run mid-flight and asserts the resumed run reproduces the

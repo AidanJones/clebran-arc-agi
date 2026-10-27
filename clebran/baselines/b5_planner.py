@@ -29,7 +29,7 @@ import random
 
 from ..fitness import Evaluator
 from ..lineage import Lineage
-from .common import RunLog, run_prefix, subset_pool, subset_tasks
+from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
 
 
 def run_single(
@@ -45,6 +45,7 @@ def run_single(
     planner_lookahead: int = 1,
     planner_distance: str = "hamming",
     planner_top_k: int = 1,
+    fresh: bool = False,
 ) -> dict:
     """Run the B5+planner arm on the frontier subset for a single seed.
 
@@ -93,31 +94,56 @@ def run_single(
         log_name = f"{prefix}{arm.lower()}{suffix}_seed{seed}"
     else:
         log_name = run_name
-    log = RunLog(log_name)
-    log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
-               "pool_size": len(pool), "pop_size": pop_size,
-               "self_mine": self_mine, "planner_max_steps": planner_max_steps,
-               "planner_lookahead": planner_lookahead,
-               "planner_distance": planner_distance,
-               "planner_top_k": planner_top_k})
+    ckpt = Checkpoint(
+        log_name, arm=arm, seed=seed, budget=budget,
+        variant=(f"pop={pop_size},pfrag={p_fragment},mine={self_mine}/"
+                 f"{mine_every},steps={planner_max_steps},"
+                 f"look={planner_lookahead},dist={planner_distance},"
+                 f"k={planner_top_k}"),
+    )
+    state = None if fresh else ckpt.load()
+    if state is not None:
+        # --- Resume: restore state, skip the planner build + seeding.
+        lin = state["lineage"]
+        ev = state["evaluator"]
+        epoch = state["epoch"]
+        sched_rng = random.Random(seed + 777)
+        sched_rng.setstate(state["sched_rng_state"])
+        log = RunLog(log_name, resume=True)
+        log.write({
+            "event": "resume", "arm": arm, "seed": seed, "budget": budget,
+            "from_epoch": epoch, "from_evals": state["evaluations"],
+        })
+        log.write({
+            "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
+            "solved": len(lin.solved_tasks()),
+        })
+    else:
+        log = RunLog(log_name)
+        log.write({"event": "start", "arm": arm, "seed": seed, "budget": budget,
+                   "pool_size": len(pool), "pop_size": pop_size,
+                   "self_mine": self_mine, "planner_max_steps": planner_max_steps,
+                   "planner_lookahead": planner_lookahead,
+                   "planner_distance": planner_distance,
+                   "planner_top_k": planner_top_k})
 
-    # First seeding — standard phase-1 closure, then planner seeds
-    # on top. The planner uses ALL demo pairs, not just the first,
-    # and uses loop avoidance so it doesn't oscillate.
-    for tid in tasks:
-        lin.seed_population(tid)
-        if planner_top_k > 1:
-            lin.seed_with_planner_topk(
-                tid, k=planner_top_k,
-                lookahead=planner_lookahead, distance=planner_distance,
-            )
-        else:
-            lin.seed_with_planner(tid, max_steps=planner_max_steps,
-                                  lookahead=planner_lookahead,
-                                  distance=planner_distance)
+        # First seeding — standard phase-1 closure, then planner seeds
+        # on top. The planner uses ALL demo pairs, not just the first,
+        # and uses loop avoidance so it doesn't oscillate.
+        for tid in tasks:
+            lin.seed_population(tid)
+            if planner_top_k > 1:
+                lin.seed_with_planner_topk(
+                    tid, k=planner_top_k,
+                    lookahead=planner_lookahead, distance=planner_distance,
+                )
+            else:
+                lin.seed_with_planner(tid, max_steps=planner_max_steps,
+                                      lookahead=planner_lookahead,
+                                      distance=planner_distance)
 
-    sched_rng = random.Random(seed + 777)
-    epoch = 0
+        sched_rng = random.Random(seed + 777)
+        epoch = 0
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -152,6 +178,7 @@ def run_single(
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
         })
+        ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch)
 
     solved = lin.solved_tasks()
     test_exact = sum(
@@ -176,6 +203,8 @@ def run_single(
         "solved": sorted(list(solved)),
     }
     log.write({"event": "summary", **summary})
+    ckpt.clear()
+    log.close()
     return summary
 
 
@@ -199,6 +228,9 @@ def main() -> int:
                          "just the planner's best; 3 or 5 = top-K).")
     ap.add_argument("--no-self-mine", action="store_true",
                     help="Disable central library mining (B0 mode)")
+    ap.add_argument("--fresh", action="store_true",
+                    help="Ignore any existing checkpoint and start a clean "
+                         "run (overwrites the checkpoint).")
     args = ap.parse_args()
     summary = run_single(
         seed=args.seed,
@@ -209,6 +241,7 @@ def main() -> int:
         planner_lookahead=args.planner_lookahead,
         planner_distance=args.planner_distance,
         planner_top_k=args.planner_top_k,
+        fresh=args.fresh,
     )
     print()
     print(f"B5+planner (seed={args.seed}, budget={args.budget}):")

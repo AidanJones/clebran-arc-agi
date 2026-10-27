@@ -39,6 +39,7 @@ from clebran.baselines.b0 import run_b5, run_b5_dream, run_b5_dream_near_miss
 from clebran.baselines.b5_a2 import run_single as run_b5a2
 from clebran.baselines.b5_l1_planner import run_single as run_b5l1p
 from clebran.baselines.b5_l1_proposer import run_single as run_b5l1
+from clebran.baselines.b5_planner import run_single as run_b5planner
 from clebran.baselines.common import Checkpoint
 
 SEED = 7701
@@ -52,6 +53,7 @@ ARMS: dict[str, tuple[Callable[..., dict], int]] = {
     "b5": (run_b5, 120_000),
     "b5d": (run_b5_dream, 120_000),
     "b5dnm": (run_b5_dream_near_miss, 120_000),
+    "b5p": (run_b5planner, 220_000),
     "b5a2": (run_b5a2, 220_000),
     "b5l1": (run_b5l1, 220_000),
     "b5l1p": (run_b5l1p, 220_000),

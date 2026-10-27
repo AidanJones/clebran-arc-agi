@@ -112,6 +112,19 @@ class RunLog:
         self._fh.close()
 
 
+def default_checkpoint_every() -> int:
+    """How often (in epochs) the checkpoint should be written.
+
+    The checkpoint pickles the whole lineage, so its size scales with the
+    number of tasks in the active subset (~1 MB per task: ~33 MB for a
+    30-task subset, ~450 MB for the 400-task eval split). One write per
+    20 tasks keeps the I/O volume of a long run roughly constant across
+    subset sizes instead of scaling with the square of the task count,
+    while a crash still loses only a few percent of the run.
+    """
+    return max(1, len(load_subset()) // 20)
+
+
 class Checkpoint:
     """Per-epoch checkpoint for resumable long-running arms.
 
@@ -160,15 +173,26 @@ class Checkpoint:
     another and the run would no longer be reproducible. The caller
     is responsible for putting every config knob that changes the
     trajectory into the variant string.
+
+    ``every_epochs`` throttles how often the checkpoint is written. The
+    pickle holds every task's population, so its size scales with the
+    subset: ~1 MB per task, i.e. ~450 MB for the 400-task eval split.
+    Writing that every epoch would mean tens of TB of I/O over a
+    long run. The default scales the interval with the subset size
+    (one write per 20 tasks, so one per epoch for the usual 30-task
+    subsets and every 20 epochs on the eval split), which keeps a
+    crash's loss window at a few percent of the run.
     """
 
     def __init__(self, run_name: str, arm: str, seed: int, budget: int,
-                 variant: str = ""):
+                 variant: str = "", every_epochs: int | None = None):
         self.path = LOG_DIR / f"{run_name}.ckpt.pkl"
         self.arm = arm
         self.seed = seed
         self.budget = budget
         self.variant = variant
+        self.every_epochs = (every_epochs if every_epochs is not None
+                             else default_checkpoint_every())
 
     def load(self) -> dict | None:
         if not self.path.exists():
@@ -203,6 +227,11 @@ class Checkpoint:
         epoch: int,
         extra: dict | None = None,
     ) -> None:
+        # Throttled cadence: only write on the due epochs. The previous
+        # checkpoint stays valid, so a crash loses at most
+        # ``every_epochs`` epochs of work.
+        if self.every_epochs > 1 and epoch % self.every_epochs != 0:
+            return
         state = {
             "version": CHECKPOINT_VERSION,
             "arm": self.arm,
