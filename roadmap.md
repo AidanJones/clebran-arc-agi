@@ -184,6 +184,33 @@ ambiguous for a 400-task subset — 4M *total* is ~10k evals/task, below
 the seeding cost, while per-task-matching the headline needs ~53M per
 run.
 
+**Pilot (2026-10-31), and the decision.** `experiments/2026-10-31_eval_split_pilot/`:
+B5, seed 1, all 400 eval tasks, 4M evals → **5/400 solved, all
+test-exact** (2 by the phase-1 closure, 3 by evolution), 1,076 evals/s,
+seeding all 400 tasks cost 1,032,669 evals (26% of the budget). Two
+findings shaped the design:
+
+- **The eval split is far deeper than any training subset** — the
+  closure solves 0.5% of eval tasks vs ~30% of training tasks (the D1
+  bucket). So ~99.5% of an eval solve is an evolution solve, which
+  makes the B0-vs-B5 contrast *cleaner* here than on the training
+  subsets, where free closure hits swamped it (the Stage-4 verdict's
+  "no contested frontier" at 1M). The argument that a cheap budget
+  would merely reproduce the 1M null does **not** transfer to the eval
+  split.
+- **The floor is not zero** — evolution solved three unseen tasks at
+  ~7.4k evals/task of evolution compute. At the pilot's solve rate,
+  33k evals/task gives ~12 evolution solves per seed for B5 against far
+  fewer for B0 (on training, B5 solved 5.5× B0's count at 4M).
+
+**Running:** B0 + B5, 5 seeds, all 400 eval tasks, **13M evals/run
+(33k/task)**, ~3.4 h per run, 4 workers (~10 h wall-clock). The 13M
+budget is a measurement-driven choice, not the headline-matched 53M
+(13.7 h/run): it is enough to separate the arms, and every run is
+independent, so the 53M escalation stays available if B0 and B5 come
+out level. B5+planner is deferred (it tied with B5 on training, and at
+~780 evals/s on the eval pool it costs 19 h/run).
+
 ---
 
 ### B2. Compositional-OOD split (medium, ~1 week)
