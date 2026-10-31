@@ -161,6 +161,29 @@ recipe mirroring `subset.py`), run B0 / B5 / B5+planner at 4M × 5
 seeds against it (smaller budget than the headline because the
 eval split is 400 tasks × 5 seeds × 4 arms).
 
+**Status (2026-10-31).** Built and committed: the eval manifest
+(`data/eval_split.json`, all 400 tasks), split-aware task loading, a
+solver-free primitive pool for the eval split, and the builder
+(`python -m clebran.subset --eval`). Two findings change the recipe:
+
+- **No reference solver exists for any eval task.** Hodel's
+  `solvers.py` covers the 400 *training* tasks only, and upstream
+  arc-dsl has not published eval solutions (checked at upstream HEAD
+  `635de49`). The solver-derived depth proxy (Step A) and the
+  reproduction gate (Step D) therefore cannot be computed for eval
+  tasks. Rather than invent a proxy that would bias a selection, the
+  manifest takes the **whole** split — no selection, no selection bias.
+- **The primitive pool is the full registry** (160 primitives, versus
+  the 69 derived from the training subset's solvers). That is the only
+  leak-free choice, but it makes the planner arm ~10× slower
+  (~777 evals/s versus ~8.3k for B5), which is the sweep's main cost
+  driver.
+
+Still open: the sweep's per-task budget and arm set. "4M × 5 seeds" is
+ambiguous for a 400-task subset — 4M *total* is ~10k evals/task, below
+the seeding cost, while per-task-matching the headline needs ~53M per
+run.
+
 ---
 
 ### B2. Compositional-OOD split (medium, ~1 week)

@@ -186,7 +186,9 @@ class Checkpoint:
 
     def __init__(self, run_name: str, arm: str, seed: int, budget: int,
                  variant: str = "", every_epochs: int | None = None):
+        self.run_name = run_name
         self.path = LOG_DIR / f"{run_name}.ckpt.pkl"
+        self.header_path = LOG_DIR / f"{run_name}.ckpt.json"
         self.arm = arm
         self.seed = seed
         self.budget = budget
@@ -260,10 +262,28 @@ class Checkpoint:
                     tmp.unlink()
                 except OSError:
                     pass
+        # Tiny sidecar next to the checkpoint. It lets the recovery
+        # tooling list what was in flight after a crash without
+        # unpickling every checkpoint (which can be hundreds of MB).
+        try:
+            self.header_path.write_text(json.dumps({
+                "run_name": self.run_name,
+                "arm": self.arm,
+                "seed": self.seed,
+                "budget": self.budget,
+                "variant": self.variant,
+                "epoch": epoch,
+                "evaluations": state["evaluations"],
+                "every_epochs": self.every_epochs,
+                "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            }), encoding="utf-8")
+        except OSError:
+            pass
 
     def clear(self) -> None:
         """Remove the checkpoint after a successful run."""
-        try:
-            self.path.unlink()
-        except FileNotFoundError:
-            pass
+        for p in (self.path, self.header_path):
+            try:
+                p.unlink()
+            except FileNotFoundError:
+                pass

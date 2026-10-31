@@ -613,6 +613,48 @@ The round-trip is tested by `uv run python -m tests.smoke_resume_all`, which
 crashes a run mid-flight and asserts the resumed run reproduces the
 uninterrupted result exactly.
 
+### Recovering after a crash
+
+On a machine that crashes, the work that matters is not the run — it is
+knowing what was in flight and picking it back up. Two commands cover
+that.
+
+**Drive sweeps with the restartable driver** (`clebran.baselines.sweep`).
+It writes a plan before it starts, skips runs that already finished,
+resumes the ones that left a checkpoint, and retries the ones that
+failed — a retry resumes rather than restarts, so it is cheap. Because
+all of that is idempotent, **recovery after a crash or reboot is just
+re-running the same command**:
+
+```sh
+uv run python -m clebran.baselines.sweep --arms B0 B5 --seeds 1 2 3 --budget 13000000
+uv run python -m clebran.baselines.sweep --arms B0 B5 --seeds 1 2 3 --budget 13000000 --parallel 4
+```
+
+**Ask what was in flight** (`clebran.baselines.recover`). It reads the
+small `.ckpt.json` header written next to each checkpoint, so it never
+has to unpickle anything, and reports each run as `done`, `resumable`,
+`incomplete` or `new`:
+
+```sh
+uv run python -m clebran.baselines.recover status                     # scan logs/
+uv run python -m clebran.baselines.recover status --plan logs/plan_b0_b5_13m.json
+uv run python -m clebran.baselines.recover resume --plan logs/plan_b0_b5_13m.json
+```
+
+On Windows, `scripts/resume_sweep.ps1` wraps both, and can register a
+Scheduled Task so the sweep picks itself up at every logon (opt-in — it
+registers nothing unless you pass `-Register`):
+
+```powershell
+.\scripts\resume_sweep.ps1 -Arms B0,B5 -Seeds 1,2,3 -Budget 13000000
+.\scripts\resume_sweep.ps1 -Arms B0,B5 -Seeds 1,2,3 -Budget 13000000 -Register
+```
+
+The multi-agent arms (`B1`–`B4`, `B6`–`B9`) still have no checkpointing,
+so an interrupted run of those has to start over — the status report
+shows them as `incomplete`.
+
 ## Reports
 
 Three report surfaces, all reading `logs/`:

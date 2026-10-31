@@ -46,23 +46,39 @@ def run_arm(
     pop_size: int = 100,
     frag_k: int = 4,
     frag_m: int = 3,
+    run_name: str | None = None,
 ) -> dict:
+    """Run one arm for one seed.
+
+    ``run_name`` overrides the log/checkpoint file names. The sweep
+    driver passes it so a plan owns its files and can be resumed by
+    re-running the same command; leave it None for the per-arm
+    defaults.
+    """
     if arm == "B0":
-        return run_b0(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b0(seed=seed, budget=budget, pop_size=pop_size,
+                      run_name=run_name)
     if arm == "B5":
-        return run_b5(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5(seed=seed, budget=budget, pop_size=pop_size,
+                      run_name=run_name)
     if arm == "B5D":
-        return run_b5_dream(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5_dream(seed=seed, budget=budget, pop_size=pop_size,
+                            run_name=run_name)
     if arm == "B5D-NM":
-        return run_b5_dream_near_miss(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5_dream_near_miss(seed=seed, budget=budget,
+                                      pop_size=pop_size, run_name=run_name)
     if arm == "B5P":
-        return run_b5_planner(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5_planner(seed=seed, budget=budget, pop_size=pop_size,
+                              run_name=run_name)
     if arm == "B5L1":
-        return run_b5_l1_proposer(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5_l1_proposer(seed=seed, budget=budget,
+                                  pop_size=pop_size, run_name=run_name)
     if arm == "B5L1P":
-        return run_b5_l1_planner(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5_l1_planner(seed=seed, budget=budget,
+                                 pop_size=pop_size, run_name=run_name)
     if arm == "B5A2":
-        return run_b5_a2(seed=seed, budget=budget, pop_size=pop_size)
+        return run_b5_a2(seed=seed, budget=budget, pop_size=pop_size,
+                         run_name=run_name)
     spec = dict(ARM_CHANNEL[arm])
     kind = spec.pop("kind")
     if kind == "constrained":
@@ -77,7 +93,7 @@ def run_arm(
         budget=budget,
         pop_size=pop_size,
         max_frag_size=frag_k,
-        run_name=f"{run_prefix()}{arm.lower()}_seed{seed}",
+        run_name=run_name or f"{run_prefix()}{arm.lower()}_seed{seed}",
     )
 
 

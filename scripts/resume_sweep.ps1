@@ -1,0 +1,86 @@
+<#
+.SYNOPSIS
+    Pick a clebran sweep back up after a crash or a reboot.
+
+.DESCRIPTION
+    The sweep driver is idempotent: it skips runs that finished and
+    resumes the ones that left a checkpoint, so recovery is just
+    "run the same command again". This script wraps that and can also
+    register a Scheduled Task so the sweep picks itself up at every
+    logon - handy on a laptop that reboots unexpectedly.
+
+    Nothing is registered unless you pass -Register.
+
+.PARAMETER Arms
+    Arms to run, e.g. -Arms B0,B5,B5P.
+
+.PARAMETER Seeds
+    Seeds to run, e.g. -Seeds 1,2,3,4,5.
+
+.PARAMETER Budget
+    Candidate-evaluations per run.
+
+.PARAMETER Parallel
+    Number of seed workers to run concurrently.
+
+.PARAMETER Register
+    Register (or update) a Scheduled Task that runs the sweep at logon.
+    Without this flag the script just runs the sweep once, now.
+
+.PARAMETER TaskName
+    Name of the Scheduled Task (default clebran-sweep).
+
+.EXAMPLE
+    .\scripts\resume_sweep.ps1 -Arms B0,B5 -Seeds 1,2,3 -Budget 13000000
+
+.EXAMPLE
+    # pick the sweep up automatically at every logon
+    .\scripts\resume_sweep.ps1 -Arms B0,B5 -Seeds 1,2,3 -Budget 13000000 -Register
+
+.EXAMPLE
+    # remove the logon task again
+    Unregister-ScheduledTask -TaskName clebran-sweep -Confirm:$false
+#>
+param(
+    [string[]]$Arms = @("B0", "B5"),
+    [int[]]$Seeds = @(1, 2, 3),
+    [int]$Budget = 13000000,
+    [int]$Parallel = 1,
+    [switch]$Register,
+    [string]$TaskName = "clebran-sweep"
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+Set-Location $repo
+
+$py = Join-Path $repo ".venv\Scripts\python.exe"
+if (-not (Test-Path $py)) {
+    throw "venv python not found at $py (run 'uv sync' first)"
+}
+
+$argList = @("-m", "clebran.baselines.sweep", "--arms") + $Arms `
+    + @("--seeds") + ($Seeds | ForEach-Object { "$_" }) `
+    + @("--budget", "$Budget", "--parallel", "$Parallel")
+
+if ($Register) {
+    $action = New-ScheduledTaskAction -Execute $py `
+        -Argument ($argList -join " ") -WorkingDirectory $repo
+    $trigger = New-ScheduledTaskTrigger -AtLogOn
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger `
+        -Description "Resume the clebran sweep after a reboot" -Force | Out-Null
+    Write-Host "registered scheduled task '$TaskName' (runs at every logon)"
+    Write-Host "  command : $py $($argList -join ' ')"
+    Write-Host "  remove  : Unregister-ScheduledTask -TaskName '$TaskName' -Confirm:`$false"
+    Write-Host ""
+    Write-Host "run it now with: .\scripts\resume_sweep.ps1 -Arms $($Arms -join ',') -Seeds $($Seeds -join ',') -Budget $Budget"
+    return
+}
+
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$out = Join-Path $repo "logs\sweep_resume_$stamp.out"
+Write-Host "[$(Get-Date -Format HH:mm:ss)] resuming sweep ($($Arms -join ',') seeds $($Seeds -join ',') @ $Budget)"
+& $py @argList 2>&1 | Tee-Object -FilePath $out
+$code = $LASTEXITCODE
+Write-Host "[$(Get-Date -Format HH:mm:ss)] exit=$code -> $out"
+exit $code
