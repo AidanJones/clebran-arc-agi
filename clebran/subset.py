@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -255,6 +256,71 @@ def build_eval_subset(write: bool = True) -> dict:
     return subset
 
 
+def build_eval_subsample(count: int = 100, seed: int = 20260731,
+                         write: bool = True) -> dict:
+    """A tag-stratified subsample of the ARC-AGI-1 evaluation split.
+
+    The eval split has no depth buckets (no reference solver exists for
+    any of its tasks), so the only stratification available is the
+    solver-free Step-B tag. Tasks are assigned to a stratum by their
+    first tag in sorted order, the strata are filled in proportion to
+    the split's own tag distribution (largest-remainder
+    apportionment), and within a stratum the tasks are drawn with a
+    fixed seed from the lexicographically sorted ids.
+
+    No task is chosen (or dropped) on the basis of how well any arm
+    solves it, so there is no selection leak; the subsample is a
+    *compute* device, not a difficulty claim. The full split remains the
+    headline protocol.
+
+    Smaller subsets exist because of what the pilot measured: the
+    phase-1 closure solves ~0.5% of eval tasks (vs ~30% of the training
+    subsets), and seeding all 400 costs ~1M evaluations, so a 400-task
+    run at a per-task budget where the arms actually separate is out of
+    reach.
+    """
+    full = build_eval_subset(write=False)
+    tasks = full["tasks"]
+    strata: dict[str, list[dict]] = {}
+    for row in tasks:
+        strata.setdefault(row["tags"][0], []).append(row)
+
+    total = len(tasks)
+    quotas: dict[str, int] = {}
+    remainders: list[tuple[float, str]] = []
+    for name, rows in strata.items():
+        exact = count * len(rows) / total
+        quotas[name] = int(exact)
+        remainders.append((exact - int(exact), name))
+    short = count - sum(quotas.values())
+    # Largest remainder first; ties broken by stratum name for determinism.
+    remainders.sort(key=lambda item: (-item[0], item[1]))
+    for _, name in remainders[:short]:
+        quotas[name] += 1
+
+    rng = random.Random(seed)
+    chosen: list[dict] = []
+    for name in sorted(strata):
+        rows = sorted(strata[name], key=lambda r: r["task_id"])
+        take = quotas.get(name, 0)
+        picked = rng.sample(rows, take) if take else []
+        chosen.extend(sorted(picked, key=lambda r: r["task_id"]))
+
+    subset = {
+        "seed": seed,
+        "recipe": (f"tag-stratified subsample of the ARC-AGI-1 evaluation "
+                   f"split, {count} tasks (roadmap B1)"),
+        "split": EVAL_SPLIT,
+        "composition": {EVAL_SPLIT: len(chosen), "strata": dict(sorted(quotas.items()))},
+        "tasks": chosen,
+    }
+    if write:
+        path = DATA_DIR / f"eval_split_{count}.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(subset, indent=2))
+    return subset
+
+
 def load_subset_manifest(path: Path | None = None) -> dict:
     """Full manifest of the active subset (tasks + provenance)."""
     return json.loads((path or active_subset_path()).read_text())
@@ -285,8 +351,15 @@ if __name__ == "__main__":
     ap.add_argument("--eval", action="store_true",
                     help="build the ARC-AGI-1 evaluation-split manifest "
                          "(roadmap B1) instead")
+    ap.add_argument("--eval-subsample", type=int, default=None,
+                    help="build a tag-stratified subsample of the evaluation "
+                         "split of this size (e.g. 100)")
     args = ap.parse_args()
-    if args.eval:
+    if args.eval_subsample:
+        s = build_eval_subsample(args.eval_subsample)
+        print(f"wrote {len(s['tasks'])} tasks (split {s['split']}), "
+              f"strata {s['composition']['strata']}")
+    elif args.eval:
         s = build_eval_subset()
         print(f"wrote {len(s['tasks'])} tasks (split {s['split']})")
         hist = C(tag for t in s["tasks"] for tag in t["tags"])

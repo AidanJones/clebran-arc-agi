@@ -15,7 +15,8 @@ import pytest
 
 from clebran.baselines.common import subset_pool, subset_size, subset_tasks
 from clebran.dsl.registry import PRIMITIVES
-from clebran.subset import EVAL_SPLIT, EVAL_SUBSET_PATH, active_subset_split
+from clebran.subset import (EVAL_SPLIT, EVAL_SUBSET_PATH, active_subset_split,
+                             build_eval_subset)
 
 
 @pytest.fixture()
@@ -58,6 +59,32 @@ def test_eval_subset_uses_the_full_primitive_registry(eval_subset):
     pool = subset_pool()
     assert pool == sorted(PRIMITIVES)
     assert len(pool) > 69, "the training-subset pool is smaller"
+
+
+def test_eval_subsample_is_stratified_and_deterministic():
+    """A tag-stratified draw from the eval split: proportional quotas,
+    deterministic, no duplicates, and solver-free (no depth involved)."""
+    from collections import Counter
+
+    from clebran.subset import build_eval_subsample
+
+    sub = build_eval_subsample(100, write=False)
+    ids = [r["task_id"] for r in sub["tasks"]]
+    assert len(ids) == 100
+    assert len(set(ids)) == 100
+    assert sub["split"] == EVAL_SPLIT
+    assert all(r["depth"] is None and r["bucket"] is None for r in sub["tasks"])
+
+    again = build_eval_subsample(100, write=False)
+    assert [r["task_id"] for r in again["tasks"]] == ids, "must be deterministic"
+
+    full = build_eval_subset(write=False)
+    full_counts = Counter(r["tags"][0] for r in full["tasks"])
+    sub_counts = Counter(r["tags"][0] for r in sub["tasks"])
+    assert set(sub_counts) == set(full_counts)
+    for name, n in sub_counts.items():
+        expected = 100 * full_counts[name] / len(full["tasks"])
+        assert abs(n - expected) < 1.0, f"{name}: {n} vs proportional {expected}"
 
 
 def test_training_path_is_unchanged(monkeypatch):
