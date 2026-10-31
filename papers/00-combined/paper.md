@@ -406,12 +406,14 @@ and its first empirical purchase on the reorientation.
 capabilities the substrate does not yet have: self-directed
 practice ("dreaming"), active choice of what to practise,
 retention without rigidity (plasticity), compositional
-generalisation, generalisation to genuinely unseen tasks,
-meta-learning, and reflection on how something was learned. The
-order result is a proof of concept that the *axis* is
-measurable; it also shows why measuring it richly needs a
-learner for which order does not self-correct as cheaply as
-pure GP's does.
+generalisation, meta-learning, and reflection on how something was
+learned. One of them — generalisation to genuinely unseen tasks —
+now has a first data point (§5.5): on 2026-10-31 the rig was run for
+the first time against ARC's held-out evaluation split, and solved five
+of its 400 tasks test-exact on a single seed. The order result is a
+proof of concept that the *axis* is measurable; it also shows why
+measuring it richly needs a learner for which order does not
+self-correct as cheaply as pure GP's does.
 
 See [`papers/02-how-you-learned-it/`](../02-how-you-learned-it/)
 for the full paper, the reproduction commands, and the frozen
@@ -628,6 +630,64 @@ directly.
 See [`papers/03-world-modeling/`](../03-world-modeling/) for
 the full paper, the reproduction commands, and the frozen data.
 
+## 5.5 Postscript (2026-10-31): the first touch of the ARC eval split
+
+Every number in the three papers above is a *training-split* number. On
+2026-10-31 the rig was run for the first time against ARC-AGI-1's
+held-out **evaluation split** — the 400 tasks the spec reserves for
+exactly this question. This is a pilot: one arm, one seed, the cheapest
+budget, reported as a feasibility and floor check rather than a result.
+
+**Setup.** B5, seed 1, all 400 eval tasks (`data/eval_split.json`), a
+4M candidate-evaluation budget (10k per task), and the full
+160-primitive registry — the only leak-free pool, because no reference
+solver exists for any eval task and so no solver-derived pool can be
+built.
+
+| | |
+|---|---|
+| solved | **5 / 400** (1.25%), all 5 test-exact |
+| — by the phase-1 closure | 2 |
+| — by evolution | 3 |
+| mean solution length | 3.4 |
+| throughput | 1,076 candidate-evaluations/s |
+| seeding cost (all 400 tasks) | 1,032,669 evaluations (26% of the budget) |
+| library | 8 abstractions mined, 1 used, **0 reused across tasks** |
+
+Three things follow, and only the first is a result about the rig.
+
+**1. The eval split is much deeper than any training subset.** The
+deterministic phase-1 closure — depth-≤2 enumeration plus constant
+sweeps — closes **0.5% of eval tasks (2/400)**, against roughly 30% of
+the training subsets, where it closes the D1 bucket for free. Those D1
+tasks are exactly what made the Stage-4 sweep uninformative ("no
+contested frontier" at 1M, §3). The eval split has no such band.
+
+**2. The floor is not zero.** Evolution solved three genuinely unseen
+tasks (`0c786b71`, `833dafe3`, `be03b35f`) at only ~7.4k
+candidate-evaluations per task of evolution compute, all test-exact.
+There is a contested frontier on the eval split, and the rig reaches it.
+
+**3. That makes the B0-vs-B5 contrast cleaner here than on the
+training split.** On the training stage-1 subset the arms were compared
+on a mixture of free closure solves and evolution solves, and the free
+solves swamped the contrast. On the eval split ~99.5% of any solve is
+an evolution solve, so the comparison is between *evolution with the
+library* and *evolution without it* — the mechanism's own question,
+with almost no contamination. A multi-seed B0-vs-B5 sweep at 13M
+evaluations per run is in flight.
+
+**What this does not claim.** One arm, one seed, the cheapest budget:
+no statistical claim, no arm comparison, and no claim about the eval
+split's depth mix — it has no depth buckets, because depth needs a
+reference solver and none exists for these tasks. The number worth
+watching is the library's: 8 abstractions mined, 1 used, **0 reused
+across tasks**, against 15% cross-task reuse on the training frontier.
+If that holds across seeds, the answer to "does the library transfer?"
+is about the *mechanism*, not about the task distribution.
+
+Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
+
 # 6. Synthesis
 
 Read together, the three papers say the following.
@@ -780,6 +840,18 @@ order of immediacy.
    #7 in the discovery-bottleneck menu); and ARC-AGI-3 as the
    long-term testbed, where *Modeling* is one of four required
    capabilities.
+
+5. **Eval-split generalisation (§B1).** The first run of the rig
+   against ARC-AGI-1's held-out evaluation split (postscript §5.5)
+   found a deep but floor-free split: the phase-1 closure closes 0.5%
+   of eval tasks against ~30% of training tasks, and evolution solves
+   three unseen tasks at 7.4k evaluations per task. The multi-seed
+   B0-vs-B5 sweep at 13M evaluations per run is in flight. Because
+   ~99.5% of an eval solve is an evolution solve, this is the cleanest
+   test yet of whether the central library's advantage is a
+   *generalisation* mechanism or a within-distribution compression
+   effect. See [`roadmap.md`](../../roadmap.md) §B1 and
+   [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
 
 # References
 

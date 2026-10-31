@@ -24,6 +24,44 @@ work, design, methods, and per-experiment results) is archived at
 [`paper-source/`](paper-source/). The long-form is the source the
 focused papers were extracted from, and is kept for reference.
 
+## The eval-split pilot (§B1, 2026-10-31)
+
+The first run of the rig against ARC-AGI-1's held-out **evaluation
+split** — the 400 tasks the spec reserves for the "does this generalise
+to genuinely unseen tasks" question. Every other number in these papers
+is a training-split number. The pilot is one arm, one seed, the
+cheapest budget: a feasibility and floor check, not a result. It is
+reported in the combined paper, §5.5.
+
+```sh
+# build the eval manifest (all 400 tasks, deterministic, committed)
+uv run python -m clebran.subset --eval
+
+# the pilot: B5, seed 1, all 400 eval tasks, 4M candidate-evaluations
+CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.sweep \
+    --arms B5 --seeds 1 --budget 4000000
+```
+
+On PowerShell, set the subset first: `$env:CLEBRAN_SUBSET = "eval_split"`.
+
+Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/) —
+`README.md` (setup, results, cost model), `summaries.jsonl` (the run
+summary), `solves.jsonl` (the five solved tasks with their programs).
+
+**Long runs are crash-resumable.** Every arm checkpoints its full state
+after each epoch, so a crash costs at most that epoch of compute;
+re-running the same sweep command skips finished runs, resumes the
+interrupted ones from their checkpoint, and retries the ones that
+failed. After a crash or reboot:
+
+```sh
+uv run python -m clebran.baselines.recover status --plan logs/plan_b5_4m.json
+uv run python -m clebran.baselines.recover resume --plan logs/plan_b5_4m.json
+```
+
+`status` also works without a plan (it scans `logs/` for in-flight
+checkpoints) and prints the exact command to resume each run.
+
 ## Build the PDFs
 
 ```sh
@@ -42,6 +80,7 @@ The exact runs behind the three papers are archived (not regenerated) under:
 - `experiments/2026-07-23_frontier_curriculum/`
 - `experiments/2026-07-23_transfer_probe/`
 - `experiments/2026-07-24_order_process/`
+- `experiments/2026-10-31_eval_split_pilot/` (the §B1 eval-split pilot)
 
 Each contains `summaries.jsonl` (one row per arm×seed) and an
 `analysis.txt` with the headline numbers. World-modeling pilot

@@ -27,6 +27,16 @@ natural first read; the combined
 paper at `00-combined/` is the natural second read if you want the
 synthesis.
 
+**One caveat on scope, updated 2026-10-31.** Every number in these
+papers is a *training-split* number. The rig has now been run once
+against ARC-AGI-1's held-out **evaluation split** — the 400 tasks the
+spec reserves for the "genuinely unseen tasks" question — as a pilot
+(B5, one seed, all 400 tasks): 5 solved, all test-exact, 3 of them by
+evolution. A multi-seed B0-vs-B5 sweep on the eval split is in flight.
+It is reported in the combined paper, §5.5, and frozen at
+[`experiments/2026-10-31_eval_split_pilot/`](../experiments/2026-10-31_eval_split_pilot/).
+No claim in the focused papers rests on it.
+
 The long-form write-up that ties every experiment together (sections
 `00-abstract` → `08-conclusion`, with the full related work, design,
 methods, and per-experiment results) is archived at

@@ -572,6 +572,51 @@ arms so the menu pilots roll into the cost-axis ranking; #4's
 truncated logs (5 seeds that all degenerated before 1M) are at
 `logs/b5n_1m_seed{1..5}.jsonl`.
 
+## The first touch of the ARC eval split (roadmap §B1, 2026-10-31)
+
+Every headline above is a *training-split* number. On 2026-10-31 the rig
+was run for the first time against ARC-AGI-1's held-out **evaluation
+split** — the 400 tasks the spec reserves for the "genuinely unseen
+tasks" question. This is a pilot (one arm, one seed, the cheapest
+budget), reported as a feasibility and floor check rather than a result.
+
+| | |
+|---|---|
+| setup | B5, seed 1, all 400 eval tasks, 4M candidate-evaluations (10k/task) |
+| solved | **5 / 400**, all 5 test-exact — 2 by the phase-1 closure, 3 by evolution |
+| throughput | 1,076 evals/s; seeding all 400 tasks cost 1,032,669 evals (26% of the budget) |
+| library | 8 abstractions mined, 1 used, **0 reused across tasks** (frontier: 15%) |
+
+*Artifacts:* frozen at
+[`experiments/2026-10-31_eval_split_pilot/`](experiments/2026-10-31_eval_split_pilot/);
+the manifest is `data/eval_split.json`; propagated to the papers in the
+combined paper §5.5.
+
+**What it changes.**
+
+- **The eval split is much deeper than any training subset.** The
+  phase-1 closure closes **0.5% of eval tasks (2/400)** against ~30%
+  of the training subsets, where it closes the D1 bucket for free.
+- **The floor is not zero.** Evolution solved three unseen tasks at
+  ~7.4k evals/task of evolution compute, all test-exact. There is a
+  contested frontier here, and the rig reaches it.
+- **The B0-vs-B5 contrast is cleaner on eval than on training.** On
+  the stage-1 subset the arms were compared on free closure solves plus
+  evolution solves, and the free ones swamped the contrast. On eval
+  ~99.5% of a solve is an evolution solve, so the comparison is
+  evolution-with-library vs evolution-without — the mechanism's own
+  question. The multi-seed sweep (B0 + B5, 5 seeds, 13M evals/run) is
+  in flight.
+- **The library is the thing to watch.** 0 cross-task reuse here vs 15%
+  on the frontier. If that holds across seeds, the answer is about the
+  *mechanism*, not the task distribution.
+
+Two protocol notes: no reference solver exists for any eval task
+(Hodel's `solvers.py` covers the 400 training tasks only), so the eval
+split has no depth buckets and the primitive pool is the full registry
+(160 primitives, ~2.5× the per-evaluation cost of the training pool);
+and the split is taken whole — no selection, hence no selection bias.
+
 ## Open leads the 9a + 9b results sharpen
 
 - **9b-3. 8b negative-transfer test.** The 4M B5D library (17

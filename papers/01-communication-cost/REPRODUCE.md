@@ -139,6 +139,26 @@ concrete nulls:
   (+1.0 test-exact vs B5-1M on the same subset, p = 0.007) is fully
   consistent with the 2× per-task compute redistribution (67k vs 33k/task).
 
+## The eval-split pilot (§B1, 2026-10-31)
+
+§5 of this paper notes that the eval split of ARC had not been touched.
+It has been since, in a pilot that changes no claim here: B5, seed 1,
+all 400 eval tasks, 4M candidate-evaluations → 5 solved, all
+test-exact (2 by the phase-1 closure, 3 by evolution).
+
+```sh
+uv run python -m clebran.subset --eval          # -> data/eval_split.json
+CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.sweep \
+    --arms B5 --seeds 1 --budget 4000000
+```
+
+On PowerShell: `$env:CLEBRAN_SUBSET = "eval_split"` before the run.
+
+Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
+Reported in the combined paper, §5.5. The multi-seed B0-vs-B5 sweep on
+the eval split is in flight; when it lands it will be the first
+matched-compute contrast on unseen tasks.
+
 ## Build the PDF
 
 ```sh

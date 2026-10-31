@@ -459,8 +459,12 @@ ARC), one frontier subset, and matched budgets where solve counts are small (1�
 evolution solves per seed). H3 is *partially confounded with AOS*: because AOS
 regulates channel intake regardless of bandwidth, H3 may be untestable in this
 substrate rather than merely null. The B5 − B0 library-pool confound (above) is
-not yet controlled. The eval split of ARC has not been touched, so no claim is
-made about generalisation to genuinely unseen tasks. These bound the claim to
+not yet controlled. The eval split of ARC was first touched on 2026-10-31, after
+this paper's experiments: a pilot (B5, one seed, all 400 eval tasks) solved five
+of them test-exact, three of them by evolution, and a multi-seed B0-vs-B5 sweep is
+in flight. That pilot is reported in the combined paper (§5.5) and changes no
+claim here — every result in this paper is a training-split result, and nothing
+below rests on the eval split. These bound the claim to
 what it is: at matched compute, on this substrate, a central library
 significantly beats divergent constrained communication, and the divergence tax
 is the mechanism.

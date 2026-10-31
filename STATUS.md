@@ -356,13 +356,19 @@ is built and frozen. All three are reported in Paper 2.
 
 ## H. Generalisation and held-out evaluation
 
-**Done**: the eval split has never been touched. All headline numbers
-(frontier subset, 20 seeds × 4M evals) are training-split. The 400-task
-eval split is reserved for exactly the "does this generalise to genuinely
-unseen tasks" question.
+**First touch (2026-10-31)**: the eval split has now been run against
+once, as a pilot. B5, seed 1, all 400 eval tasks, 4M evals → **5/400
+solved, all test-exact** (2 by the phase-1 closure, 3 by evolution);
+frozen at [`experiments/2026-10-31_eval_split_pilot/`](experiments/2026-10-31_eval_split_pilot/).
+All headline numbers (frontier subset, 20 seeds × 4M evals) remain
+training-split. The pilot's two structural findings: the eval split is
+much deeper than any training subset (the closure closes 0.5% of eval
+tasks vs ~30% of training tasks), and it is not floor-zero (evolution
+solves unseen tasks at ~7.4k evals/task).
 
 **Not done** (all on the roadmap):
-- Eval-split generalisation runs (roadmap §6).
+- The multi-seed B0-vs-B5 eval-split sweep (roadmap §6) — in flight at
+  13M evals/run, 5 seeds, all 400 tasks.
 - Compositional-OOD splits (no held-out split exists yet; topsim and
   cross-task reuse are the proxies).
 - The teaching/transfer loop never iterated (`curriculum₁ → agents₂ →
@@ -388,7 +394,7 @@ papers and the experiments directory.)
 | active learning — *choosing* what to practise next | **missing** (learning-progress teacher; on roadmap as part of curriculum §7a) |
 | continual learning without rigidity (plasticity) | **missing**, and possibly already violated (the §8b negative-transfer test is the diagnostic) |
 | compositional generalisation to novel combinations | **partial** — topsim and cross-task reuse exist; held-out compositional split does not |
-| generalisation to genuinely unseen tasks | **missing** — eval split untouched |
+| generalisation to genuinely unseen tasks | **first data point** — the eval split was first run against on 2026-10-31 (B5, 1 seed, all 400 tasks): 5/400 solved test-exact, 3 by evolution; multi-seed B0-vs-B5 sweep in flight |
 | meta-learning — adapting the *learning algorithm* itself | **null at 1M** — `Operator self-modification` (#6) closed null on 2026-10-16; the L3 evoker (#7) is the last menu bet |
 | reflection — credit assignment over *how* it learned | **missing**, and the least-explored anywhere |
 
