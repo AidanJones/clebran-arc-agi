@@ -211,6 +211,24 @@ independent, so the 53M escalation stays available if B0 and B5 come
 out level. B5+planner is deferred (it tied with B5 on training, and at
 ~780 evals/s on the eval pool it costs 19 h/run).
 
+**Running as bounded-memory chunks (2026-11-01).** The first attempt at
+this sweep was stopped: a run accumulates allocator memory it never
+returns (~3-7 GB/hour per process, measured), and at 22.7 GB RSS with
+44k pages/s of paging the machine was thrashing. Every planned run is now
+executed as a series of bounded chunks, each in a **fresh process** — the
+chunk stops at an epoch boundary, leaves its checkpoint, and the next
+process resumes it, with an RSS ceiling as the backstop
+(`--chunk-evals 1500000 --max-rss-mb 3500`). The checkpoint round-trip is
+exact (`tests/test_chunked_runs.py`: a chunked run reproduces the
+uninterrupted summary field for field), so this changes how a run is
+*scheduled*, not what it *finds*. The parallel driver also dispatches
+runs dynamically now, so the next run starts as soon as a worker frees up
+instead of leaving one worker with three 4-hour runs and another with one.
+
+At the point of relaunch: B0 seed 4 complete (10 solved), B0 seeds 1/3
+and B5 seed 3 ~35-50% done and resumable, B0 seed 2 to restart from
+scratch, five runs not started.
+
 ---
 
 ### B2. Compositional-OOD split (medium, ~1 week)
