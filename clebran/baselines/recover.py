@@ -25,7 +25,8 @@ from pathlib import Path
 
 from . import common
 from .status import classify, read_summary
-from .sweep import read_plan, run_one
+from .sweep import (DEFAULT_CHUNK_EVALS, DEFAULT_MAX_RSS_MB, read_plan,
+                    run_one)
 
 STATE_ORDER = {"resumable": 0, "crashed": 1, "new": 2, "done": 3}
 
@@ -95,13 +96,16 @@ def status_all() -> int:
     return 0 if not pending and not crashed else 1
 
 
-def resume_plan(plan_file: Path, retries: int = 1, delay: float = 5.0) -> int:
+def resume_plan(plan_file: Path, retries: int = 1, delay: float = 5.0,
+                chunk_evals: int = DEFAULT_CHUNK_EVALS,
+                max_rss_mb: int = DEFAULT_MAX_RSS_MB) -> int:
     plan = read_plan(plan_file)
     unfinished = [p for p in plan if classify(p.run_name)["state"] != "done"]
     print(f"{len(unfinished)}/{len(plan)} runs need work", flush=True)
     failures = 0
     for p in unfinished:
-        res = run_one(p, retries=retries, delay=delay)
+        res = run_one(p, retries=retries, delay=delay,
+                      chunk_evals=chunk_evals, max_rss_mb=max_rss_mb)
         if res["status"] == "failed":
             failures += 1
             print(f"  [FAILED] {p.run_name}: {res.get('error')}", flush=True)
@@ -121,6 +125,12 @@ def main() -> int:
     p_resume.add_argument("--plan", required=True, help="a sweep plan file")
     p_resume.add_argument("--retries", type=int, default=1)
     p_resume.add_argument("--retry-delay", type=float, default=5.0)
+    p_resume.add_argument("--chunk-evals", type=int, default=DEFAULT_CHUNK_EVALS,
+                           help="evaluations per chunk, each in a fresh "
+                                "process (0 = no chunking)")
+    p_resume.add_argument("--max-rss-mb", type=int, default=DEFAULT_MAX_RSS_MB,
+                           help="stop a chunk above this resident size (0 = "
+                                "no cap)")
     args = ap.parse_args()
 
     if args.cmd == "status":
@@ -128,7 +138,9 @@ def main() -> int:
             return status_for_plan(Path(args.plan))
         return status_all()
     return resume_plan(Path(args.plan), retries=args.retries,
-                       delay=args.retry_delay)
+                       delay=args.retry_delay,
+                       chunk_evals=args.chunk_evals,
+                       max_rss_mb=args.max_rss_mb)
 
 
 if __name__ == "__main__":

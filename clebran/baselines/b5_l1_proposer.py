@@ -37,7 +37,8 @@ from pathlib import Path
 from ..fitness import Evaluator
 from ..lineage import Lineage
 from ..world_model.l1_proposer import L1Proposer
-from .common import Checkpoint, RunLog, run_prefix, subset_pool, subset_tasks
+from .common import (Checkpoint, RunLog, chunk_stop_requested, finish_run,
+                     run_prefix, subset_pool, subset_tasks)
 
 
 def run_single(
@@ -142,6 +143,8 @@ def run_single(
         sched_rng = random.Random(seed + 777)
         epoch = 0
 
+    stopped_early = False
+    stop_reason: str | None = None
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -176,7 +179,15 @@ def run_single(
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
         })
-        ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch)
+        # Bounded-memory chunking: decide BEFORE saving so the chunk
+        # boundary always persists the state it is about to hand back,
+        # even when the normal checkpoint cadence would skip this epoch.
+        should_stop, stop_reason = chunk_stop_requested(epoch, ev.evaluations)
+        ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch,
+                  force=should_stop)
+        if should_stop:
+            stopped_early = True
+            break
 
     solved = lin.solved_tasks()
     test_exact = sum(
@@ -200,10 +211,9 @@ def run_single(
         "mean_solution_length": mean_len,
         "solved": sorted(list(solved)),
     }
-    log.write({"event": "summary", **summary})
-    ckpt.clear()
+    record = finish_run(log, summary, ckpt, stopped_early, stop_reason)
     log.close()
-    return summary
+    return record
 
 
 def t_weight(tid, w):

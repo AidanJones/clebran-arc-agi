@@ -23,6 +23,15 @@
 .PARAMETER Parallel
     Number of seed workers to run concurrently.
 
+.PARAMETER ChunkEvals
+    Evaluations per bounded chunk (0 = no chunking). Each chunk runs in a
+    fresh process so a long run cannot grow the machine's memory without
+    bound. Default 1500000.
+
+.PARAMETER MaxRssMb
+    Stop a chunk whose process exceeds this resident size in MB (0 = no
+    cap). This is the safety net on a small machine. Default 4096.
+
 .PARAMETER Register
     Register (or update) a Scheduled Task that runs the sweep at logon.
     Without this flag the script just runs the sweep once, now.
@@ -46,6 +55,8 @@ param(
     [int[]]$Seeds = @(1, 2, 3),
     [int]$Budget = 13000000,
     [int]$Parallel = 1,
+    [int]$ChunkEvals = 1500000,
+    [int]$MaxRssMb = 4096,
     [switch]$Register,
     [string]$TaskName = "clebran-sweep"
 )
@@ -61,7 +72,8 @@ if (-not (Test-Path $py)) {
 
 $argList = @("-m", "clebran.baselines.sweep", "--arms") + $Arms `
     + @("--seeds") + ($Seeds | ForEach-Object { "$_" }) `
-    + @("--budget", "$Budget", "--parallel", "$Parallel")
+    + @("--budget", "$Budget", "--parallel", "$Parallel") `
+    + @("--chunk-evals", "$ChunkEvals", "--max-rss-mb", "$MaxRssMb")
 
 if ($Register) {
     $action = New-ScheduledTaskAction -Execute $py `

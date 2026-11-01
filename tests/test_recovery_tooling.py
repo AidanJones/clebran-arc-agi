@@ -102,7 +102,10 @@ def test_run_one_retries_a_failed_run(log_dir, monkeypatch):
 
     monkeypatch.setattr(sweep, "run_arm", flaky)
     p = sweep.PlannedRun(arm="B5", seed=1, budget=1000, run_name="flaky_run")
-    assert sweep.run_one(p, retries=2, delay=0.0)["status"] == "ok"
+    # chunk_evals=0 runs the arm in this process, where the mock applies;
+    # the chunked path runs it in a child process instead.
+    res = sweep.run_one(p, retries=2, delay=0.0, chunk_evals=0, max_rss_mb=0)
+    assert res["status"] == "ok"
     assert len(attempts) == 3
 
 
@@ -112,7 +115,7 @@ def test_run_one_reports_a_persistent_failure(log_dir, monkeypatch):
 
     monkeypatch.setattr(sweep, "run_arm", always_fail)
     p = sweep.PlannedRun(arm="B5", seed=1, budget=1000, run_name="dead_run")
-    res = sweep.run_one(p, retries=1, delay=0.0)
+    res = sweep.run_one(p, retries=1, delay=0.0, chunk_evals=0, max_rss_mb=0)
     assert res["status"] == "failed"
     assert "boom" in res["error"]
 
@@ -150,6 +153,7 @@ def test_recover_resume_runs_only_the_unfinished(log_dir, monkeypatch):
                          run_name="pending").as_dict(),
     ]}), encoding="utf-8")
 
-    code = recover.resume_plan(plan_file, retries=0, delay=0.0)
+    code = recover.resume_plan(plan_file, retries=0, delay=0.0,
+                               chunk_evals=0, max_rss_mb=0)
     assert code == 0
     assert ran == ["pending"]

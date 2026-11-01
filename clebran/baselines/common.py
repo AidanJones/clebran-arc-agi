@@ -125,6 +125,164 @@ def default_checkpoint_every() -> int:
     return max(1, len(load_subset()) // 20)
 
 
+# ---------------------------------------------------------------------------
+# Bounded-memory chunking.
+#
+# A long run accumulates allocator memory that is never returned to the OS.
+# On the 400-task eval split we measured ~3-7 GB/hour of unreturned memory
+# per process; left alone, a multi-hour run reached 22.7 GB RSS and pushed
+# the machine into 44k pages/s of swap thrash, which stopped the sweep.
+#
+# The fix is to run each long job as a series of bounded chunks, each in a
+# FRESH process: the runner stops at an epoch boundary, leaves a checkpoint,
+# and the driver resumes it in a new process. The checkpoint round-trip is
+# exact (tests/smoke_resume_all.py asserts a resumed run reproduces the
+# uninterrupted summary exactly), so chunking changes how a run is
+# scheduled, not what it finds.
+#
+# Three environment variables control it:
+#
+#   CLEBRAN_STOP_AFTER_EPOCH  stop at this absolute epoch
+#   CLEBRAN_STOP_AFTER_EVALS  stop at the first epoch boundary at/after
+#                              this many cumulative evaluations
+#   CLEBRAN_MAX_RSS_MB        stop at the first epoch boundary where the
+#                              process is using more than this much RAM
+#
+# The evaluation limit is a guess about how long a chunk can safely run; the
+# RSS cap is the guarantee. Whichever fires first ends the chunk.
+# ---------------------------------------------------------------------------
+
+STOP_EPOCH_ENV = "CLEBRAN_STOP_AFTER_EPOCH"
+STOP_EVALS_ENV = "CLEBRAN_STOP_AFTER_EVALS"
+MAX_RSS_ENV = "CLEBRAN_MAX_RSS_MB"
+STOPPED_EARLY = "stopped_early"
+CHUNK_END = "chunk_end"
+
+
+def _int_env(name: str) -> int | None:
+    """Read a positive integer from the environment, or None."""
+    raw = os.environ.get(name)
+    if not raw:
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
+def stop_epoch_limit() -> int | None:
+    """Absolute epoch at which the runner should stop and hand back."""
+    return _int_env(STOP_EPOCH_ENV)
+
+
+def stop_eval_limit() -> int | None:
+    """Cumulative-evaluation count at which the runner should stop."""
+    return _int_env(STOP_EVALS_ENV)
+
+
+def max_rss_mb() -> int | None:
+    """Resident-set ceiling (MB) at which the runner should stop."""
+    return _int_env(MAX_RSS_ENV)
+
+
+def current_rss_mb() -> float | None:
+    """This process's resident set size in MB, or None if unavailable."""
+    if os.name == "nt":
+        return _windows_rss_mb()
+    try:
+        with open("/proc/self/statm", "r", encoding="ascii") as fh:
+            fields = fh.read().split()
+        return int(fields[1]) * os.sysconf("SC_PAGE_SIZE") / (1024 * 1024)
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def _windows_rss_mb() -> float | None:
+    """Windows resident set size via GetProcessMemoryInfo (psapi/kernel32)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+    except ImportError:  # pragma: no cover - non-Windows path
+        return None
+
+    class _Counters(ctypes.Structure):
+        _fields_ = [
+            ("cb", wintypes.DWORD),
+            ("PageFaultCount", wintypes.DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+        ]
+
+    counters = _Counters()
+    counters.cb = ctypes.sizeof(counters)
+    handle = ctypes.windll.kernel32.GetCurrentProcess()
+    for dll in ("kernel32", "psapi"):
+        try:
+            get_info = getattr(ctypes.windll, dll).GetProcessMemoryInfo
+        except AttributeError:
+            continue
+        get_info.argtypes = [wintypes.HANDLE, ctypes.POINTER(_Counters),
+                             wintypes.DWORD]
+        get_info.restype = wintypes.BOOL
+        if get_info(handle, ctypes.byref(counters), counters.cb):
+            return counters.WorkingSetSize / (1024 * 1024)
+    return None
+
+
+def chunk_stop_requested(epoch: int, evaluations: int) -> tuple[bool, str | None]:
+    """Should the runner stop at this epoch boundary?
+
+    Returns ``(stop, reason)``. The reason is recorded in the run log so a
+    chunked sweep can be audited after the fact.
+    """
+    limit = stop_epoch_limit()
+    if limit is not None and epoch >= limit:
+        return True, "epoch_limit"
+    eval_limit = stop_eval_limit()
+    if eval_limit is not None and evaluations >= eval_limit:
+        return True, "eval_limit"
+    cap = max_rss_mb()
+    if cap is not None:
+        rss = current_rss_mb()
+        if rss is not None and rss > cap:
+            return True, "rss_cap"
+    return False, None
+
+
+def finish_run(log, summary: dict, ckpt, stopped_early: bool,
+               stop_reason: str | None = None) -> dict:
+    """Write the end-of-run record and decide what happens to the checkpoint.
+
+    A finished run writes a ``summary`` event and clears its checkpoint.
+    A chunk boundary writes a ``chunk_end`` event instead and KEEPS the
+    checkpoint, so the log keeps its invariant - a ``summary`` event means
+    the run finished - and the recovery tooling classifies the run as
+    resumable without needing to know that chunking exists.
+
+    The caller closes the log afterwards (one runner writes one more event
+    after this point).
+    """
+    record = dict(summary)
+    if stopped_early:
+        record["event"] = CHUNK_END
+        record[STOPPED_EARLY] = True
+        if stop_reason:
+            record["stop_reason"] = stop_reason
+        log.write(record)
+        return record
+    record["event"] = "summary"
+    log.write(record)
+    ckpt.clear()
+    return record
+
+
 class Checkpoint:
     """Per-epoch checkpoint for resumable long-running arms.
 
@@ -228,11 +386,17 @@ class Checkpoint:
         sched_rng,
         epoch: int,
         extra: dict | None = None,
+        force: bool = False,
     ) -> None:
         # Throttled cadence: only write on the due epochs. The previous
         # checkpoint stays valid, so a crash loses at most
         # ``every_epochs`` epochs of work.
-        if self.every_epochs > 1 and epoch % self.every_epochs != 0:
+        #
+        # ``force`` bypasses the throttle. The chunked runner uses it at a
+        # chunk boundary: the state it hands back has to be on disk, even
+        # when the cadence would have skipped this epoch.
+        if (not force and self.every_epochs > 1
+                and epoch % self.every_epochs != 0):
             return
         state = {
             "version": CHECKPOINT_VERSION,

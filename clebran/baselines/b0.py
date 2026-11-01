@@ -34,8 +34,8 @@ from ..curriculum import generate_task
 from ..fitness import Evaluator
 from ..lineage import Lineage
 from ..metrics.recovery import abstraction_stats
-from .common import (Checkpoint, RunLog, run_prefix, subset_pool, subset_size,
-                     subset_tasks)
+from .common import (Checkpoint, RunLog, chunk_stop_requested, finish_run,
+                     run_prefix, subset_pool, subset_size, subset_tasks)
 
 
 def _budget_suffix(budget: int) -> str:
@@ -166,6 +166,8 @@ def run_single(
         n_dream_solved = 0
         epoch = 0
 
+    stopped_early = False
+    stop_reason: str | None = None
     while ev.evaluations < budget:
         unsolved = [t for t in tasks if not lin.pops[t].solved]
         if not unsolved:
@@ -320,6 +322,10 @@ def run_single(
         # Persist the full mutable state for resume. Atomic write via
         # Checkpoint.save so a SIGKILL mid-write never leaves a
         # half-written checkpoint that fails to unpickle.
+        # Bounded-memory chunking: decide BEFORE saving so the chunk
+        # boundary always persists the state it is about to hand back,
+        # even when the normal checkpoint cadence would skip this epoch.
+        should_stop, stop_reason = chunk_stop_requested(epoch, ev.evaluations)
         ckpt.save(
             lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch,
             extra={
@@ -330,7 +336,11 @@ def run_single(
                 "near_miss_synthesised": near_miss_synthesised,
                 "n_dream_solved": n_dream_solved,
             },
+            force=should_stop,
         )
+        if should_stop:
+            stopped_early = True
+            break
 
     if ev.fitness_mode == "novelty":
         # Novelty mode: pop.solution is the most-novel individual, not
@@ -366,10 +376,9 @@ def run_single(
         }
         if self_mine:
             summary["abstraction_stats"] = {lin.lineage_id: abstraction_stats(lin)}
-        log.write(summary)
+        record = finish_run(log, summary, ckpt, stopped_early, stop_reason)
         log.close()
-        ckpt.clear()
-        return summary
+        return record
 
     solved = lin.solved_tasks()
     # Split solved into real (frontier) vs dream-sourced, by task-ID prefix.
@@ -405,10 +414,9 @@ def run_single(
     }
     if self_mine:
         summary["abstraction_stats"] = {lin.lineage_id: abstraction_stats(lin)}
-    log.write(summary)
+    record = finish_run(log, summary, ckpt, stopped_early, stop_reason)
     log.close()
-    ckpt.clear()
-    return summary
+    return record
 
 
 def run_b0(seed: int, budget: int = 500_000, pop_size: int = 100,

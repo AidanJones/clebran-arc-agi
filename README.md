@@ -651,6 +651,41 @@ registers nothing unless you pass `-Register`):
 .\scripts\resume_sweep.ps1 -Arms B0,B5 -Seeds 1,2,3 -Budget 13000000 -Register
 ```
 
+### Bounded-memory chunks (long runs on a small machine)
+
+A long run accumulates allocator memory that is never returned to the OS. On
+the 400-task eval split we measured **~3–7 GB/hour per process**: a
+13M-evaluation run reached 22.7 GB RSS and pushed the machine into 44k
+pages/s of swap thrash, which is why the first §B1 sweep was stopped.
+`scripts/diag_gc_growth.py` is the diagnostic that found it.
+
+So the sweep driver runs every planned run as a series of **bounded chunks,
+each in a fresh process**. The chunk stops at an epoch boundary, leaves its
+checkpoint, and the next process resumes it. The checkpoint round-trip is
+exact, so this changes how a run is *scheduled*, not what it *finds*.
+
+```sh
+# the defaults: 1.5M evaluations per chunk, stop a chunk above 4 GB RSS
+uv run python -m clebran.baselines.sweep --arms B0 B5 --seeds 1 2 3 --budget 13000000 --parallel 4
+
+# tighten the memory ceiling for a smaller machine
+uv run python -m clebran.baselines.sweep ... --chunk-evals 750000 --max-rss-mb 2500
+
+# turn chunking off (the old behaviour: one process for the whole run)
+uv run python -m clebran.baselines.sweep ... --chunk-evals 0 --max-rss-mb 0
+```
+
+Two limits end a chunk, whichever comes first: `--chunk-evals` (how much work a
+chunk may do) and `--max-rss-mb` (the safety net — the chunk stops when the
+process itself gets too big, whatever the evaluation count says).
+
+A chunk boundary is **not a finish**: the log records a `chunk_end` event, never
+a `summary` event, so `recover status` still reports the run as `resumable`
+and no analysis script mistakes a paused run for a completed one. The
+equivalence is tested by `uv run python -m pytest tests/test_chunked_runs.py`,
+which asserts that a chunked run reproduces the uninterrupted summary exactly,
+field for field.
+
 The multi-agent arms (`B1`–`B4`, `B6`–`B9`) still have no checkpointing,
 so an interrupted run of those has to start over — the status report
 shows them as `incomplete`.
