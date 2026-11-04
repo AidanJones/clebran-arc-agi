@@ -39,6 +39,10 @@ from clebran.baselines.sweep import PlannedRun, run_one
 LOGS = Path("logs")
 SEED = 4242
 BUDGET = 120_000
+# A chunk size that lands in the MIDDLE of an epoch (one epoch is ~48k
+# evaluations on this subset), so the chunk has to checkpoint mid-epoch
+# and the next chunk has to continue the same epoch.
+CHUNK_EVALS = 20_000
 
 
 class _FakeEvaluator:
@@ -195,7 +199,7 @@ def test_chunked_run_matches_the_uninterrupted_run(monkeypatch):
         while True:
             header = status.read_header(split_name) or {}
             done = int(header.get("evaluations") or 0)
-            monkeypatch.setenv(STOP_EVALS_ENV, str(done + 1))
+            monkeypatch.setenv(STOP_EVALS_ENV, str(done + CHUNK_EVALS))
             summary = run_b0(seed=SEED, budget=BUDGET, run_name=split_name)
             chunks += 1
             if not summary.get("stopped_early"):
@@ -207,6 +211,44 @@ def test_chunked_run_matches_the_uninterrupted_run(monkeypatch):
     finally:
         _cleanup(ref_name)
         _cleanup(split_name)
+        _clear_chunk_env()
+
+
+def test_a_chunk_can_stop_in_the_middle_of_an_epoch(monkeypatch):
+    """The chunk boundary may fall inside an epoch, not just on one.
+
+    The memory ceiling is checked after every task, because the memory
+    can spike inside a single epoch (we measured a run going from 1 GB
+    to 16 GB inside one epoch). When that happens the checkpoint has to
+    carry the epoch's pick list and the index it reached, so the next
+    chunk continues the same epoch instead of redoing it.
+    """
+    run_name = "test_chunk_mid"
+    _cleanup(run_name)
+    monkeypatch.setenv(STOP_EVALS_ENV, str(CHUNK_EVALS))
+    try:
+        summary = run_b0(seed=SEED, budget=BUDGET, run_name=run_name)
+        assert summary.get("stopped_early") is True
+        assert summary.get("stop_reason") == "eval_limit"
+
+        # The checkpoint carries the mid-epoch position.
+        import pickle
+        state = pickle.loads(
+            (LOGS / f"{run_name}.ckpt.pkl").read_bytes())
+        assert state.get("epoch_picks"), "the pick list is missing"
+        assert 0 < int(state["epoch_pick_index"]) <= len(state["epoch_picks"])
+
+        # And the next chunk continues the same epoch rather than
+        # starting a new one.
+        header = status.read_header(run_name) or {}
+        monkeypatch.setenv(STOP_EVALS_ENV, str(int(header["evaluations"]) + CHUNK_EVALS))
+        second = run_b0(seed=SEED, budget=BUDGET, run_name=run_name)
+        assert second.get("stopped_early") is True
+        events = _events(run_name)
+        resumes = [e for e in events if e.get("event") == "resume"]
+        assert resumes and resumes[-1].get("resumed_mid_epoch") is True
+    finally:
+        _cleanup(run_name)
         _clear_chunk_env()
 
 
@@ -265,7 +307,8 @@ def test_chunked_driver_matches_the_uninterrupted_run():
 
         plan = PlannedRun(arm="B0", seed=SEED, budget=BUDGET,
                           run_name=split_name)
-        result = run_one(plan, retries=0, chunk_evals=1, max_rss_mb=10_000)
+        result = run_one(plan, retries=0, chunk_evals=CHUNK_EVALS,
+                         max_rss_mb=10_000)
         assert result["status"] == "ok", result.get("error")
         assert result["chunks"] > 1, "the run was not actually split"
 

@@ -121,16 +121,28 @@ def run_single(
         n_dream_added = state["n_dream_added"]
         near_miss_synthesised = state["near_miss_synthesised"]
         n_dream_solved = state["n_dream_solved"]
+        # A chunk can stop in the MIDDLE of an epoch: the memory ceiling
+        # is checked after every task, because the memory can spike
+        # inside one epoch (a task that restarts re-seeds its
+        # population, and the transient allocations are never returned
+        # to the OS - we measured a run going from 1 GB to 16 GB inside
+        # a single epoch). The checkpoint then carries the epoch's pick
+        # list and how far it got, so the next chunk continues the same
+        # epoch instead of redoing it.
+        resume_picks = state.get("epoch_picks")
+        resume_pick_index = int(state.get("epoch_pick_index") or 0)
         log = RunLog(log_name, resume=True)
         log.write({
             "event": "resume", "arm": arm, "seed": seed, "budget": budget,
             "from_epoch": epoch, "from_evals": state["evaluations"],
+            "resumed_mid_epoch": resume_picks is not None,
         })
         log.write({
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
             "n_dream_added": n_dream_added,
             "n_dream_near_miss": near_miss_synthesised,
+            "resumed_mid_epoch": resume_picks is not None,
         })
     else:
         # --- Fresh start.
@@ -165,21 +177,35 @@ def run_single(
         n_dream_added = 0
         n_dream_solved = 0
         epoch = 0
+        resume_picks = None
+        resume_pick_index = 0
 
     stopped_early = False
     stop_reason: str | None = None
     while ev.evaluations < budget:
-        unsolved = [t for t in tasks if not lin.pops[t].solved]
-        if not unsolved:
-            break
-        # progress-weighted schedule: same number of generations per epoch
-        # as round-robin, skewed toward near-miss tasks
-        w = lin.task_weights()
-        picks = sched_rng.choices(
-            unsolved, weights=[w.get(t, 0.15) for t in unsolved],
-            k=len(unsolved),
-        )
-        for tid in picks:
+        if resume_picks is not None:
+            # Continue the epoch the previous chunk stopped in the
+            # middle of. The pick list is restored from the checkpoint,
+            # so the task order is exactly the one the uninterrupted
+            # run would have used.
+            picks = resume_picks
+            start = resume_pick_index
+        else:
+            unsolved = [t for t in tasks if not lin.pops[t].solved]
+            if not unsolved:
+                break
+            # progress-weighted schedule: same number of generations per epoch
+            # as round-robin, skewed toward near-miss tasks
+            w = lin.task_weights()
+            picks = sched_rng.choices(
+                unsolved, weights=[w.get(t, 0.15) for t in unsolved],
+                k=len(unsolved),
+            )
+            start = 0
+        stopped_mid_epoch = False
+        next_index = start
+        for idx in range(start, len(picks)):
+            tid = picks[idx]
             if ev.evaluations >= budget:
                 break
             before = lin.pops[tid].solved
@@ -255,6 +281,35 @@ def run_single(
                                 "n_pairs": len(synth.train) + len(synth.test),
                                 "source": "dream_solved",
                             })
+            next_index = idx + 1
+            # Bounded-memory chunking: the ceiling is checked after
+            # every task, because the memory can spike inside a single
+            # epoch and the epoch can be over before the end-of-epoch
+            # check sees it. The task's work is already in the lineage,
+            # so stopping here loses nothing: the checkpoint carries
+            # the pick list and the index, and the next chunk continues
+            # the same epoch.
+            should_stop, stop_reason = chunk_stop_requested(epoch, ev.evaluations)
+            if should_stop:
+                stopped_mid_epoch = True
+                break
+        if stopped_mid_epoch:
+            ckpt.save(
+                lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch,
+                extra={
+                    "tasks": tasks,
+                    "dream_rng_state": dream_rng.getstate() if dream_rng else None,
+                    "near_miss_last_hash": near_miss_last_hash,
+                    "n_dream_added": n_dream_added,
+                    "near_miss_synthesised": near_miss_synthesised,
+                    "n_dream_solved": n_dream_solved,
+                    "epoch_picks": list(picks),
+                    "epoch_pick_index": next_index,
+                },
+                force=True,
+            )
+            stopped_early = True
+            break
         epoch += 1
         # ----- failure-mode dreaming hook (roadmap §9b #1) -----
         # At the end of each epoch, for each unsolved task, find the best
@@ -313,6 +368,9 @@ def run_single(
         # wake-sleep: grow the central library from solutions so far
         if self_mine and epoch % mine_every == 0:
             lin.mine_own_abstractions()
+        # The epoch is complete: the next one draws a fresh pick list.
+        resume_picks = None
+        resume_pick_index = 0
         log.write({
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
