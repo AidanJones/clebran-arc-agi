@@ -110,14 +110,23 @@ def run_single(
         epoch = state["epoch"]
         sched_rng = random.Random(seed + 777)
         sched_rng.setstate(state["sched_rng_state"])
+        # A chunk can stop in the MIDDLE of an epoch (the memory ceiling
+        # is checked after every task, because the memory can spike
+        # inside one epoch). The checkpoint then carries the epoch's pick
+        # list and how far it got, so the next chunk continues the same
+        # epoch instead of redoing it.
+        resume_picks = state.get("epoch_picks")
+        resume_pick_index = int(state.get("epoch_pick_index") or 0)
         log = RunLog(log_name, resume=True)
         log.write({
             "event": "resume", "arm": arm, "seed": seed, "budget": budget,
             "from_epoch": epoch, "from_evals": state["evaluations"],
+            "resumed_mid_epoch": resume_picks is not None,
         })
         log.write({
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
+            "resumed_mid_epoch": resume_picks is not None,
         })
     else:
         log = RunLog(log_name)
@@ -145,19 +154,31 @@ def run_single(
 
         sched_rng = random.Random(seed + 777)
         epoch = 0
+        resume_picks = None
+        resume_pick_index = 0
 
     stopped_early = False
     stop_reason: str | None = None
     while ev.evaluations < budget:
-        unsolved = [t for t in tasks if not lin.pops[t].solved]
-        if not unsolved:
-            break
-        w = lin.task_weights()
-        picks = sched_rng.choices(
-            unsolved, weights=[w.get(t, 0.15) for t in unsolved],
-            k=len(unsolved),
-        )
-        for tid in picks:
+        if resume_picks is not None:
+            # Continue the epoch the previous chunk stopped in the
+            # middle of.
+            picks = resume_picks
+            start = resume_pick_index
+        else:
+            unsolved = [t for t in tasks if not lin.pops[t].solved]
+            if not unsolved:
+                break
+            w = lin.task_weights()
+            picks = sched_rng.choices(
+                unsolved, weights=[w.get(t, 0.15) for t in unsolved],
+                k=len(unsolved),
+            )
+            start = 0
+        stopped_mid_epoch = False
+        next_index = start
+        for idx in range(start, len(picks)):
+            tid = picks[idx]
             if ev.evaluations >= budget:
                 break
             before = lin.pops[tid].solved
@@ -175,9 +196,28 @@ def run_single(
                         for n in list(sol.prog.abstractions_used())
                     },
                 })
+            next_index = idx + 1
+            # Bounded-memory chunking: the ceiling is checked after
+            # every task, because the memory can spike inside a single
+            # epoch and the epoch can be over before the end-of-epoch
+            # check sees it.
+            should_stop, stop_reason = chunk_stop_requested(epoch, ev.evaluations)
+            if should_stop:
+                stopped_mid_epoch = True
+                break
+        if stopped_mid_epoch:
+            ckpt.save(lineage=lin, evaluator=ev, sched_rng=sched_rng, epoch=epoch,
+                      extra={"epoch_picks": list(picks),
+                             "epoch_pick_index": next_index},
+                      force=True)
+            stopped_early = True
+            break
         epoch += 1
         if self_mine and epoch % mine_every == 0:
             lin.mine_own_abstractions()
+        # The epoch is complete: the next one draws a fresh pick list.
+        resume_picks = None
+        resume_pick_index = 0
         log.write({
             "event": "epoch", "epoch": epoch, "evals": ev.evaluations,
             "solved": len(lin.solved_tasks()),
