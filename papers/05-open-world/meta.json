@@ -1,0 +1,7 @@
+{
+  "title": "Adaptation by Inference: An ARC Agent Detects a Changed World and Repairs Its Model without Relearning",
+  "subtitle": "On the 30-task ARC-AGI-1 stage-1 subset, an agent that infers a changed primitive semantics repairs its world model in 315 candidate-evaluations, where cold re-learning never recovers inside the budget — an at-least-1,358x saving; the global-context hypothesis closes null on price rather than identifiability",
+  "author": "Aidan Jones",
+  "date": "December 2026",
+  "footnote": "Source: clebran-arc-agi. Evidence reproduction in this directory's REPRODUCE.md; per-experiment data under experiments/2026-12-08_owl_class1_1m/. Injection class 1 (primitive-semantics permutation), 1M candidate-evaluations x 5 seeds x 5 arms, arms paired to the evaluation, Stage-0 validity gates G1-G4 all passed. This is an adaptation experiment, not a discovery mechanism: the discovery-bottleneck tally is unaffected."
+}

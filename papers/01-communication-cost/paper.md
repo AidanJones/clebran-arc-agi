@@ -197,34 +197,46 @@ single named call), but the effect is small and underpowered: doubling seeds
 (8 → 20) shrank rather than confirmed B6 − B2 (+0.50 → +0.20), so it is
 real-but-small, not a near-miss on significance.
 
-**Cost-axis re-score (roadmap §9a).** Re-scoring the same 20-seed 4M
-sweep on **acquisition efficiency** (evals-to-solve) confirms and
-amplifies the count ranking — solve count is the endpoint Chollet
-argues is uninformative ([*On the Measure of Intelligence*](https://arxiv.org/abs/1911.01547));
+**Cost-axis re-score (roadmap §9a).** Re-scoring the same 20-seed 4M sweep on
+**acquisition efficiency** (evals-to-solve) — solve count is the endpoint
+Chollet argues is uninformative ([*On the Measure of Intelligence*](https://arxiv.org/abs/1911.01547));
 cost is what can't be bought with priors.
 
 | arm | solved/30 | evals/solve | × B5 cost |
 |---|---|---|---|
-| **B5** | 12.45 ± 1.15 | **323,848 ± 28,776** | 1.0× |
-| B5+planner (paper 3) | 12.32 ± 1.00 | 326,665 ± 24,298 | 1.01× |
-| B0 | 2.25 ± 1.07 | 2,333,510 ± 1,284,369 | 7.2× |
-| B7 | 1.90 ± 1.07 | 2,579,205 ± 1,275,957 | 8.0× |
-| B6 | 1.85 ± 1.09 | 2,631,779 ± 1,241,940 | 8.1× |
-| B9 | 1.70 ± 0.86 | 2,649,320 ± 1,091,437 | 8.2× |
-| B8 | 1.65 ± 0.81 | 2,737,451 ± 1,130,719 | 8.5× |
-| B2 | 1.65 ± 1.14 | 2,748,344 ± 1,194,381 | 8.5× |
-| B1 | 1.50 ± 0.95 | **3,140,693 ± 1,182,998** | 9.7× |
+| **B5** | **2.65 ± 1.31** | **1,920,053 ± 1,013,803** | 1.0× |
+| B0 | 2.25 ± 1.07 | 2,333,510 ± 1,284,369 | 1.2× |
+| B7 | 1.90 ± 1.07 | 2,579,205 ± 1,275,957 | 1.3× |
+| B6 | 1.85 ± 1.09 | 2,631,779 ± 1,241,940 | 1.4× |
+| B9 | 1.70 ± 0.86 | 2,649,320 ± 1,091,437 | 1.4× |
+| B8 | 1.65 ± 0.81 | 2,737,451 ± 1,130,719 | 1.4× |
+| B2 | 1.65 ± 1.14 | 2,748,344 ± 1,194,381 | 1.4× |
+| B1 | 1.50 ± 0.95 | **3,140,693 ± 1,182,998** | 1.6× |
 
-B5 and B5+planner are **7–10× more cost-efficient** than every
-multi-agent arm, on top of solving 6× more tasks. Per-cell productivity
-is roughly 40× (6× × 7×). **B1 (isolation) is the most expensive
-failure mode** (3.14M evals/solve — 9.7× B5): the multi-agent tax
-compounds dramatically when none of the agents can solve anything.
-**The ordering is robust to the endpoint.** Switching the metric from
-count to cost preserves the ranking and widens the gap. The only
-directionally supportive H2 reading on the cost axis is B2 < B1 by
-~12% (welch p=0.316); B2 > B0 stays null, with B2 18% *more*
-expensive than B0 on cost.
+Every row here is the **frontier** sweep, so this is a matched-subset
+comparison (`uv run python -m clebran.metrics.cost --subset frontier`, frozen
+at [`experiments/2026-08-29_cost_axis/analysis_frontier.txt`](../../experiments/2026-08-29_cost_axis/analysis_frontier.txt)).
+B5 is the most cost-efficient arm — **1.2× B0** and **1.6× B1** — which is the
+same ordering as the count axis, so **the ordering is robust to the
+endpoint**. It does not *widen* the gap, though: the spread is 1.6× on cost
+against 1.8× on count (2.65 vs 1.50). **B1 (isolation) is the most expensive
+failure mode** (3.14M evals/solve). The only directionally supportive H2
+reading on the cost axis is B2 < B1 by ~12% (welch p = 0.316); B2 > B0 stays
+null, with B2 18% *more* expensive than B0 on cost. As before, only B5 has
+per-solve evals preserved; for the other arms evals/solve is the coarse
+4M/solved summary.
+
+> **Corrected (2026-12-09).** The table this section used to carry was **not**
+> matched-subset. Its B5 and B5+planner rows came from the **stage-1** log
+> families (pool 69, where B5 solves 12.45/30) while the B0–B9 rows came from
+> the frontier sweep (pool 68). The claims derived from it — "7–10× more
+> cost-efficient", "on top of solving 6× more tasks", "roughly 40× per-cell
+> productivity" — were artefacts of comparing across substrates and are
+> **withdrawn**; the table above replaces them. Paper 3's B5+planner runs are
+> stage-1 only, so there is no frontier cost comparison for the planner arm.
+> The analyzer now reports each arm's subset and refuses to present a mixed
+> table silently (`clebran/metrics/cost.py --subset`). Audit: `STATUS.md` §M;
+> `uv run python scripts/subset_provenance_audit.py`.
 
 **The project's central hypothesis — that divergent lineages sharing over a
 constrained channel beat the alternatives at matched compute — is not supported;
@@ -252,12 +264,14 @@ substrate the constraint neither helps nor hurts.
 ## 3.6 The discovery bottleneck — six concrete nulls at 1M (2026-09-24 → 2026-10-16)
 
 The transport side of clebran is solved: B5 sits at the top of the frontier
-ranking (§3.3), is 7–10× more cost-efficient than every multi-agent arm, and
-the dreaming arm B5D (§3.6.1) builds a library 2× larger, 13× more used, and
-124× more cross-task-reused than B5 at 4M, while the frontier remains tied.
-The discovery side is the open problem: every arm in the rig runs the same
-DSL, the same interpreter, the same pure-outcome fitness, on the same 30
-frontier tasks.
+ranking (§3.3), is 1.2–1.6× more cost-efficient than every multi-agent arm on
+the frontier cost axis (§3.3), and the dreaming arm B5D (§3.6.1) builds a
+library 2× larger, 13× more used, and 124× more cross-task-reused than B5 at
+4M, while the solve count stays tied. The discovery side is the open problem:
+every arm in the rig runs the same DSL, the same interpreter, the same
+pure-outcome fitness — and, for the six attacks below, the same 30 **stage-1**
+tasks (the rig's default subset; the runs behind this section record a
+69-primitive pool, not the frontier's 68 — see `STATUS.md` §M).
 
 We attacked the discovery bottleneck six times, each through a different
 *kind* of mechanism — the practice pool, the fitness signal, the task
@@ -276,7 +290,7 @@ frontier should expand the lineage's reach. Two 1M pilots (5 seeds):
 
 | metric (1M, 5 seeds) | B5-1M | B5D-NM-cons | B5D-NM-aggr |
 |---|---|---|---|
-| frontier solves /30 | 10.40 ± 1.14 | 9.80 ± 0.45 | **8.80 ± 0.84** |
+| solves /30 (stage-1) | 10.40 ± 1.14 | 9.80 ± 0.45 | **8.80 ± 0.84** |
 | evo-solved /30 | 3.20 ± 0.84 | 2.60 ± 0.55 | 1.60 ± 0.55 |
 | evals/solve | 97,077 | 102,230 | 115,183 |
 | welch-t p (vs B5, evals/solve) | — | 0.321 | **0.007** |
@@ -296,11 +310,11 @@ abstractions.
 
 | metric (1M, 5 seeds) | B5-1M | B5-strongmdl |
 |---|---|---|
-| frontier solves /30 | 10.40 ± 1.14 | **9.60 ± 1.14** |
+| solves /30 (stage-1) | 10.40 ± 1.14 | **9.60 ± 1.14** |
 | evo-solved /30 | 3.20 ± 0.84 | **2.40 ± 1.14** |
 | evals/solve | 97,077 | 105,468 |
 
-B5-strongmdl *regresses* (−0.80 frontier, −0.80 evo, both ~1 SE), is
+B5-strongmdl *regresses* (−0.80 solves, −0.80 evo, both ~1 SE), is
 *more* expensive (105K vs 97K evals/solve), and the *fewer* evo-phase
 solves means the MDL pressure pushed the lineage to shorter
 *phase-1-seeded* programs, not new compositions. The default B5 is
@@ -369,7 +383,7 @@ it doesn't reward improvement.
 
 ### 3.6.5 Reading the four together
 
-None of the four mechanisms expanded B5's frontier at 1M:
+None of the four mechanisms expanded B5's reach at 1M (on stage-1):
 
 | # | mechanism | kind of attack | result | what we learned |
 |---|---|---|---|---|
@@ -381,8 +395,8 @@ None of the four mechanisms expanded B5's frontier at 1M:
 The four attack the same search space from four different angles:
 practice pool, fitness signal, task pool, **objective**. All four
 return null at 1M. The cheapest reading is that **no mechanism
-operating *inside* the current DSL/interpreter/fitness on the current
-30-task frontier will expand B5's reach at 1M, regardless of which axis
+operating *inside* the current DSL/interpreter/fitness on the 30-task
+stage-1 subset these attacks ran on will expand B5's reach at 1M, regardless of which axis
 you vary, and adding a *new dimension* the lineage can search (a
 learned L1, a self-modifying operator pool) also does not help.** The
 remaining bet — the L3 evoker (#7, 9f.4 world-modeling capstone) —

@@ -74,6 +74,21 @@ class Evaluator:
         # solvers at the population level (rather than via the elite) requires
         # this archive.
         self._test_exact_progs: dict[str, set[tuple]] = {}
+        # World version. The cache key below is only valid while the world
+        # is unchanged: a cached fitness was computed against a particular
+        # set of primitive semantics, so if the semantics change (the
+        # open-world arm, roadmap Strand E) every cached fitness is stale.
+        # Bumping the version retires them without touching the rest of the
+        # rig; ordinary runs never bump it and behave exactly as before.
+        self.world_version = 0
+
+    def invalidate_world(self) -> None:
+        """The world's semantics changed: retire every cached fitness and
+        every test-exact archive entry, both of which were computed under
+        the old world. Call this exactly once, at the switch point."""
+        self.world_version += 1
+        self._cache.clear()
+        self._test_exact_progs.clear()
 
     def evaluate_for_mode(self, prog: Program, task: Task) -> Fitness:
         """Dispatch to accuracy or novelty scoring based on the
@@ -91,7 +106,7 @@ class Evaluator:
         # are expensive to run, so the ~27% duplicate rate pays off.
         key = None
         if len(prog) >= 4:
-            key = (tuple(prog.statements), task.task_id)
+            key = (self.world_version, tuple(prog.statements), task.task_id)
             hit = self._cache.get(key)
             if hit is not None:
                 return hit

@@ -24,6 +24,16 @@ pilots (#5 A1, #5 A3, #6 A2) are frozen in
 `experiments/2026-10-14_a2_operator_self_mod/`. Focused paper at
 [`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/).
 
+**Added 2026-12-07 — Strand E (open-world adaptation).** A new strand
+sits alongside the menu: it asks whether the learner can detect that
+its model of the world is wrong, characterise the change, and adapt
+without relearning — a capability the menu has never measured (#4 varied
+the *objective*, not detection). Specified in
+[`open-world-learning-spec.md`](open-world-learning-spec.md); nothing
+built or run yet. It also supplies the `c_t` context mechanism that A3
+(#7 L3 evoker) is missing, so A3 and E3 are one mechanism seen from
+two ends.
+
 ---
 
 ## Reading order
@@ -61,6 +71,13 @@ pilots (#5 A1, #5 A3, #6 A2) are frozen in
   matched compute; the multi-agent premise has never been tested in
   the regime where it could pay off (amortisation across N students,
   cross-architecture transfer, curriculum-as-payload).
+- **Open-world adaptation is specified, not built.** The rig has never
+  measured whether the learner can detect that its model of the world
+  is *wrong* — only whether novelty can serve as a *reward* (#4, null).
+  Strand E specifies that measurement, on a substrate change that needs
+  no new external data or code: break the world's rules mid-run and
+  price the adaptation. See
+  [`open-world-learning-spec.md`](open-world-learning-spec.md).
 
 ---
 
@@ -107,6 +124,25 @@ natural choice — best OOD coverage), wrap it in an L3 wrapper that
 rolls out a candidate program, compares predicted to actual, and
 updates the L1's argument table on mismatch; compare B5 + L3-evoker
 vs B5 at 4M × 20 seeds.
+
+**Mechanism, specified (2026-12-07).** "Update the L1's argument table
+on mismatch" is a *patch*. The mechanism this bet actually wants is a
+**context variable** `c_t` — the action-conditioned world model
+`ẑ_{t+1} = f_θ(z_t, a_t, c_t)`, where `c_t` is inferred from the
+mismatch pattern rather than written into by hand, so the evoker can
+*re-plan under a new context* instead of re-fitting the same
+arguments. Strand E below is the same mechanism seen from the other
+end: E3 builds the context inference that this evoker needs, and this
+evoker builds the refinement loop that E3's context needs. **One
+mechanism, two views — not two bets.** Full design, metrics and
+validity gates: [`open-world-learning-spec.md`](open-world-learning-spec.md).
+
+**The dependency, stated plainly.** Strand E's class-3 arm (a task
+family's rule changes — E4) *requires* this evoker: in that case there
+is no broken binding to notice, so the only authentic detector is the
+world model's own prediction error — the same signal this bet refines
+on. Building A3 therefore buys a second, independent test of #7, and
+running A3 first is not a detour from Strand E but its prerequisite.
 
 **Pre-conditions met:** trace dataset, KnnL1 / LookupTableL1 /
 GPL1 baselines, L2 planner, B5+planner arm at 20 seeds × 4M.
@@ -383,6 +419,352 @@ learner over seen solutions.
 
 ---
 
+## Strand E — Open-world adaptation (the novelty-detection direction)
+
+Specified in [`open-world-learning-spec.md`](open-world-learning-spec.md).
+**E1–E3 are built and have run** (injection class 1, 1M evals × 5 seeds ×
+5 arms; Stage-0 gates G1–G4 passed first). Verdicts are at the end of each
+item below; frozen data in
+[`experiments/2026-12-08_owl_class1_1m/`](experiments/2026-12-08_owl_class1_1m/),
+paper in [`papers/05-open-world/`](papers/05-open-world/).
+
+**Design rule, added after the first execution.** *The arms must face one
+world.* Every arm runs a bit-identical pre-switch phase from the same seed —
+same lineage, same stored programs, same switch point, same damage — so the
+only difference between arms is the post-switch policy. The first Stage-2
+sweep violated this twice (the detector's polling shifted the detecting
+arms' trajectories; and the injected permutation was never uninstalled, so
+a reused sweep worker leaked the previous job's world into the next one),
+which made the arms' damage inconsistent and the comparison meaningless.
+Both are fixed and regression-tested; see the spec's §13 and
+`experiments/2026-12-08_owl_class1_1m/discarded_first_sweep/`.
+
+**The question.** Can the learner tell that its model of how the world
+works is wrong, characterise the change, and adapt without relearning?
+This is the capability the discovery-bottleneck menu has *never
+measured*. #4 (novelty search) varied the *objective* — novelty as a
+*reward* — and returned null; that is a statement about rewarding
+novelty, not about *detecting* it. The distinction is the load-bearing
+one: **encountering an unfamiliar state of the world is not discovering
+that your model of the world is wrong**, and conventional ML is far
+better equipped for the first than the second.
+
+**Why now.** The decision rule says that after #7 the natural next move
+is a genuinely new substrate (ARCTraj, ARC-AGI-3). This strand names a
+*third* option that is cheaper and rig-native: **keep ARC and change the
+world's rules mid-run.** It needs no new external data and no new
+external code — the standard the world-modeling direction held itself to
+(STATUS §J). It is not a substitute for ARCTraj or ARC-AGI-3 (those add
+*sensorimotor* perception and continuous control, which ARC lacks), but
+it is the one substrate change buildable on this rig today.
+
+**What ARC's perception actually is.** ARC has no *sensorimotor*
+perception — the grid is handed over, the interpreter is a perfect L1 —
+but it has a harder, more interesting one: **the agent must recognise
+what kind of problem it is looking at** (size-change? geometry?
+recolour? symmetry-repair? count?) before it can apply anything. The
+repo already implements that recognition by hand —
+`clebran/subset.py::tag_task` derives coarse task-type tags from grid
+statistics alone, solver-free, which is why the eval split carries tags
+even though it has no solvers. Two consequences: the notes' *perceptual*
+novelty class is testable here in situational form rather than absent;
+and **the discovery bottleneck is already that problem in its static
+form** — the agent faces task types it cannot recognise on every run,
+which is why six discovery attacks return null. Strand E adds the
+*dynamic* version: the situation changes under an agent that was coping.
+That also yields the strand's sharpest prediction: **adaptation cost
+should be a function of whether the learner recognised the situation** —
+cheap where recognition succeeded, expensive where it did not — with its
+own falsification condition in the stopping rule.
+
+**What the substrate change is.** Inject a random permutation of the
+*semantics* of a family of DSL primitives at an unannounced point, so
+every stored abstraction binding a permuted primitive starts producing
+wrong output — while every task stays solvable, because the change is a
+bijection on a known family. The ARC instance of the black-ice example:
+*you do not need to relearn driving; you need to update a small part of
+your internal world model and replan.*
+
+**The primary endpoint is not detection.** On this substrate detection
+is nearly free — a stored program that stops reproducing its witness
+output is direct evidence — so "the agent can detect novelty" would be
+a lookup dressed as a result. The pre-registered primary endpoint is
+**evals-to-recover**, with **second-novelty cost** as the antifragility
+endpoint (does adaptation *compound*?). The measures are SAIL-ON's (CDT,
+IDN, FP%, NRP, ANRP, OTPI, ATPI), instantiated on the repo's compute
+unit.
+
+**Pre-registered stopping rule.** The strand closes null if, at E2, the
+adapted arms' evals-to-recover is not **≥ 5× better** than B5's cold
+re-learning; the context hypothesis closes null if, at E3, B5+C is not
+≥ 20 % better than B5+R *and* the repair-witness failure rate was near
+zero; antifragility is claimed only if the second-novelty
+evals-to-recover is strictly lower than the first's across ≥ 10 seeds.
+The **recognition account** closes null if the recognised and
+unrecognised task groups show no meaningful difference in
+evals-to-recover — adaptation would then be a constant of the learner
+rather than a function of whether it recognised the situation. A failed
+validity gate (E1's G4) makes the experiment **void, not null**.
+
+### E1. Injection harness + validity gates (small, ~3 days)
+
+**Question.** Can the world be broken mid-run in a way that (a) keeps
+every task solvable, (b) is observable by the agent, (c) breaks a
+non-trivial fraction of the library, and (d) cannot be detected by a
+trivial schedule-reading heuristic?
+
+**Hypothesis.** The permutation injection satisfies all four —
+*provided* the switch point is drawn per seed and the interpreter
+reports only that a program failed its witness, never which primitive
+misbehaved.
+
+**Expected payoff if positive.** A rig where adaptation cost is
+measurable at all — the prerequisite for every other item in this
+strand.
+
+**Expected payoff if null.** The injection is either unobservable or
+trivially detectable. If unobservable (too subtle), fall back to
+injection class 3 (the rule change). If trivially detectable (the agent
+reacts to the schedule), the harness is **void, not null**, and the
+strand needs a different leakage control.
+
+**Build (rough).** `clebran/open_world/` — the injection machinery
+(permutation, regime switch, rule change), the null-injection control
+(schedule fires, nothing changes), gates G1–G4, and the arms'
+plumbing. No learning in this stage.
+
+**Verdict (2026-12-08): positive — the harness is valid.** All four gates
+passed on all five seeds, before any learning ran: G1 30/30 tasks solvable
+under the change (0 failures), G2 0 invisible of 16 changed primitives, G3
+15/30 tasks affected (50 %), G4 415 checks with **0 detections** in the
+schedule-only control. The experiment was therefore *not* void, and the
+injection has the three properties it needs: solvable, observable, and
+non-trivial. Built as `clebran/open_world/{injection,detect,adapt,metrics,
+arm,sweep,gates}.py` with `tests/test_open_world.py` (15 tests).
+
+### E2. Repair-only arm (B5+R) (medium, ~1 week)
+
+**Question.** Can the learner repair a broken abstraction by re-binding
+its primitive against its own witness pairs — and at what cost?
+
+**Hypothesis.** The repair is witness-bound and cheap: ≤ |pool|
+evaluations per broken abstraction — the pool being the active subset's
+solver-derived union (at most the 69 primitives from the training
+split's solvers; the full 160-strong registry on the eval split) —
+against cold re-learning at 1M+ evals. So repair should beat cold
+re-learning by two to three orders of magnitude on evals-to-recover.
+**This is the expected-trivial arm**; its value is as the precondition
+for E3, not as a headline.
+
+**Expected payoff if positive.** The black-ice result in miniature:
+*update a small part of the internal world model and replan* is real,
+and the adaptation tax of not doing it is quantified.
+
+**Expected payoff if null.** Repair does not generalise from its
+witnesses — the abstraction stays broken — which means adaptation
+requires wholesale re-learning and the direction collapses to
+"retrain".
+
+**Build (rough).** B5 / B5+R at 1M × 5 seeds, permutation injection,
+switch at a per-seed random point. Endpoints: evals-to-detect,
+evals-to-recover, adaptation tax, repair-witness failure rate, and the
+**recognition-conditional split** — evals-to-recover reported separately
+for tasks the agent had solved before the switch (it recognised the
+situation) and tasks it had not (it did not). The split keys on the
+*generalising* pre-switch solve (`test_exact`), not on any solve: a
+solution that reconstructed one demonstration pair without capturing the
+rule is not recognition. That split is the strand's central claim and
+it is falsifiable: if the two groups do not differ, adaptation cost is a
+constant of the learner rather than a function of whether it recognised
+the situation.
+
+**Verdict (2026-12-08): positive, and by a wide margin.** At 1M evals × 5
+seeds, the repair arm's **evals-to-recover** is **315 ± 125** — against
+**censored at ≥ 427,966** for the arm that notices and re-learns from
+scratch, and **censored at ≥ 428,043** for the incumbent that never
+notices. That is an **≥ 1,358×** saving against the pre-registered 5×
+threshold. The adaptation tax is **390 ± 125**, and the artifacts restored
+**65 / 65** — the repair-witness failure rate is zero. The mechanism-level
+prediction was right: witness-bound repair is cheap, because the witness
+*is* the evidence and the search space is the pool's same-signature classes
+(52–101 evaluations per run for the whole model). This is the ARC instance
+of the black-ice result: *you do not need to relearn driving; you need to
+update a small part of your internal world model and replan.*
+
+### E3. Context-conditioned L1 (B5+C) (medium, ~1 week)
+
+**Question.** Can the learner infer a *global context* `c_t` that
+explains all the mismatches jointly and re-plan under it — and does that
+beat witness-bound repair?
+
+**Hypothesis.** Yes, and by a wide margin: a context inferred jointly
+fixes abstractions whose witnesses are ambiguous, and it transfers to
+permutations never seen in training, which a local repair cannot do.
+The mechanism-level prediction is that the repair-witness failure rate
+is non-trivial (E2), so there is something for the context to fix that
+repair cannot.
+
+**Expected payoff if positive.** The world model is genuinely
+*context-dependent* rather than patched — the substrate-level version of
+#7's evoker. The two are **one mechanism, not two bets** (A3).
+
+**Expected payoff if null.** Either the context cannot be inferred from
+mismatches alone, or patching suffices and there was nothing contextual
+about it. The second case is the informative one: it would say that on
+this substrate "adaptation" is repair, and #7 needs a different
+mechanism.
+
+**Build (rough).** B5+R / B5+C / B5+RC at 1M × 5 seeds, same injection
+and schedule as E2; identical endpoints; add the context-vs-repair
+contrast at ≥ 20 % on evals-to-recover.
+
+**Scope: class 1 only.** The repair arm (B5+R) is only meaningful when
+the change is a *binding* change — re-binding a primitive cannot fix a
+changed rule, and there is nothing to re-bind when the change is in the
+task stream itself. **Class 3 needs a predictive world model**: there is
+no broken binding to notice, so the detector must be the model's own
+prediction error, which is A3's machinery (spec §5.7). The class-3 arm
+is therefore deferred until A3 exists rather than approximated with a
+witness-re-run proxy — a proxy would measure the class-1 detector
+wearing class 3's label, which is precisely the confusion this strand
+exists to avoid.
+
+**Verdict (2026-12-08): the context hypothesis closes null, with a
+mechanism.** The joint-context arm's evals-to-recover is **667 ± 181**
+against **315 ± 125** for local repair — it is **2.12× *slower***, not
+20 % better (paired difference −352, SD 113, t = −3.58, p < 0.001), so the
+first clause of the stopping rule fires. The second clause fires too: the
+repair-witness failure rate was **zero** (65 / 65 artifacts repaired by the
+local arm) — every artifact was recoverable from its own witness without
+ambiguity, so there were no locally-confusing witnesses for a global
+context to resolve. The mechanism is therefore *identified* rather than
+merely absent, and the null is sharper than "context does not help": **on
+this substrate the local repair was already sufficient, because the evidence
+was unambiguous.** The claim to carry forward is conditional — a global
+context should earn its keep on a world change whose evidence is *locally
+ambiguous*, which class 1 (permutations within signature classes) is not.
+
+And the context is not missing: comparing each seed's inferred `σ` against
+the true inverse of the injected permutation, **16 of 16 entries across the
+five seeds are exactly correct**
+(`experiments/2026-12-08_owl_class1_1m/analysis/context_check.py`). The
+notes' adaptive context variable `c_t` **is** recoverable by pure inference
+from the mismatch pattern. What it costs here is 276–560 evaluations per
+run against 52–101 for the local repair, because a global relabeling has to
+explain every artifact at once and so re-evaluates the whole model on every
+probe.
+
+**A note on what "B5+C" is here.** In this experiment the context arm is a
+*global relabeling σ* shared by every artifact, inferred by coordinate ascent
+on total witness agreement — the discrete, pure-symbolic instance of the
+notes' `ẑ_{t+1} = f_θ(z_t, a_t, c_t)`. It is not yet the *contextual L1* of
+the spec's §5.2 in full (a context input threaded through the interpreter
+rather than a relabeling of the model's artifacts), and the difference matters
+for E4 and for #7: the relabeling is a *post-hoc* correction of a model whose
+parts are patched, while a contextual L1 would re-plan *under* the inferred
+context from the start.
+
+### E4. Generality and antifragility (medium, ~1 week)
+
+**Question.** Does the advantage survive when the change is *not* a
+permutation (injection classes 2 and 3)? And — the strongest claim this
+strand can make — does adaptation **compound**: after novelty 1 is
+absorbed, is novelty 2 cheaper than novelty 1?
+
+**Hypothesis.** Adaptation *compounds*. The first novelty teaches the
+agent that its world model can be wrong and how to check it, so the
+second novelty is detected sooner and adapted to more cheaply. Flat
+would mean robustness; falling would mean antifragility (Kejriwal et
+al.'s sense: better at handling subsequent encounters).
+
+**Expected payoff if positive.** The strand's strongest claim, and the
+one that connects it to the "how you learned it" thesis of Paper 2:
+adaptation is a *process* that can be learned, not a per-novelty patch.
+
+**Expected payoff if null.** Each novelty is independent. The value
+collapses to one-off repair, which caps how much this direction can
+matter — and the honest report is robustness, not antifragility.
+
+**Build (rough).** 5 seeds × injection class 2 (schedule-only mechanism,
+all arms); 5 seeds × injection class 3 with the class-appropriate arms
+(B5 cold vs a context arm on A3's evoker — **class 3 is deferred until
+A3 exists**, see E3); then the second-novelty test (inject a different
+class after novelty 1 is absorbed) at 10 seeds; primary endpoint
+second-novelty evals-to-recover.
+
+**Design (2026-12-09) — specified in the spec's §14, before any E4 code.**
+A feasibility probe (`scripts/owl_class2_feasibility.py`) changed the plan
+in three ways:
+
+- **Class 2 is a frequency shift, not a new family.** The only family absent
+  from the frontier is `geometry`, which exists solely at D1 (7 tasks; 0 at
+  D2, 0 at D3) — and D1 is already closed by the deterministic phase-1
+  closure. Of the 32 non-frontier D2 tasks, **16** pass the Step-D gate *and*
+  use only primitives already in the 68-primitive frontier pool. So a regime
+  is at most 16 tasks (K = 10 pre-registered) and the shift is mild by
+  construction: class 2 is a **transfer** measurement, not an adaptation
+  test, exactly as the spec's §4.3 warns.
+- **The detector is the direct rule, not the statistical one.** §5.7's
+  "drop in solve rate against expectation" has a false-positive rate that is
+  the whole experiment — the solve rate decays naturally in the budget tail,
+  so the null control fires too unless calibrated against itself. The
+  pre-registered detector is instead "task ids I have never worked on have
+  appeared", which cannot fire on the null control, making G4 satisfiable by
+  construction. Detection is then near-trivial, so the endpoints are **the
+  tax** (verified solves on the original 30, injecting vs null) and
+  **transfer** (solves on the added tasks against the closure baseline).
+- **The second-novelty test is amended, with a prediction of flat.** With
+  class 3 deferred and class 2 having no `evals-to-recover`, novelty 2
+  becomes a *second, disjoint* class-1 permutation, fired on recovery. The
+  repair operator does not learn from having repaired once, so the stopping
+  rule's bar should be **expected to fail**; what could still compound is
+  detection latency and exposure, both cheap to log.
+
+**Revised order:** second-novelty harness first (it reuses the validated
+class-1 machinery and is the strand's strongest available claim), then the
+class-2 regime switch, with class 3 still deferred until A3.
+
+**Class-2 verdict (2026-12-09): the tax is null, transfer is small, and the
+detector question is settled.** Built and run at 1M × 5 seeds × 3 arms
+(B5 / B5NULL / B5DET) on **both** subsets — the frontier subset §14 was
+written against, and the stage-1 subset the frozen class-1 sweep actually
+used. On stage-1 the tax is **−0.20 (p = 0.68)** for the incumbent and
+**−0.60 (p = 0.13)** for the detecting arm: ten new tasks cost the original
+pool nothing measurable. Transfer is **3.0–3.8 of 10 added tasks solved**
+against a phase-1 closure baseline of **0 of 10**. Rule B detected in 5 of 5
+runs with 0 false positives, and Rule A — §5.7's statistical detector — fired
+in **5 of 5 runs of every arm including the null control**, which would have
+made the stage void. On the frontier subset the arms solve ~1 task per run,
+so that configuration is underpowered and resolves nothing. Class 2 is a
+transfer measurement, not an adaptation test, and does not carry the
+strand's headline. **The second-novelty test — the strand's strongest claim,
+and the one §14.7 predicts will come out flat — is still unrun.** Frozen
+data: [`experiments/2026-12-09_owl_class2_1m/`](experiments/2026-12-09_owl_class2_1m/).
+
+### E5. Novelty reports as a channel payload (deferred; cross-strand with C3)
+
+**Question.** Can the clebran channel carry a *diagnosis* — a
+characterised novelty plus its repair — as a payload, alongside
+fragment / signal / abstraction / curriculum?
+
+**Hypothesis.** A diagnosis payload is *substrate-specific* in the way
+code is, and will transfer poorly unless it is expressed as something
+substrate-agnostic (a task, a curriculum) or as a *rule* the receiver
+can execute in its own representation. The same fork Paper 2 found for
+content, applied to novelty.
+
+**Expected payoff if positive.** A fifth channel payload class, and a
+genuinely multi-agent open-world result: agents that share *what
+surprised them*, not just what they know.
+
+**Expected payoff if null.** Sharing diagnoses does not pay, extending
+Paper 2's constraint-regime null to a new payload type.
+
+**Build (rough).** Deferred until Strand E has results — a payload type
+with no novelties to report is untestable.
+
+---
+
 ## Completed items (the discovery-bottleneck menu, 0-for-6 of 7 at 1M × 5 seeds)
 
 | # | pilot | kind of attack | result | frozen data |
@@ -395,8 +777,8 @@ learner over seen solutions.
 | 6 | A2 — operator self-modification (B5A2) | add a *new operator pool* (substrate) | **null**; Δ +0.20 on every metric, within SE; per-seed reshuffling, no frontier expansion | [`experiments/2026-10-14_a2_operator_self_mod/`](experiments/2026-10-14_a2_operator_self_mod/) |
 
 Reading the six together, the cheapest is: **no mechanism operating
-*inside* the current DSL/interpreter/fitness on the 30-task frontier
-will expand B5's reach at 1M, regardless of which axis you vary, and
+*inside* the current DSL/interpreter/fitness on the 30-task stage-1
+subset will expand B5's reach at 1M, regardless of which axis you vary, and
 adding a *new dimension* the lineage can search (a learned L1, a
 self-modifying operator pool) also does not help.** Only #7 (L3
 evoker, world-modeling capstone) remains. Focused paper:
@@ -424,5 +806,15 @@ end): C1 (B5D negative transfer, ~3d), C2 (amortization gap,
 where it could actually pay off (amortisation across N students,
 cross-architecture transfer, curriculum-as-payload).
 
+**Open-world strand** (new, 2026-12-07): E1 (injection harness + gates,
+~3d) → E2 (repair arm, ~1wk) → E3 (context arm, ~1wk) → E4
+(generality + antifragility, ~1wk); E5 deferred until E has results.
+This strand is *independent of the menu* — it measures a capability the
+menu never measured — and it needs no new external data or code. It is
+also the mechanism source for A3: E3's context inference is the `c_t`
+that #7's evoker is missing, so running E1–E3 is not a detour from A3
+but a prerequisite for it.
+
 **Cheapest first sweep:** C1 (3d) → B1 (1wk) → C2 (1wk) → B2 (1wk)
-→ C3 (1wk) → D1 (2wk) → A3 (2wk). A1 and A2 have closed null.
+→ C3 (1wk) → D1 (2wk) → A3 (2wk) → E1 (3d) → E2 (1wk) → E3 (1wk)
+→ E4 (1wk). A1 and A2 have closed null.

@@ -1,0 +1,46 @@
+{
+  "novelty_class": 2,
+  "k": 10,
+  "G1": {
+    "gate": "G1_addability",
+    "n_addable": 12,
+    "n_regime": 10,
+    "regime": [
+      "1cf80156",
+      "25ff71a9",
+      "3af2c5a8",
+      "60b61512",
+      "62c24649",
+      "67e8384a",
+      "7468f01a",
+      "8efcae92",
+      "9ecd008a",
+      "dc1df850"
+    ],
+    "all_gate_and_pool_ok": true,
+    "passed": true
+  },
+  "G2": {
+    "gate": "G2_absence",
+    "n_overlap": 0,
+    "passed": true
+  },
+  "G3": {
+    "n_tasks": 10,
+    "n_closed": 0,
+    "closed": [],
+    "evals": 33022,
+    "gate": "G3_closure_baseline"
+  },
+  "G4": {
+    "gate": "G4_inertness",
+    "arm": "B5NULL",
+    "seed": 1,
+    "budget": 200000,
+    "detected": false,
+    "n_checks": 392,
+    "verified_original": 8,
+    "passed": true
+  },
+  "all_passed": true
+}

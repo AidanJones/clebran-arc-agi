@@ -138,6 +138,19 @@ def run_safe(program: Program, grid: Grid, abstractions: dict | None = None) -> 
         return None
 
 
+def run_abstraction(abstr, params: list, abstractions: dict | None = None):
+    """Execute an abstraction's body directly with the given parameter values.
+
+    The open-world arm uses this to evaluate an abstraction on a probe
+    grid — its "witness", i.e. the record of what the abstraction
+    computed when it was mined. Returns None on any execution error.
+    """
+    try:
+        return _run_body(abstr, list(params), abstractions or {})
+    except ExecutionError:
+        return None
+
+
 def run_trace(
     program: Program, grid: Grid, abstractions: dict | None = None
 ) -> list[object]:

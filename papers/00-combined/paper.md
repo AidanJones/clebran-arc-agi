@@ -1,3 +1,14 @@
+> **Correction (2026-12-09).** Two of the papers summarised here ran on a
+> different task subset than their text said. **Paper 3**'s B5+planner numbers
+> (500K/1M 3-seed, and the 4M × 20-seed headline 12.45 ± 1.15 vs 12.35 ± 0.99)
+> and **paper 4**'s six discovery attacks are **stage-1** runs (30 tasks,
+> 10 D1 + 15 D2 + 5 D3, 69-primitive pool), not the 30-task frontier subset
+> (25 D2 + 5 D3, 68 primitives). The rig reads the active subset from
+> `CLEBRAN_SUBSET` and those sweeps did not export it. **No number changes**;
+> the substrate label does, and stage-1 is the easier of the two. Paper 1's
+> headline ranking is frontier throughout and is unaffected, but its cost-axis
+> table was cross-subset and has been replaced with a matched frontier table
+> (paper 1 §3.3). Audit: `STATUS.md` §M; `uv run python scripts/subset_provenance_audit.py`.
 # Abstract
 
 `clebran` is a small, fully-instrumented substrate for testing
@@ -74,7 +85,7 @@ exact-match, 5% in-distribution, 99% coverage), establishing the
 floor for any learned L1. The **B5+planner arm** — B5 augmented
 with a planner-seeded individual in the initial population of
 every task — is *budget-conditional*: at 500K and 1M
-candidate-evaluation budgets on the 30-task frontier subset,
+candidate-evaluation budgets on the 30-task stage-1 subset,
 3 seeds, **B5+planner ties B5 at 10.00 vs 9.67 mean solves**
 with +0.33 evolution-phase solves and 1 unique task (f76d97a5)
 that B5 misses — the *only* positive comparison in the study,
@@ -428,7 +439,7 @@ primitive whose multi-pair predicted next-state is closest to
 the target. The **B5+planner arm** — B5 augmented with a
 planner-seeded individual in the initial population of every
 task — is **budget-conditional** in its result. At 500K and 1M
-candidate-evaluation budgets on the 30-task frontier subset
+candidate-evaluation budgets on the 30-task stage-1 subset
 (3 seeds), B5+planner *ties* B5 at **10.00 vs 9.67** mean
 solves with +0.33 evolution-phase solves and 1 unique task
 (f76d97a5) that B5 misses — the *only* positive comparison in
@@ -525,8 +536,8 @@ both — switching to the multi-pair API and expanding the
 candidate set — turned the slight null into parity.
 
 **At the headline 4M budget, B5 and B5+planner are tied**
-(20 seeds, 30-task frontier subset, matching paper 1's
-headline seed count): B5 12.45 ± 1.15 vs B5+planner
+(20 seeds, 30-task stage-1 subset — a different substrate from
+paper 1's frontier headline, which it matches only in seed count): B5 12.45 ± 1.15 vs B5+planner
 12.35 ± 0.99 (mean delta **-0.10**, SE = 0.38, **t = 0.26** —
 well below 2 SE; the planner seed neither helps nor hurts at
 scale). The 5-seed pilot's "B5 alone wins by 1.0 solve"

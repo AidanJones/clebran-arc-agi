@@ -641,3 +641,286 @@ and the split is taken whole — no selection, hence no selection bias.
   model on failed predictions, re-rolls. The trace dataset
   and L2 planner are in place; this is the next open
   build-order item.
+- **Open-world adaptation (new, 2026-12-07).** The menu never measured
+  whether the learner can detect that its model of the world is
+  *wrong* — only whether novelty can serve as a *reward* (#4). That gap
+  is the subject of the open-world-learning literature, and Strand E
+  specifies the measurement: break the world's rules mid-run, price the
+  adaptation, and test whether the second novelty is cheaper than the
+  first. See the section below and
+  [`open-world-learning-spec.md`](open-world-learning-spec.md).
+
+---
+
+## The distinction the discovery menu never measured (2026-12-07)
+
+Six attacks on the central library's reach have closed null, and the
+menu reads as one story: no mechanism *inside* this rig expands what a
+lineage can solve. Read closely, though, one of those six attacks was
+never measuring what it appears to measure — and the gap it leaves is
+the same gap the open-world-learning literature is about.
+
+**#4 varied the objective, not detection.** The novelty-search arm
+scored programs for behavioural novelty — distinct output grids — instead
+of task accuracy. It found exactly the six easy tasks B5-1M also finds
+(100 % overlap, zero unique-to-novelty), and all five seeds degenerated
+partway through evolution, the per-task archive filling until novelty
+plateaued near zero. We read that as "novelty-as-objective can't drive
+B5's evolution" — it doesn't reward improvement. That reading is correct,
+and it is narrower than it looks. **Novelty as a reward and novelty as
+something to detect are different mechanisms in different places in the
+agent.** The first is a question about what the fitness function pays
+for. The second is a question about whether the agent can notice that
+its model of how the world works has stopped holding — and the rig has
+never measured it, because no arm in the menu ever broke the world.
+
+That distinction is the load-bearing one in the open-world-learning
+literature, and it rhymes with the repo's own founding insistion about
+priors and training data: conventional supervised learning is well
+equipped for **encountering an unfamiliar state of the world**; it is
+far less equipped for **discovering that your model of the world is
+wrong**. A system can detect a change and still fail to exploit it —
+which is exactly the degeneration B5N shows about *rewarding* novelty.
+So the #4 null stands, the tally stays 0-for-6 of 7, and the question
+the menu never asked remains open.
+
+**What the answer would look like on this rig.** ARC has no
+*sensorimotor* perception and no physics, so "the environment changes"
+has exactly two mechanical meanings here: the *semantics* of the DSL
+primitives change, or the *rules* of a task family change. The first is
+the sharper test, and it can be done without making any task
+unsolvable: apply a random permutation to the semantics of a family of
+primitives, mid-run, and every stored abstraction that binds a permuted
+primitive starts producing wrong output — while the task stays
+solvable, because the change is a bijection on a known family and the
+reference solution simply relabels its primitives to match.
+
+But "no perception" is too blunt a description of ARC, and the
+distinction decides what the strand can measure. ARC has no
+*sensorimotor* perception: the grid is handed over, the interpreter is
+a perfect L1, there is no signal to degrade. It has a *situational*
+perception, and a demanding one — to solve a task the agent must work
+out **what kind of problem this is** (does the shape change? is the
+output a symmetry of the input? is it a recolouring? is it a count?)
+before it can bring anything to bear on it. The repo already implements
+that recognition by hand: `clebran/subset.py::tag_task` derives coarse
+task-type tags from grid statistics alone, with no reference solver
+involved, which is why the eval split carries tags even though it has
+no solvers.
+
+That reframes the menu's own central result. The discovery bottleneck
+is *already* a perceptual-novelty problem in its static form — the agent
+faces task types it cannot recognise on every run, which is why six
+attacks on the library's reach return null. What Strand E adds is the
+dynamic version: the situation changes under an agent that was coping.
+And it sharpens what "adaptation" should mean, because it makes a
+prediction that can fail — **adaptation cost should be a function of
+whether the learner recognised the situation**: cheap where recognition
+succeeded, expensive where it did not.
+
+That is the ARC instance of the black-ice case: *you do not need to
+relearn driving; you need to update a small part of your internal world
+model and replan*. And it makes the measurement crisp. Detection is
+nearly free — a stored program that stops reproducing its own witness
+output is direct evidence — so the honest headline cannot be "the agent
+detects novelty", which would be a lookup dressed as a result. The
+headline has to be **what adaptation costs**: how many
+candidate-evaluations to notice, how many to work out what changed, how
+many to get back to solving, and — the strongest claim available —
+whether the second novelty is cheaper than the first. Adaptation that
+compounds is what Kejriwal et al. call antifragility; adaptation that
+repeats is robustness, and would have to be reported as such.
+
+The measures come from DARPA's SAIL-ON regime rather than from
+invention: detection (CDT, IDN, FP%) and reaction (NRP, ANRP, OTPI,
+ATPI), instantiated on this rig's compute unit. And a mandatory
+schedule-only control: if the agent reacts to the switch point rather
+than to evidence, the harness is void, not null.
+
+**This does not change the menu.** It is not a seventh attack on the
+library's reach and does not claim to expand the frontier — it measures
+a different capability, on a changed substrate. But it hands #7 the
+mechanism it has been missing. The L3 evoker currently updates "the
+L1's argument table on mismatch", which patches. The mechanism the
+open-world direction contributes is an **adaptive context variable**:
+the world model takes an extra input `c_t`, inferred from the mismatch
+pattern, so the agent re-plans under a new context rather than
+re-fitting the same arguments. In the L1/L2/L3 taxonomy that is a
+*contextual* L1 — the perfect interpreter L1 with a context input — and
+the evoker is the refinement loop it needs. One mechanism, two ends.
+
+Design, metrics, validity gates and the pre-registered stopping rule:
+[`open-world-learning-spec.md`](open-world-learning-spec.md). Roadmap:
+Strand E and Strand A3 in [roadmap.md](roadmap.md).
+
+## Open-world adaptation — class 1, the world changes mid-run (2026-12-08)
+
+**The question, answered.** Can the learner tell that its model of how the
+world works is wrong, characterise the change, and adapt without relearning?
+The first executed experiment of Strand E says **yes on the first two, and
+yes on the third at a price two to three orders of magnitude below
+relearning** — on one class of change, on one substrate, at one budget.
+
+**The world change.** The DSL's primitives are grouped by type signature, and
+within each class of ≥ 2 members a random permutation is drawn (per seed) and
+installed at an unannounced point in the run: from the switch onward the name
+`n` performs the implementation `perm[n]` used to perform. The change is
+applied by the *evaluator*, by swapping one module-level binding in the
+interpreter; the agent's code path is untouched and it is told nothing — not
+that a change occurred, not when, not what kind, not which primitives.
+
+Three properties make it the right instrument, and all three were verified by
+gates **before** any learning ran (a failed gate would have made the
+experiment void, not null):
+
+| gate | requirement | result (5 seeds) |
+|---|---|---|
+| G1 solvability | every task still solvable under the change | 30/30, 0 failures |
+| G2 observability | every changed primitive distinguishable | 0 invisible of 16 changed |
+| G3 non-triviality | the change touches a real share of the work | 15/30 tasks (50 %) |
+| G4 inertness | the schedule-only control changes nothing | 415 checks, **0 detections** |
+
+The G1 gate is the one that matters most: because the permutation is a
+bijection *within each signature class*, every task stays solvable and the
+result cannot be explained by "the task became impossible". The G3 gate is
+the one that makes it non-trivial: 16 of the 69 primitives in the active
+subset change on every seed, and half the frontier's reference solutions use
+at least one of them.
+
+**The measurement, and why it is not bookkeeping.** When the world changes,
+the lineage's `pop.solved` flags stay set while the programs behind them stop
+working — so an arm that never notices looks *perfect* on any "tasks solved"
+count. Every rate here is therefore the **verified** one: for each task the
+lineage claims to have solved, the stored solution is re-run on the task's
+demonstration pairs and counted only if it still reproduces them. Verification
+runs on a separate evaluator, so it never consumes the agent's budget and
+never feeds back into its decisions.
+
+**The headline.**
+
+| arm | claimed | **verified** | detect | **evals-to-recover** | adaptation tax | NRP | artifacts restored |
+|---|---|---|---|---|---|---|---|
+| **B5** (incumbent) | 10.20 | **6.60** | 0 / 5 | *censored* (≥ 428,043) | *censored* | 0.68 | 0.0 |
+| **B5DET** (re-learn) | 10.00 | **6.40** | 5 / 5 (230 evals) | *censored* (≥ 427,966) | *censored* | 0.65 | 0.0 |
+| **B5R** (local repair) | 10.40 | **10.40** | 5 / 5 (230 evals) | **315 ± 125** | 390 ± 125 | **1.07** | 13.0 / 13.0 |
+| **B5C** (joint context) | 10.40 | **10.20** | 5 / 5 (230 evals) | **667 ± 181** | 1095 ± 288 | 1.05 | 12.6 / 13.0 |
+| **B5NULL** (control) | 10.40 | 10.40 | 0 / 5 | 96 | 96 | 1.06 | 0.0 |
+
+The arms are **paired to the evaluation**: for every seed, all five switched
+at the same evaluation, on the same verified task set, with the same changed
+primitives, and took the same damage — 20 of the 49 pre-change verified
+tasks broke, in 5 of 5 runs of every injecting arm, and in 0 of 5 of the
+null control. The null control made **18,667 checks with 0 detections**,
+so the detection latency is a measurement and not a formality.
+
+The incumbent never recovers, and neither does the arm that notices and
+re-learns. Repairing the world model against its own witnesses gets the
+agent back to its pre-change solve rate in **315 candidate-evaluations**
+(SD 125) — against cold re-learning's *censored* ≥ 427,966 evals, and
+against doing nothing's ≥ 428,043. **At least 1,358× cheaper**, against a
+pre-registered threshold of 5×. The pre-registered stopping rule fires
+cleanly in the direction of the strand.
+
+The mechanism is the one the design predicted: repair *keeps* what the
+search already found and re-derives only the part the world invalidated.
+Repairing the whole model costs 52–101 evaluations per run; re-learning a
+task costs tens of thousands of evaluations each, and there were four to
+five broken tasks.
+
+**The context hypothesis closes null, with a mechanism rather than by
+exhaustion.** The joint-context arm reached the same place in 667
+evaluations — 2.12× *more* than local repair (paired difference −352, SD
+113, t = −3.58, p < 0.001) — and the repair-witness failure rate was zero
+(65 of 65 artifacts repaired by the local arm), so the stopping rule's
+second clause fires too. But the context the agent inferred was **right**:
+comparing each seed's `σ` with the true inverse of the injected
+permutation, **16 of 16 entries across five seeds are exactly correct**. So
+the adaptive context variable `c_t` *is* identifiable by pure inference from
+the mismatch pattern; what fails is its price. A global relabeling has to
+explain every artifact at once, so every probe re-evaluates the whole
+model, and there was no local ambiguity for it to resolve. The claim to
+carry forward is conditional and sharper than "context does not help": a
+global context should earn its keep on a world change whose evidence is
+*locally ambiguous*.
+
+**And the recognition account holds.** Where the agent had solved the task
+before the switch — it had a program, and the world broke that program's
+binding — repair restored it completely, in 315 evaluations (fraction 1.00).
+Where it had not, there was nothing to repair and the first new solve cost
+**~360,000 evaluations**; in five runs of five arms, essentially none of
+those tasks were solved at all (0.2–0.6 per run). Adaptation cost is not a
+constant of the learner. One honest wrinkle: on the *unrecognised* tasks
+the cold re-learning arm was the better of the two (115,798 evaluations to
+its first new solve against 363,534), so the honest summary is not
+"repair is better" but "repair is better exactly where recognition
+succeeded".
+
+**What this does and does not change.** The discovery-bottleneck tally is
+unaffected: nothing here claims to expand B5's reach on the frontier, and
+this is not a seventh attack on the library. What changes is that the rig now
+has a *positive* result of its own — the first one that is not about
+communication cost, process, or reach — and it is a result about a capability
+the literature names explicitly (Kejriwal et al. 2024; Cruz et al. 2025) and
+that the menu had never measured.
+
+The scope of the claim is deliberately narrow: **injected novelty is not
+discovered novelty**, the injection is invertible, detection is nearly free on
+this substrate, and this is injection class 1 only. Class 3 (a rule change)
+requires the L3 evoker to exist, because its detector is world-model
+prediction error; a witness re-run would be the class-1 detector wearing
+class 3's label.
+
+Frozen data: [`experiments/2026-12-08_owl_class1_1m/`](experiments/2026-12-08_owl_class1_1m/).
+Paper: [`papers/05-open-world/`](papers/05-open-world/).
+
+## Open-world adaptation — class 2, the task stream changes mid-run (2026-12-09)
+
+**A different question, and a weaker one — as the spec predicted.** Class 1
+broke a *binding*: the agent's primitives stopped meaning what they meant.
+Class 2 changes nothing about the primitives and instead changes **which
+situations arrive** — ten tasks the agent has never worked on enter its pool
+at an unannounced point, and nothing is removed. The spec warned this would
+be a weaker test, and the feasibility measurement confirmed why: the only
+family absent from the frontier subset is `geometry`, which exists solely at
+D1 — a depth the deterministic closure already closes. So on this rig the
+shift is a *frequency change among families the agent has already seen*, and
+every added task is solvable with the vocabulary it already has.
+
+**The shift is close to free, and transfer is small but real.** At 1M × 5
+seeds on the stage-1 subset, the tax — verified solves on the original pool,
+paired against a schedule-only control — is **−0.20 (p = 0.68)** for the
+incumbent and **−0.60 (p = 0.13)** for the arm that notices and prioritises
+the new tasks. Neither is distinguishable from zero: ten new tasks cost the
+old pool nothing measurable at this budget. What the agent gains is transfer:
+**3.0–3.8 of the 10 added tasks solved**, against a phase-1 closure baseline
+of **0 of 10**. The library does carry into a regime it has never seen; it
+simply does not carry very far.
+
+**The detector question is now settled by measurement, not by argument.**
+The spec's §5.7 names "a drop in solve rate against expectation" as class
+2's detector, and pre-registered a different rule on the grounds that the
+statistical one would fire on a world that never changed. It does — in
+**5 of 5 runs of every arm, including the null control**, at identical
+epochs, because the solve rate decays naturally in the budget tail. Had that
+rule been the detector, the stage would have been *void* rather than
+informative. The pre-registered rule — the agent notices that task ids it has
+never worked on have appeared — detected in **5 of 5 runs with 0 false
+positives**, and costs nothing.
+
+**What this does not do.** It does not extend class 1's result, and it should
+not carry the strand's headline: a shift this mild cannot test adaptation.
+The strand's strongest claim — that adaptation *compounds*, so a second
+novelty is cheaper than the first — is still unrun, and §14.7 predicts it
+will come out flat, because the repair operator is a fixed procedure that
+does not learn from having repaired once.
+
+**A provenance correction worth recording.** The frozen class-1 sweep
+describes itself as running on the frontier subset. It ran on **stage-1**:
+its logs record a 69-primitive pool (the frontier pool is 68) and stage-1
+task ids, because `run_owl`'s `subset=` argument is not wired to
+`CLEBRAN_SUBSET`. Nothing else about class 1 changes, but the label does —
+and the class-2 experiment was run on both subsets so the comparison is
+available rather than assumed.
+
+Frozen data: [`experiments/2026-12-09_owl_class2_1m/`](experiments/2026-12-09_owl_class2_1m/).
+

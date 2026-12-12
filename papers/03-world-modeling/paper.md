@@ -1,3 +1,18 @@
+> **Correction (2026-12-09).** The runs behind this paper's numbers used the
+> **stage-1** subset — 30 tasks (10 D1 + 15 D2 + 5 D3) with a 69-primitive
+> pool — not the 30-task frontier subset (25 D2 + 5 D3, 68 primitives) that
+> several passages below name. The rig reads the active subset from the
+> `CLEBRAN_SUBSET` environment variable and these sweeps did not export it, so
+> they ran on the default stage-1 subset. Evidence: every `start` record in
+> `logs/b5_4m_seed*.jsonl` and `logs/b5p_seed*.jsonl` records `pool_size: 69`
+> (stage-1's pool; the frontier pool is 68), and the unique-to-B5 task
+> `f25ffba3` is a stage-1 task that appears in no frontier log and in neither
+> version of `data/frontier_subset.json`. **No number changes** — the arms,
+> budgets, seeds and results are exactly as recorded; the substrate label
+> does, and stage-1 is the easier of the two subsets. `REPRODUCE.md` has been
+> corrected so its commands reproduce the frozen numbers. Full audit:
+> `STATUS.md` §M; `uv run python scripts/subset_provenance_audit.py`.
+
 # Abstract
 
 We build out the **world-model direction** for the clebran ARC
@@ -19,7 +34,7 @@ The **B5+planner arm** integrates the planner as a perfect-L1 seed
 into the B5 (central-library) baseline. The integration is
 **budget-conditional** — and the headline result is a *null* at
 the headline budget. At 500K and 1M candidate-evaluations on the
-30-task frontier subset (3 seeds), B5+planner *ties* B5 at 10.00 vs
+30-task stage-1 subset (3 seeds), B5+planner *ties* B5 at 10.00 vs
 9.67 mean solves with +0.33 evolution-phase solves and 1 unique
 task (f76d97a5) that B5 misses — the only *positive* comparison in
 the study, scoped to starved-GP budgets. At the headline 4M
@@ -75,7 +90,7 @@ This paper builds the first two layers and tests whether the L2
 planner, used as a *seed* for B5's central-library search, helps
 or hurts at matched compute. The result is **budget-conditional**
 — and the **headline is a null at the headline budget**. At 500K
-and 1M candidate-evaluations on the 30-task frontier subset (3
+and 1M candidate-evaluations on the 30-task stage-1 subset (3
 seeds), B5+planner *ties* B5 at **10.00 vs 9.67** mean solves,
 with **+0.33 evolution-phase solves** and **1 unique task**
 (f76d97a5) that B5 misses in any of the 3 seeds — the *only*
@@ -332,7 +347,7 @@ primitives. The seed is evaluated by the standard fitness function
 population.
 
 The comparison is against B5 at matched candidate-evaluations on
-the 30-task frontier subset: does the planner-seeded individual
+the 30-task stage-1 subset: does the planner-seeded individual
 accelerate the GP search, and at what length / evals-to-solve cost?
 
 # 3. Results
@@ -772,7 +787,7 @@ seed's value is conditional on the GP's budget, not that the
 planner seed is a generally-useful addition.
 
 **Task-level evidence for the budget-conditional reading.**
-The 30-task frontier subset has a small, identifiable set of
+The 30-task stage-1 subset has a small, identifiable set of
 tasks where B5 and B5+planner differ:
 
 * **`f76d97a5`** — the 1 unique task solved by B5+planner
@@ -941,7 +956,7 @@ solves and 1 unique task B5 misses.
 **Why the planner helps at starved budgets (500K-1M).** B5's
 phase-1 seeding is a *systematic closure* over short programs: it
 enumerates single statements and short compositions, evaluates
-them, and keeps the best. At a budget where the frontier subset
+them, and keeps the best. At a budget where the stage-1 subset
 ceiling is ~10/30, the phase-1 closure already finds the 7
 *shallow* tasks (the depth-1 / depth-2 solvable subset), and the
 remaining 3 solves come from the evolutionary loop's depth-3
@@ -1072,7 +1087,7 @@ rate is the planning ceiling with the current candidate set.
 
 **Substrate scope.** The result is on the clebran substrate
 (typed evolutionary program synthesis on ARC-AGI-1, 30-task
-frontier subset). Transfer to ARC-AGI-3, to neural program
+stage-1 subset). Transfer to ARC-AGI-3, to neural program
 synthesis, or to other DSL settings is an empirical question
 for each.
 

@@ -81,6 +81,9 @@ def _edge() -> str:
 
 
 def build(paper_dir: Path, keep_html: bool = False) -> None:
+    # ``as_uri()`` needs an absolute path, so a relative argument
+    # (``papers/05-open-world``) has to be resolved before it is used.
+    paper_dir = paper_dir.resolve()
     meta = json.loads((paper_dir / "meta.json").read_text(encoding="utf-8"))
     body_md = (paper_dir / "paper.md").read_text(encoding="utf-8")
     html_body = markdown.markdown(

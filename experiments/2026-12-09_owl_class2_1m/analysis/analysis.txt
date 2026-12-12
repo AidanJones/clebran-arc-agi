@@ -1,0 +1,36 @@
+=== class 2 (task-stream regime switch) — per arm ===
+arm       n       orig/30      added/10  transfer   detect  fp  ruleA
+---------------------------------------------------------------------
+B5        5   0.80 ± 0.45   0.80 ± 0.45      0.08      nan   0      1
+B5NULL    5   0.60 ± 0.55   0.00 ± 0.00      0.00      nan   0      1
+B5DET     5   1.00 ± 0.71   0.80 ± 0.45      0.08       95   0      1
+
+=== the tax — verified solves on the ORIGINAL pool ===
+(paired by seed; the null control adds no tasks, so the
+ difference is the compute the regime took from the old pool)
+B5 − B5NULL = +0.20 (sd 0.45, t = 1.00, p = 0.317, n = 5 paired seeds)
+  per seed: s1: 1 vs 1, s2: 0 vs 0, s3: 1 vs 1, s4: 1 vs 0, s5: 1 vs 1
+B5DET − B5NULL = +0.40 (sd 0.55, t = 1.63, p = 0.102, n = 5 paired seeds)
+  per seed: s1: 2 vs 1, s2: 0 vs 0, s3: 1 vs 1, s4: 1 vs 0, s5: 1 vs 1
+
+=== transfer — verified solves on the ADDED tasks ===
+phase-1 closure baseline: 0 of 10 added tasks closed at seeding (81548 evals)
+B5       added solves: 0.80 ± 0.45
+B5NULL   added solves: 0.00 ± 0.00
+B5DET    added solves: 0.80 ± 0.45
+
+=== pairing check (the arms must face one world) ===
+paired: yes — every arm switched at the same evaluation on the same verified set
+
+=== Rule A diagnostic (reported, never acted on) ===
+fires when new verified solves over 3 epochs fall below
+half the pre-switch rate. It is expected to fire on the
+null control too — that is why Rule B is the detector.
+B5       fired in 1/5 runs at epochs [(5, 70)]
+B5NULL   fired in 1/5 runs at epochs [(5, 67)]
+B5DET    fired in 1/5 runs at epochs [(5, 69)]
+
+=== detection (Rule B — not an endpoint) ===
+B5       detected 0/5 runs, false positives 0
+B5NULL   detected 0/5 runs, false positives 0
+B5DET    detected 5/5 runs, false positives 0

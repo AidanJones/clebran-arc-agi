@@ -22,6 +22,13 @@ CLI:
 
     uv run python -m clebran.metrics.cost                 # all arms at 4M
     uv run python -m clebran.metrics.cost --arm B5 B5+planner   # detail
+    uv run python -m clebran.metrics.cost --subset frontier    # one substrate
+
+The arms loaded here come from different sweeps and did **not** all run on the
+same task subset — some are frontier (pool 68), some stage-1 (pool 69), some
+on their own 15-task subsets. ``--subset`` restricts the table to one
+substrate; without it the output names each arm's subset and says plainly
+that the cross-arm ratios are not a matched-subset comparison.
 """
 from __future__ import annotations
 
@@ -53,6 +60,11 @@ class ArmSeed:
     evals: int
     solved: int
     solved_evolution: int
+    # Provenance: which task subset this run used. ``pool_size`` is the
+    # fingerprint every run records in its ``start`` record (stage-1 = 69,
+    # frontier = 68); ``subset`` is the manifest name when the run logged it.
+    pool_size: int | None = None
+    subset: str | None = None
     # Per-solve evals (only available for B5 / B5+planner / B5D).
     per_solve_evals: list[int] | None = None
     per_solve_phase: list[str] | None = None
@@ -63,6 +75,50 @@ class ArmSeed:
     # we can also distinguish dream-task solves, which count as practice
     # but are not "real" frontier solves.
     per_solve_task: list[str] | None = None
+
+
+# Pool size -> subset. The pool is the union of the primitives used by the
+# subset tasks' reference solvers, so it fingerprints the subset; see
+# ``scripts/subset_provenance_audit.py`` and ``STATUS.md`` §M.
+_POOL_FINGERPRINTS = {
+    69: "stage-1",
+    68: "frontier",
+    89: "frontier(pre-reweight)",
+    160: "eval-split",
+    54: "hard15",
+    44: "random15",
+}
+
+
+def subset_label(pool_size: int | None, subset: str | None = None) -> str:
+    """The subset a run used, from what it recorded (or ``"unrecorded"``)."""
+    if subset:
+        return subset.replace("_subset.json", "").replace(".json", "")
+    if pool_size is None:
+        return "unrecorded"
+    return _POOL_FINGERPRINTS.get(pool_size, f"pool={pool_size}")
+
+
+def subset_provenance(by_arm: dict[str, list["ArmSeed"]]) -> dict[str, str]:
+    """Per-arm subset label; ``"mixed"`` if an arm's seeds disagree."""
+    out: dict[str, str] = {}
+    for arm, seeds in by_arm.items():
+        labels = {subset_label(s.pool_size, s.subset) for s in seeds}
+        out[arm] = labels.pop() if len(labels) == 1 else "mixed"
+    return out
+
+
+def mismatched_subsets(by_arm: dict[str, list["ArmSeed"]]) -> dict[str, str] | None:
+    """Return the per-arm subsets if a table mixes them, else ``None``.
+
+    A cost comparison across arms is only meaningful when every arm ran on
+    the same task subset: evals-per-solve is ``evals / solved`` and the
+    denominator depends entirely on how hard the subset is.
+    """
+    prov = subset_provenance(by_arm)
+    if len(set(prov.values())) <= 1:
+        return None
+    return prov
 
 
 def _load_jsonl(path: Path) -> list[dict]:
@@ -76,8 +132,14 @@ def _solved_field(r: dict) -> int:
 
 
 def _load_arm_seeds_from_summaries(
-    path: Path, arms: Iterable[str]
+    path: Path, arms: Iterable[str], subset: str | None = None
 ) -> list[ArmSeed]:
+    """Load summary-level seeds.
+
+    ``subset`` is the documented provenance of the summary file, used when a
+    record does not carry its own (``pool_size`` / ``subset``). The older
+    summary files predate that field.
+    """
     rows = _load_jsonl(path)
     out: list[ArmSeed] = []
     seen: set[tuple[str, int]] = set()
@@ -98,6 +160,8 @@ def _load_arm_seeds_from_summaries(
                 evals=int(r["evals"]),
                 solved=_solved_field(r),
                 solved_evolution=len(r.get("solved_evolution") or []),
+                pool_size=r.get("pool_size"),
+                subset=r.get("subset") or subset,
             )
         )
     return out
@@ -125,10 +189,14 @@ def _load_per_solve_from_log(path: Path, arm: str, budget: int = 4_000_000) -> A
     matched_budget = False
     n_dream_added = 0
     n_dream_solved = 0
+    pool_size: int | None = None
+    subset: str | None = None
     for line in path.read_text().splitlines():
         r = json.loads(line)
         if r.get("event") == "start":
             seed = r["seed"]
+            pool_size = r.get("pool_size")
+            subset = r.get("subset")
             if r.get("budget") == budget:
                 matched_budget = True
         elif r.get("event") == "solve":
@@ -156,6 +224,8 @@ def _load_per_solve_from_log(path: Path, arm: str, budget: int = 4_000_000) -> A
         evals=evals_total,
         solved=solved_total,
         solved_evolution=solved_evo,
+        pool_size=pool_size,
+        subset=subset,
         per_solve_evals=per_solve,
         per_solve_phase=per_phase,
         per_solve_task=per_task,
@@ -168,14 +238,18 @@ def load_all_4m_seeds() -> dict[str, list[ArmSeed]]:
     """Return per-arm lists of ArmSeed at 4M evals (n≈20 each)."""
     out: dict[str, list[ArmSeed]] = defaultdict(list)
 
-    # Frozen summary-level: B0, B1, B2, B6, B7
+    # Frozen summary-level: B0, B1, B2, B6, B7 — the frontier 20-seed sweep
+    # (its raw logs carry the ``frontier_`` prefix and, where recorded, a
+    # 68-primitive pool).
     for s in _load_arm_seeds_from_summaries(
-        _RECOVERED_SUMMARY, ["B0", "B1", "B2", "B6", "B7"]
+        _RECOVERED_SUMMARY, ["B0", "B1", "B2", "B6", "B7"], subset="frontier"
     ):
         out[s.arm].append(s)
 
-    # Frozen summary-level: B8, B9
-    for s in _load_arm_seeds_from_summaries(_CURRICULUM_SUMMARY, ["B8", "B9"]):
+    # Frozen summary-level: B8, B9 — the frontier curriculum sweep.
+    for s in _load_arm_seeds_from_summaries(
+        _CURRICULUM_SUMMARY, ["B8", "B9"], subset="frontier"
+    ):
         out[s.arm].append(s)
 
     # Per-solve level: B5 and B5+planner
@@ -275,6 +349,20 @@ def load_all_4m_seeds() -> dict[str, list[ArmSeed]]:
         if a:
             a.seed = seed
             out["B5-4M"].append(a)
+
+    # Frontier B5 — the B5 control of the *frontier* 20-seed sweep
+    # (``frontier_b5_seed*.jsonl``, pool 68). Loaded under its own arm name so
+    # it can never be silently pooled with the stage-1 B5 families above,
+    # which is what put a 12.45-solve stage-1 row next to frontier rows in the
+    # old cost-axis table (STATUS.md §M).
+    for f in sorted(LOG_DIR.glob("frontier_b5_seed*.jsonl")):
+        m = re.match(r"^frontier_b5_seed(\d+)$", f.stem)
+        if not m:
+            continue
+        a = _load_per_solve_from_log(f, "B5-frontier", budget=4_000_000)
+        if a:
+            a.seed = int(m.group(1))
+            out["B5-frontier"].append(a)
 
     # B5N (B5 + novelty-search primary score, roadmap §1 #4, discovery-
     # bottleneck menu). Logs b5n_<budget_tag>_seed<N>.jsonl. Per-solve
@@ -432,6 +520,17 @@ def _per_solve_stats(evals: list[int]) -> dict[str, float]:
     }
 
 
+def filter_by_subset(
+    by_arm: dict[str, list[ArmSeed]], subset: str | None
+) -> dict[str, list[ArmSeed]]:
+    """Keep only the arms that ran on ``subset`` (a label from
+    :func:`subset_label`, e.g. ``"frontier"`` or ``"stage-1"``)."""
+    if subset is None:
+        return by_arm
+    prov = subset_provenance(by_arm)
+    return {arm: seeds for arm, seeds in by_arm.items() if prov[arm] == subset}
+
+
 def evals_per_solve_table(by_arm: dict[str, list[ArmSeed]]) -> list[dict]:
     """Per-arm: solved, evals-per-solve (4M / solved) mean ± sd across seeds.
 
@@ -451,8 +550,10 @@ def evals_per_solve_table(by_arm: dict[str, list[ArmSeed]]) -> list[dict]:
         solved = [float(s.solved) for s in seeds]
         evo = [float(s.solved_evolution) for s in seeds]
         n_unsolved = sum(1 for s in seeds if s.solved == 0)
+        labels = {subset_label(s.pool_size, s.subset) for s in seeds}
         rows.append({
             "arm": arm,
+            "subset": labels.pop() if len(labels) == 1 else "mixed",
             "n_seeds": len(seeds),
             "n_solving": len(eps),
             "n_unsolved": n_unsolved,
@@ -502,10 +603,10 @@ def per_solve_detail(
 
 def _print_evals_per_solve_table(rows: list[dict]) -> None:
     print(
-        f"{'arm':14} {'n':>3} {'solving':>7} {'unsol':>5} "
+        f"{'arm':14} {'subset':>12} {'n':>3} {'solving':>7} {'unsol':>5} "
         f"{'solved/30':>14} {'evo-solved':>14} {'evals/solve':>20}"
     )
-    print("-" * 85)
+    print("-" * 99)
     for r in rows:
         eps_str = (
             f"{r['evals_per_solve_mean']:>14,.0f} ± {int(r['evals_per_solve_sd']):>5,}"
@@ -513,7 +614,8 @@ def _print_evals_per_solve_table(rows: list[dict]) -> None:
             else f"{'(none solved)':>20}"
         )
         print(
-            f"{r['arm']:14} {r['n_seeds']:>3} {r['n_solving']:>7} {r['n_unsolved']:>5} "
+            f"{r['arm']:14} {r.get('subset', '?'):>12} "
+            f"{r['n_seeds']:>3} {r['n_solving']:>7} {r['n_unsolved']:>5} "
             f"{r['solved_mean']:>6.2f} ± {r['solved_sd']:>5.2f}  "
             f"{r['evo_mean']:>5.2f} ± {r['evo_sd']:>5.2f}  "
             f"{eps_str}"
@@ -596,6 +698,12 @@ def main(argv: list[str] | None = None) -> dict:
         "--json", action="store_true",
         help="emit JSON instead of human-readable table",
     )
+    p.add_argument(
+        "--subset", default=None,
+        help="restrict the table to the arms that ran on this task subset "
+             "(e.g. frontier, stage-1). Without it the table mixes substrates "
+             "and says so.",
+    )
     args = p.parse_args(argv)
 
     by_arm = load_all_4m_seeds()
@@ -603,10 +711,16 @@ def main(argv: list[str] | None = None) -> dict:
         print("(no 4M data found)")
         return {}
 
+    by_arm = filter_by_subset(by_arm, args.subset)
+    if not by_arm:
+        print(f"(no arms found on subset {args.subset!r})")
+        return {}
+
     rows = evals_per_solve_table(by_arm)
+    prov = mismatched_subsets(by_arm)
 
     if args.json:
-        out = {"evals_per_solve": rows}
+        out = {"evals_per_solve": rows, "subset_provenance": subset_provenance(by_arm)}
         if "B5" in by_arm and "B5+planner" in by_arm:
             out["per_solve_detail"] = per_solve_detail(
                 by_arm["B5"], by_arm["B5+planner"]
@@ -618,6 +732,15 @@ def main(argv: list[str] | None = None) -> dict:
     print("ACQUISITION EFFICIENCY AT 4M CANDIDATE-EVALUATIONS (re-score, no new runs)")
     print("=" * 72)
     print()
+    if prov:
+        print("!! SUBSTRATE MISMATCH — the arms in this table did not all run on")
+        print("!! the same task subset, so the cross-arm ratios below are NOT a")
+        print("!! matched-subset comparison:")
+        for arm in sorted(prov):
+            print(f"!!     {arm:<14} {prov[arm]}")
+        print("!! evals-per-solve is evals/solved and the denominator depends on")
+        print("!! how hard the subset is. See STATUS.md §M.")
+        print()
     print("Per-arm summary (sorted by evals-per-solve, lower = more efficient):")
     _print_evals_per_solve_table(rows)
 

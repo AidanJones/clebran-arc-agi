@@ -1,0 +1,92 @@
+=== open-world experiment, budget 1000000 ===
+
+Pairing check (same seed = same world):
+  seed 1: 5 arms (B5, B5C, B5DET, B5NULL, B5R) | switch at [463066] | verified-before identical | changed set identical | null control changed nothing: True | OK
+  seed 2: 5 arms (B5, B5C, B5DET, B5NULL, B5R) | switch at [572040] | verified-before identical | changed set identical | null control changed nothing: True | OK
+  seed 3: 5 arms (B5, B5C, B5DET, B5NULL, B5R) | switch at [437609] | verified-before identical | changed set identical | null control changed nothing: True | OK
+  seed 4: 5 arms (B5, B5C, B5DET, B5NULL, B5R) | switch at [507691] | verified-before identical | changed set identical | null control changed nothing: True | OK
+  seed 5: 5 arms (B5, B5C, B5DET, B5NULL, B5R) | switch at [421423] | verified-before identical | changed set identical | null control changed nothing: True | OK
+  => all arms faced the same world: True
+arm        n  claimed  verified test-exact   detect   recover      tax     NRP  restored  unsolved
+--------------------------------------------------------------------------------------------------
+B5         5    10.20      6.60       6.60        -         -        -    0.68      0.00      0.00
+B5DET      5    10.00      6.40       6.40      230         -        -    0.65      0.00      3.60
+B5R        5    10.40     10.40      10.00      230       315      390    1.07     13.00      0.00
+B5C        5    10.40     10.20       9.80      230       667     1095    1.05     12.60      0.20
+B5NULL     5    10.40     10.40      10.20        -        96       96    1.06      0.00      0.00
+
+Mean ± SD (per seed):
+arm        n     pre    post          detect           recover             tax
+------------------------------------------------------------------------------
+B5         5      10±1             7±1                     -                 -               -
+B5DET      5      10±1             6±1           230±129                     -               -
+B5R        5      10±1            10±1           230±129           315±125         390±125    
+B5C        5      10±1            10±1           230±129           667±181        1095±288    
+B5NULL     5      10±1            10±1                     -        96±0            96±0      
+
+Detection (CDT / IDN / FP%):
+  B5        detected 0/5 runs | IDN(evals) mean=n/a (never detected) | checks/run=0.0
+  B5DET     detected 5/5 runs | IDN(evals) mean=230 | checks/run=2.4
+  B5R       detected 5/5 runs | IDN(evals) mean=230 | checks/run=2.4
+  B5C       detected 5/5 runs | IDN(evals) mean=230 | checks/run=2.4
+  B5NULL    detected 0/5 runs | IDN(evals) mean=n/a (never detected) | checks/run=3733.4
+
+Recognition-conditional recovery:
+arm        n recognised recovered    frac  rec_evals  unrec_solved unrec_first_solve
+------------------------------------------------------------------------------------
+B5         5       9.80      6.20    0.63          0          0.40            331060
+B5DET      5       9.80      6.20    0.63          0          0.20            115798
+B5R        5       9.80      9.80    1.00        315          0.60            363534
+B5C        5       9.80      9.60    0.98        667          0.60            363768
+B5NULL     5       9.80      9.80    1.00         96          0.60            289128
+
+Recovery cost ratios (mean evals-to-recover):
+  B5DET / B5R: censored / 315 — no ratio (recovered 0/5 runs)
+  B5DET / B5C: censored / 667 — no ratio (recovered 0/5 runs)
+  B5 / B5R: censored / 315 — no ratio (recovered 0/5 runs)
+  B5 / B5C: censored / 667 — no ratio (recovered 0/5 runs)
+  B5R / B5C: 315 / 667 = 0.5x (recovered 5/5 runs)
+
+Censored runs (recovery cost lower bounds):
+arm        n  censored  min bound (evals)  mean bound  recovered
+----------------------------------------------------------------
+B5         5         5             428043      520042          0
+B5DET      5         5             427966      519663          0
+
+Paired comparisons (same seeds):
+  evals-to-recover   B5R vs B5C: n=5 mean 315.200 vs 667.400 diff=-352.200 (sd 113.244) t=-3.58 p=0.000
+  NRP                B5R vs B5C: n=5 mean 1.067 vs 1.047 diff=+0.020 (sd 0.045) t=+0.28 p=0.778
+  NRP                B5C vs B5DET: n=5 mean 1.047 vs 0.654 diff=+0.393 (sd 0.194) t=+5.40 p=0.000
+  NRP                B5C vs B5: n=5 mean 1.047 vs 0.676 diff=+0.371 (sd 0.177) t=+4.81 p=0.000
+
+Per-arm mechanism detail:
+  B5:
+    seed=1  changed=16  pre=9  post=5  detect_evals=None  recover_evals=None
+    seed=2  changed=16  pre=11  post=6  detect_evals=None  recover_evals=None
+    seed=3  changed=16  pre=9  post=6  detect_evals=None  recover_evals=None
+    seed=4  changed=16  pre=10  post=7  detect_evals=None  recover_evals=None
+    seed=5  changed=16  pre=10  post=7  detect_evals=None  recover_evals=None
+  B5DET:
+    seed=1  changed=16  pre=9  post=5  detect_evals=96  recover_evals=None  detect_verified=5
+    seed=2  changed=16  pre=11  post=6  detect_evals=96  recover_evals=None  detect_verified=6
+    seed=3  changed=16  pre=9  post=6  detect_evals=288  recover_evals=None  detect_verified=6
+    seed=4  changed=16  pre=10  post=7  detect_evals=288  recover_evals=None  detect_verified=7
+    seed=5  changed=16  pre=10  post=7  detect_evals=384  recover_evals=None  detect_verified=7
+  B5R:
+    seed=1  changed=16  pre=9  post=5  detect_evals=96  recover_evals=173  detect_verified=5  restored=12/12  adapt_evals=68
+    seed=2  changed=16  pre=11  post=6  detect_evals=96  recover_evals=197  detect_verified=6  restored=14/14  adapt_evals=90
+    seed=3  changed=16  pre=9  post=6  detect_evals=288  recover_evals=349  detect_verified=6  restored=12/12  adapt_evals=52
+    seed=4  changed=16  pre=10  post=7  detect_evals=288  recover_evals=399  detect_verified=7  restored=14/14  adapt_evals=101
+    seed=5  changed=16  pre=10  post=7  detect_evals=384  recover_evals=458  detect_verified=7  restored=13/13  adapt_evals=64
+  B5C:
+    seed=1  changed=16  pre=9  post=5  detect_evals=96  recover_evals=417  detect_verified=5  restored=12/12  adapt_evals=312  sigma={"rot180": "bottomhalf", "rot270": "rot180", "vmirror": "hmirror"}
+    seed=2  changed=16  pre=11  post=6  detect_evals=96  recover_evals=667  detect_verified=6  restored=14/14  adapt_evals=560  sigma={"bottomhalf": "rot180", "rot180": "rot270", "rot270": "bottomhalf", "vmirror": "dmirror"}
+    seed=3  changed=16  pre=9  post=6  detect_evals=288  recover_evals=573  detect_verified=6  restored=12/12  adapt_evals=276  sigma={"rot180": "rot270", "rot270": "bottomhalf", "vmirror": "cmirror"}
+    seed=4  changed=16  pre=10  post=7  detect_evals=288  recover_evals=844  detect_verified=7  restored=12/14  adapt_evals=546  sigma={"rot180": "rot270", "rot270": "bottomhalf", "vmirror": "dmirror"}
+    seed=5  changed=16  pre=10  post=7  detect_evals=384  recover_evals=836  detect_verified=7  restored=13/13  adapt_evals=442  sigma={"rot180": "bottomhalf", "rot270": "rot180", "vmirror": "dmirror"}
+  B5NULL:
+    seed=1  changed=0  pre=9  post=9  detect_evals=None  recover_evals=96
+    seed=2  changed=0  pre=11  post=11  detect_evals=None  recover_evals=96
+    seed=3  changed=0  pre=9  post=9  detect_evals=None  recover_evals=96
+    seed=4  changed=0  pre=10  post=10  detect_evals=None  recover_evals=96
+    seed=5  changed=0  pre=10  post=10  detect_evals=None  recover_evals=96

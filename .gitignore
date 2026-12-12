@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 logs/
 .pytest_cache/
+
+# Raw per-run logs kept for the record are local-only, like logs/: the
+# discarded class-1 sweep's JSONL (36 files, ~25 MB) is not evidence for
+# anything. Its summaries, stdout and README are versioned.
+experiments/2026-12-08_owl_class1_1m/discarded_first_sweep/*.jsonl

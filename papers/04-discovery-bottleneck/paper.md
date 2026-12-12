@@ -1,10 +1,22 @@
 # A Trustworthy Negative: Four Discovery Mechanisms, Four Nulls at 1M in ARC Program Synthesis
 
+> **Correction (2026-12-09).** The attacks reported here ran on the **stage-1**
+> subset — 30 tasks (10 D1 + 15 D2 + 5 D3) with a 69-primitive pool — not the
+> "frontier subset (30 tasks: 25 D2 + 5 D3)" that this paper's text and
+> `meta.json` subtitle name. Every attack log (`b5d_*`, `b5d-nm-*`, `b5a2_*`,
+> `b5l1_*`, `b5l1p_*`, `b5n_*`, and the B5 references `b5_1m_*`,
+> `b5-strongmdl_1m_*`, `b5_2m_*`) records `pool_size: 69` in its `start`
+> record; the frontier pool is 68. The `hard15` / `random15` arms are their own
+> 15-task subsets, as stated. **No number changes**; the substrate label does —
+> and stage-1 is the *easier* of the two subsets (it contains ten depth-1
+> tasks), so these nulls were measured on a different substrate than described.
+> Full audit: `STATUS.md` §M; `uv run python scripts/subset_provenance_audit.py`.
+
 ## Abstract
 
 We set out to test whether any **mechanism operating *inside* the current
 discovery rig** can expand the central library's reach on the 30-task
-ARC-AGI-1 frontier at matched compute. We attacked the question four times —
+ARC-AGI-1 stage-1 subset at matched compute. We attacked the question four times —
 each through a different *kind* of mechanism (the practice pool, the fitness
 signal, the task pool, and the **objective**) — at 1M evals × 5 seeds each.
 **All four returned null.** Three of the four regress; the fourth degenerates.
@@ -29,8 +41,8 @@ structural-change follow-ups have now extended the same null across the
 
 ARC-AGI-1 program synthesis is a small-data problem where every result is at
 risk of being either cherry-picked or under-powered. To make the result
-trustworthy, we built the **clebran rig** — a fixed evolution loop, a fixed
-frontier subset (30 tasks: 25 D2 + 5 D3 by ARC-AGI difficulty), and a set of
+trustworthy, we built the **clebran rig** — a fixed evolution loop, a fixed 30-task
+subset (stage-1: 10 D1 + 15 D2 + 5 D3 by ARC-AGI difficulty), and a set of
 matched-compute baselines — that can test whether a candidate mechanism
 expands the central library's frontier at matched compute. The rig has
 already delivered a falsification in another direction: divergent
@@ -42,7 +54,7 @@ open.
 
 This paper attacks the discovery side with four concrete pilots, each
 designed to *vary one axis of the rig* and ask whether the variation can
-expand B5's frontier on the same 30-task subset. The four axes are the
+expand B5's reach on the same 30-task subset. The four axes are the
 practice pool (failure-mode dreaming), the fitness signal (heterogeneous
 fitness), the task pool (task-subset specialization), and the **objective**
 (novelty search). The four pilots are matched on every other axis: the
@@ -78,15 +90,15 @@ for every pilot in this paper.
 | DSL | michaelhodel/arc-dsl | fixed |
 | central library | B5's library mechanism | fixed (variants use the same library state) |
 | interpreter | clebran's typed evaluator | fixed |
-| frontier subset | 30-task subset (25 D2 + 5 D3) | fixed |
+| task subset | stage-1, 30 tasks (10 D1 + 15 D2 + 5 D3), 69-primitive pool | fixed |
 | fitness | pure-outcome accuracy | #2 (heterogeneous fitness) varies this |
-| task pool | all 30 frontier tasks | #3 (task-subset specialization) varies this |
-| practice pool | all frontier tasks at all phases | #1 (failure-mode dreaming) varies this |
+| task pool | all 30 stage-1 tasks | #3 (task-subset specialization) varies this |
+| practice pool | all subset tasks at all phases | #1 (failure-mode dreaming) varies this |
 | objective | task accuracy | #4 (novelty search) varies this |
 | compute | 1M evals × 5 seeds | fixed |
 | primary metric | test-exact solves on held-out test pairs | fixed |
 
-Every pilot runs B5 against the same 30 frontier tasks, with the same
+Every pilot runs B5 against the same 30 stage-1 tasks, with the same
 1M-eval budget and the same 5 random seeds. The only thing that changes
 is one axis of the rig. The arms used in each pilot are described in §3.
 
@@ -100,7 +112,7 @@ frontier should expand the lineage's reach. Two 1M pilots (5 seeds):
 
 | metric (1M, 5 seeds) | B5-1M | B5D-NM-cons | B5D-NM-aggr |
 |---|---|---|---|
-| frontier solves /30 | 10.40 ± 1.14 | 9.80 ± 0.45 | **8.80 ± 0.84** |
+| solves /30 (stage-1) | 10.40 ± 1.14 | 9.80 ± 0.45 | **8.80 ± 0.84** |
 | evo-solved /30 | 3.20 ± 0.84 | 2.60 ± 0.55 | 1.60 ± 0.55 |
 | evals/solve | 97,077 | 102,230 | 115,183 |
 | Welch-t p (vs B5, evals/solve) | — | 0.321 | **0.007** |
@@ -130,7 +142,7 @@ primitives — and expand the lineage's reach.
 
 | metric (1M, 5 seeds) | B5-1M | B5-strongmdl (λ = 1.5) |
 |---|---|---|
-| frontier solves /30 | 10.40 ± 1.14 | 9.60 ± 1.14 |
+| solves /30 (stage-1) | 10.40 ± 1.14 | 9.60 ± 1.14 |
 | evo-solved /30 | 3.20 ± 0.84 | 2.40 ± 0.55 |
 | evals/solve | 97,077 | 109,418 |
 | Welch-t p (vs B5, evals/solve) | — | 0.198 |
@@ -138,7 +150,7 @@ primitives — and expand the lineage's reach.
 
 The parsimony pressure *does* produce shorter programs (−26% mean length) but
 it does not produce *more compositional* programs: the cross-task reuse
-rate is unchanged (0.4 vs B5's 0.4, both ns) and the frontier solve rate
+rate is unchanged (0.4 vs B5's 0.4, both ns) and the solve rate
 *regresses* (−0.80, ~1 SE).
 
 **Read.** Stronger MDL pressure produces *shorter*, not *more compositional*,
@@ -149,7 +161,7 @@ per-program parsimony does not add a discovery lever.
 
 ### 3.3 Pilot #3 — task-subset specialization (B5-hard15, B5-random15)
 
-B5-hard15 runs B5 against the 15 hardest frontier tasks (D3 only); B5-random15
+B5-hard15 runs B5 against the 15 hardest stage-1 tasks (D3 only); B5-random15
 runs B5 against a random 15-task subset. Hypothesis: focusing the lineage's
 budget on a small, related subset will let it specialize and crack harder
 tasks than B5 sees in the full 30-task setting.
@@ -214,7 +226,7 @@ inside this rig.
 
 Three of the four regress, not just fail. The pattern is consistent: any
 mechanism that **redistributes budget across the same DSL** on the
-30-task frontier at 1M either matches B5 or regresses below B5. **No
+30-task stage-1 subset at 1M either matches B5 or regresses below B5. **No
 mechanism operating *inside* the current DSL, interpreter, or fitness on
 this frontier will expand B5's reach at 1M, regardless of which axis you
 vary.**
@@ -278,7 +290,7 @@ report them here as an addendum to the menu.
 * **A1 — B5L1** ([`experiments/2026-10-07_a1_l1_proposer/`](../../experiments/2026-10-07_a1_l1_proposer/)):
   a programmatic L1 trained on the 16K-row trace dataset is used as a
   *proposer* that injects candidates into B5's initial population. At
-  1M × 5 seeds: B5L1 = 10.00 ± 0.32 frontier solves vs B5 = 10.40 ±
+  1M × 5 seeds: B5L1 = 10.00 ± 0.32 solves vs B5 = 10.40 ±
   0.51 (Δ = −0.40, within SE). A1 v1 was deliberately narrow
   (geometric-only) but the read was the same: a learned L1, even with
   high in-distribution accuracy, does not add what B5's own search
@@ -304,7 +316,7 @@ report them here as an addendum to the menu.
   tasks vs B5's 13, with 12 overlap) but no frontier expansion. This
   closes **#6** to null.
 
-| pilot | menu # | arm | frontier solves (1M, 5 seeds) | Δ vs B5 | result |
+| pilot | menu # | arm | solves (1M, 5 seeds, stage-1) | Δ vs B5 | result |
 |---|---|---|---|---|---|
 | A1 | 5 | B5L1 (L1-as-proposer) | 10.00 ± 0.32 | −0.40 | **null** |
 | A3 | 5 | B5L1P (L1-as-rollout-engine) | 10.20 ± 0.20 | −0.20 | **null** |
@@ -323,7 +335,7 @@ next move — regardless of outcome — is a genuinely new substrate
 ## 6. Conclusion
 
 Six concrete attacks on whether any mechanism inside the current
-discovery rig can expand B5's reach on the 30-task ARC-AGI-1 frontier at
+discovery rig can expand B5's reach on the 30-task ARC-AGI-1 stage-1 subset at
 matched compute — practice pool, fitness signal, task pool, objective,
 primitive distribution, and operator pool — all return null at 1M × 5
 seeds. Three regress, one degenerates, two tie within noise. The cheapest
@@ -333,7 +345,7 @@ frontier at 1M**, and the structural-change bet has only one item left
 
 The result is what the rig was built to make believable: the six attacks
 were pre-registered against the same fixed-DSL evolutionary loop, the same
-30-task frontier, the same 1M eval budget, and the same 5-seed sweep. The
+30-task stage-1 subset, the same 1M eval budget, and the same 5-seed sweep. The
 asset of the work is the rig, not any individual mechanism. With six
 mechanisms null across two distinct kinds of attack (budget redistribution
 and substrate replacement), the cheapest reading of the menu is now

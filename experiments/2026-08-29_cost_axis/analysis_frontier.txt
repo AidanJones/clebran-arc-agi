@@ -1,0 +1,19 @@
+========================================================================
+ACQUISITION EFFICIENCY AT 4M CANDIDATE-EVALUATIONS (re-score, no new runs)
+========================================================================
+
+Per-arm summary (sorted by evals-per-solve, lower = more efficient):
+arm                  subset   n solving unsol      solved/30     evo-solved          evals/solve
+---------------------------------------------------------------------------------------------------
+B5-frontier        frontier  20      20     0   2.65 ±  1.31   2.65 ±  1.31       1,920,053 ± 1,013,803
+B0                 frontier  20      20     0   2.25 ±  1.07   2.25 ±  1.07       2,333,510 ± 1,284,369
+B7                 frontier  20      19     1   1.90 ±  1.07   1.85 ±  1.04       2,579,205 ± 1,275,957
+B6                 frontier  20      19     1   1.85 ±  1.09   1.80 ±  1.06       2,631,779 ± 1,241,940
+B9                 frontier  20      19     1   1.70 ±  0.86   1.65 ±  0.75       2,649,320 ± 1,091,437
+B8                 frontier  20      19     1   1.65 ±  0.81   1.60 ±  0.75       2,737,451 ± 1,130,719
+B2                 frontier  20      18     2   1.65 ±  1.14   1.60 ±  0.99       2,748,344 ± 1,194,381
+B1                 frontier  20      19     1   1.50 ±  0.95   1.45 ±  0.94       3,140,693 ± 1,182,998
+
+H2/H3 verdicts re-scored on evals-per-solve (lower = better):
+  H2: B2 > B1 (transfer)               diff=+392,349  p(B2<B1)=0.316
+  H2: B2 > B0 (transfer)               diff=-414,833  p(B2<B0)=0.302

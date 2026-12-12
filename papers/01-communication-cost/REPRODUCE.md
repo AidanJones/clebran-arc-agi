@@ -129,11 +129,12 @@ uv run python analyze_subset.py
 ```
 
 Claims: at 1M evals × 5 seeds, the discovery-bottleneck menu returns three
-concrete nulls:
+concrete nulls. **These runs are on the stage-1 subset** (the rig default; their
+logs record a 69-primitive pool), not the frontier subset — see `STATUS.md` §M:
 
 - **#1** B5D-NM-aggressive regresses (8.80 vs B5's 10.40, **p = 0.007**); the
   conservative variant regresses mildly (9.80, ns).
-- **#2** B5-strongmdl regresses (−0.80 frontier, −0.80 evo, both ~1 SE).
+- **#2** B5-strongmdl regresses (−0.80 solves, −0.80 evo, both ~1 SE).
 - **#3** hard15 arm gets 0 test-exact discoveries (B5-4M, at 2× per-task
   compute, also fails to crack the subset); random15 arm's apparent gain
   (+1.0 test-exact vs B5-1M on the same subset, p = 0.007) is fully
@@ -158,6 +159,24 @@ Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-3
 Reported in the combined paper, §5.5. The multi-seed B0-vs-B5 sweep on
 the eval split is in flight; when it lands it will be the first
 matched-compute contrast on unseen tasks.
+
+## The cost axis (§3.3)
+
+```sh
+uv run python -m clebran.metrics.cost --subset frontier
+```
+
+This is analysis over the frozen logs and summaries, not new compute. The
+`--subset` flag is **required** for the §3.3 table: without it the analyzer
+loads arms from several sweeps that did not run on the same task subset, and
+it prints a substrate-mismatch warning instead of a clean table. B5's
+per-solve evals come from `logs/frontier_b5_seed*.jsonl`; the other arms are
+summary-level (`evals/solve` = 4M / solved).
+
+Frozen: [`experiments/2026-08-29_cost_axis/analysis_frontier.txt`](../../experiments/2026-08-29_cost_axis/analysis_frontier.txt).
+Note that `analysis.txt` / `cost.json` in that directory are the *old*
+cross-subset output, kept as the historical record; see the provenance note in
+that README and `STATUS.md` §M.
 
 ## Build the PDF
 

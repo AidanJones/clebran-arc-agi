@@ -2,7 +2,7 @@
 
 *clebran* (Welsh: to chatter, to gossip) — gossip protocols for divergent program evolution. Multiple populations of DSL programs evolve under pure reward on ARC-AGI-1 tasks, diverge into different solution strategies, and pass fragments of "what works" to each other through a deliberately narrow communication channel. The experiment tests whether that constrained gossip preserves better abstractions than isolation, ensembling, or unconstrained sharing — at matched compute, with baselines strong enough that a null result is trustworthy.
 
-The full design is in [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md). **What the experiment found: [FINDINGS.md](FINDINGS.md).** What has been done, structured by topic: [STATUS.md](STATUS.md). Open work with hypothesis / expected payoff: [roadmap.md](roadmap.md). **The papers: [papers/](papers/README.md)** — one focused paper per set of experiments (paper 1: communication cost; paper 2: how you learned it; paper 3: world modeling; paper 4: discovery-bottleneck 0-for-6 of 7) plus a combined summary at `papers/00-combined/`.
+The full design is in [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md). **What the experiment found: [FINDINGS.md](FINDINGS.md).** What has been done, structured by topic: [STATUS.md](STATUS.md). Open work with hypothesis / expected payoff: [roadmap.md](roadmap.md). The open-world adaptation direction — detecting that the world model is wrong: [open-world-learning-spec.md](open-world-learning-spec.md). **The papers: [papers/](papers/README.md)** — one focused paper per set of experiments (paper 1: communication cost; paper 2: how you learned it; paper 3: world modeling; paper 4: discovery-bottleneck 0-for-6 of 7; paper 5: open-world adaptation) plus a combined summary at `papers/00-combined/`.
 
 > **Headline result.** At matched compute on ARC, a single population that mines its own solutions into a growing abstraction library (a DreamCoder/Stitch-style central learner, arm **B5**) *significantly* outperforms divergent lineages communicating over a constrained channel (B6): `B5 2.65 > B0 2.25 > B7≈B6 1.8 > B2 1.6 > B1 1.45` evolution-phase solves; B6−B5 = −0.85 (~2.2 se, the only significant comparison). The central hypothesis is not supported — the strongest control wins. A trustworthy negative result, which is exactly what the baselines were built to make believable.
 
@@ -48,16 +48,51 @@ The full design is in [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md). **Wh
   learned L1 as proposer, operator self-modification) return null at
   1M × 5 seeds. The discovery-bottleneck menu is **0-for-6 of 7**:
   *no mechanism operating inside the current
-  DSL/interpreter/fitness on this frontier will expand B5's reach at
+  DSL/interpreter/fitness on this subset will expand B5's reach at
   1M, regardless of which axis you vary, and adding a new dimension
   the lineage can search (a learned L1, a self-modifying operator
   pool) also does not help.* The only remaining bet is the L3 evoker
   (#7, world-modeling capstone). After it — regardless of outcome —
   the natural next move is a genuinely new substrate (ARCTraj,
-  ARC-AGI-3). (Paper 4.)
+  ARC-AGI-3) — or, more cheaply and rig-native, the **open-world
+  adaptation** strand: keep ARC and change the world's rules mid-run
+  ([`open-world-learning-spec.md`](open-world-learning-spec.md)), which
+  also supplies #7 the context mechanism it is missing. (Paper 4.)
+- **Open-world adaptation — built, and the rig's first positive result of
+  its own.** A new strand asks the capability the menu never measured: can
+  the learner notice that its model of the world is *wrong*, characterise the
+  change, and adapt without relearning? #4 varied novelty as a *reward*;
+  nobody had measured novelty *detection* here. The first experiment breaks
+  the world's rules mid-run — a random permutation of the DSL primitives'
+  semantics within each type-signature class, so every task stays solvable
+  (gates G1–G4 passed first) — and prices the adaptation. **Result:** the
+  agent detects the change and repairs its world model in **315
+  candidate-evaluations** (SD 125), where cold re-learning never recovers
+  at all inside the budget and the incumbent — which never notices — ends
+  at 6.60 of its 10.20 claimed solves: an **≥ 1,358×** saving, at 1M evals
+  × 5 seeds. The global-context variant closes null *with a mechanism*: it
+  takes 667 evals (2.12× more than local repair), yet the relabeling it
+  inferred is **correct in 16 of 16 entries** — the context variable is
+  identifiable by inference, it just is not worth its price when every
+  witness is locally unambiguous. A second experiment in the strand
+  (**injection class 2** — nothing breaks, ten never-seen tasks arrive
+  mid-run) has since been run on both subsets: the adaptation tax is null
+  (B5 − NULL = −0.20, p = 0.68 on stage-1) and the arrived tasks are picked
+  up (3.0–3.8 of 10 against a closure baseline of 0 of 10), so class 2 is a
+  *transfer* measurement and does not carry the strand's headline. Note the
+  substrate: class 1 ran on the **stage-1** subset (the rig's default) while
+  older text calls it "frontier" — see the provenance note in each experiment
+  README. Paper:
+  [`papers/05-open-world/`](papers/05-open-world/); frozen data:
+  [`experiments/2026-12-08_owl_class1_1m/`](experiments/2026-12-08_owl_class1_1m/)
+  and
+  [`experiments/2026-12-09_owl_class2_1m/`](experiments/2026-12-09_owl_class2_1m/);
+  design and pre-registration:
+  [`open-world-learning-spec.md`](open-world-learning-spec.md).
 - **What's next.** See [roadmap.md](roadmap.md) for the open work,
   organised by research strand with hypothesis and expected payoff for
-  each.
+  each — including Strand E, the open-world adaptation strand, and the
+  L3 evoker (#7) it feeds.
 
 ## Research direction: *not what you know, but how you learned it*
 
@@ -434,10 +469,10 @@ sweep is a clean null.
 
 > **Headline (paper 3).** A B5+planner arm — B5 (central library) augmented
 > with a planner-seeded individual in the initial population of every task —
-> ties B5 at the 10/30 frontier-subset ceiling (3 seeds, 500K and 1M
+> ties B5 at the 10/30 stage-1-subset ceiling (3 seeds, 500K and 1M
 > candidate-evaluations, matched compute). 10.00 vs 9.67 mean solves, +0.33
 > evolution-phase solves, 1 unique task (f76d97a5) that B5 misses in any of
-> the 3 seeds. **At the headline 4M budget (20 seeds), B5 and B5+planner are
+> the 3 seeds. **At the headline 4M budget (20 seeds, stage-1 subset), B5 and B5+planner are
 > tied** (12.45 ± 1.15 vs 12.35 ± 0.99, mean delta −0.10, t = 0.26, well
 > below 2 SE); B5 has 1 unique-to-it task (f25ffba3), B5+planner has zero
 > unique-to-it. The 5-seed pilot's "B5 alone wins by 1.0" was a small-

@@ -1,0 +1,322 @@
+{
+  "gates": [
+    {
+      "seed": 1,
+      "n_changed": 16,
+      "G1": {
+        "gate": "G1_solvability",
+        "n_checked": 30,
+        "n_failures": 0,
+        "failures": [],
+        "passed": true
+      },
+      "G2": {
+        "gate": "G2_observability",
+        "n_changed": 16,
+        "n_invisible": 0,
+        "invisible": [],
+        "passed": true
+      },
+      "G3": {
+        "gate": "G3_non_triviality",
+        "n_tasks": 30,
+        "n_affected": 15,
+        "fraction_affected": 0.5,
+        "affected": [
+          "0b148d64",
+          "1190e5a7",
+          "178fcbfb",
+          "2dc579da",
+          "41e4d17e",
+          "46f33fce",
+          "6150a2bd",
+          "6d0aefbc",
+          "a79310a0",
+          "ba97ae07",
+          "dc0a314f",
+          "ed36ccf7",
+          "f25fbde4",
+          "f25ffba3",
+          "f76d97a5"
+        ],
+        "passed": true
+      },
+      "passed": true,
+      "perm": {
+        "bottomhalf": "rot180",
+        "cmirror": "dmirror",
+        "dmirror": "cmirror",
+        "first": "mostcommon",
+        "frontiers": "partition",
+        "hfrontier": "vfrontier",
+        "hmirror": "vmirror",
+        "last": "first",
+        "mostcommon": "last",
+        "numcolors": "palette",
+        "palette": "numcolors",
+        "partition": "frontiers",
+        "rot180": "rot270",
+        "rot270": "bottomhalf",
+        "vfrontier": "hfrontier",
+        "vmirror": "hmirror"
+      }
+    },
+    {
+      "seed": 2,
+      "n_changed": 16,
+      "G1": {
+        "gate": "G1_solvability",
+        "n_checked": 30,
+        "n_failures": 0,
+        "failures": [],
+        "passed": true
+      },
+      "G2": {
+        "gate": "G2_observability",
+        "n_changed": 16,
+        "n_invisible": 0,
+        "invisible": [],
+        "passed": true
+      },
+      "G3": {
+        "gate": "G3_non_triviality",
+        "n_tasks": 30,
+        "n_affected": 15,
+        "fraction_affected": 0.5,
+        "affected": [
+          "0b148d64",
+          "1190e5a7",
+          "178fcbfb",
+          "2dc579da",
+          "41e4d17e",
+          "46f33fce",
+          "6150a2bd",
+          "6d0aefbc",
+          "a79310a0",
+          "ba97ae07",
+          "dc0a314f",
+          "ed36ccf7",
+          "f25fbde4",
+          "f25ffba3",
+          "f76d97a5"
+        ],
+        "passed": true
+      },
+      "passed": true,
+      "perm": {
+        "bottomhalf": "rot270",
+        "cmirror": "hmirror",
+        "dmirror": "vmirror",
+        "first": "last",
+        "frontiers": "partition",
+        "hfrontier": "vfrontier",
+        "hmirror": "dmirror",
+        "last": "mostcommon",
+        "mostcommon": "first",
+        "numcolors": "palette",
+        "palette": "numcolors",
+        "partition": "frontiers",
+        "rot180": "bottomhalf",
+        "rot270": "rot180",
+        "vfrontier": "hfrontier",
+        "vmirror": "cmirror"
+      }
+    },
+    {
+      "seed": 3,
+      "n_changed": 16,
+      "G1": {
+        "gate": "G1_solvability",
+        "n_checked": 30,
+        "n_failures": 0,
+        "failures": [],
+        "passed": true
+      },
+      "G2": {
+        "gate": "G2_observability",
+        "n_changed": 16,
+        "n_invisible": 0,
+        "invisible": [],
+        "passed": true
+      },
+      "G3": {
+        "gate": "G3_non_triviality",
+        "n_tasks": 30,
+        "n_affected": 15,
+        "fraction_affected": 0.5,
+        "affected": [
+          "0b148d64",
+          "1190e5a7",
+          "178fcbfb",
+          "2dc579da",
+          "41e4d17e",
+          "46f33fce",
+          "6150a2bd",
+          "6d0aefbc",
+          "a79310a0",
+          "ba97ae07",
+          "dc0a314f",
+          "ed36ccf7",
+          "f25fbde4",
+          "f25ffba3",
+          "f76d97a5"
+        ],
+        "passed": true
+      },
+      "passed": true,
+      "perm": {
+        "bottomhalf": "rot270",
+        "cmirror": "vmirror",
+        "dmirror": "hmirror",
+        "first": "last",
+        "frontiers": "partition",
+        "hfrontier": "vfrontier",
+        "hmirror": "cmirror",
+        "last": "mostcommon",
+        "mostcommon": "first",
+        "numcolors": "palette",
+        "palette": "numcolors",
+        "partition": "frontiers",
+        "rot180": "bottomhalf",
+        "rot270": "rot180",
+        "vfrontier": "hfrontier",
+        "vmirror": "dmirror"
+      }
+    },
+    {
+      "seed": 4,
+      "n_changed": 16,
+      "G1": {
+        "gate": "G1_solvability",
+        "n_checked": 30,
+        "n_failures": 0,
+        "failures": [],
+        "passed": true
+      },
+      "G2": {
+        "gate": "G2_observability",
+        "n_changed": 16,
+        "n_invisible": 0,
+        "invisible": [],
+        "passed": true
+      },
+      "G3": {
+        "gate": "G3_non_triviality",
+        "n_tasks": 30,
+        "n_affected": 15,
+        "fraction_affected": 0.5,
+        "affected": [
+          "0b148d64",
+          "1190e5a7",
+          "178fcbfb",
+          "2dc579da",
+          "41e4d17e",
+          "46f33fce",
+          "6150a2bd",
+          "6d0aefbc",
+          "a79310a0",
+          "ba97ae07",
+          "dc0a314f",
+          "ed36ccf7",
+          "f25fbde4",
+          "f25ffba3",
+          "f76d97a5"
+        ],
+        "passed": true
+      },
+      "passed": true,
+      "perm": {
+        "bottomhalf": "rot270",
+        "cmirror": "hmirror",
+        "dmirror": "vmirror",
+        "first": "mostcommon",
+        "frontiers": "partition",
+        "hfrontier": "vfrontier",
+        "hmirror": "cmirror",
+        "last": "first",
+        "mostcommon": "last",
+        "numcolors": "palette",
+        "palette": "numcolors",
+        "partition": "frontiers",
+        "rot180": "bottomhalf",
+        "rot270": "rot180",
+        "vfrontier": "hfrontier",
+        "vmirror": "dmirror"
+      }
+    },
+    {
+      "seed": 5,
+      "n_changed": 16,
+      "G1": {
+        "gate": "G1_solvability",
+        "n_checked": 30,
+        "n_failures": 0,
+        "failures": [],
+        "passed": true
+      },
+      "G2": {
+        "gate": "G2_observability",
+        "n_changed": 16,
+        "n_invisible": 0,
+        "invisible": [],
+        "passed": true
+      },
+      "G3": {
+        "gate": "G3_non_triviality",
+        "n_tasks": 30,
+        "n_affected": 15,
+        "fraction_affected": 0.5,
+        "affected": [
+          "0b148d64",
+          "1190e5a7",
+          "178fcbfb",
+          "2dc579da",
+          "41e4d17e",
+          "46f33fce",
+          "6150a2bd",
+          "6d0aefbc",
+          "a79310a0",
+          "ba97ae07",
+          "dc0a314f",
+          "ed36ccf7",
+          "f25fbde4",
+          "f25ffba3",
+          "f76d97a5"
+        ],
+        "passed": true
+      },
+      "passed": true,
+      "perm": {
+        "bottomhalf": "rot180",
+        "cmirror": "dmirror",
+        "dmirror": "vmirror",
+        "first": "last",
+        "frontiers": "partition",
+        "hfrontier": "vfrontier",
+        "hmirror": "cmirror",
+        "last": "mostcommon",
+        "mostcommon": "first",
+        "numcolors": "palette",
+        "palette": "numcolors",
+        "partition": "frontiers",
+        "rot180": "rot270",
+        "rot270": "bottomhalf",
+        "vfrontier": "hfrontier",
+        "vmirror": "hmirror"
+      }
+    }
+  ],
+  "G4_inertness": {
+    "gate": "G4_inertness",
+    "arm": "B5NULL",
+    "seed": 1,
+    "budget": 200000,
+    "detected": false,
+    "n_checks": 388,
+    "nrp": 1.6,
+    "solved": 8,
+    "verified": 8,
+    "passed": true
+  },
+  "all_passed": true
+}

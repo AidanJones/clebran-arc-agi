@@ -6,6 +6,15 @@ evolved under pure reward over Hodel's ARC DSL); the world-modeling
 additions are the trace dataset, the L1 baseline, the L2 planner,
 and the B5+planner arm.
 
+> **Provenance (2026-12-09).** The runs behind this paper's numbers used the
+> **stage-1** subset — 30 tasks (10 D1 + 15 D2 + 5 D3), 69-primitive pool —
+> not the stage-1 subset (25 D2 + 5 D3, 68 primitives). The rig reads the
+> active subset from `CLEBRAN_SUBSET`, and these sweeps did not export it, so
+> they ran on the default stage-1 subset. Every `start` record in
+> `logs/b5_4m_seed*.jsonl` and `logs/b5p_seed*.jsonl` records `pool_size: 69`.
+> **Leave `CLEBRAN_SUBSET` unset to reproduce the frozen numbers**; exporting
+> `frontier_subset` runs a different substrate. Audit: `STATUS.md` §M;
+> `uv run python scripts/subset_provenance_audit.py`.
 ## 0. Environment
 
 ```sh
@@ -102,17 +111,17 @@ planner-seeded individual in the initial population of every task.
 The planner uses the multi-pair API and all of the task's demo
 pairs as the planning target.
 
-**3 seeds, 500K candidate-evaluations, frontier subset, lookahead=1:**
+**3 seeds, 500K candidate-evaluations, stage-1 subset, lookahead=1:**
 
 ```sh
-export CLEBRAN_SUBSET=frontier_subset
+# leave CLEBRAN_SUBSET unset: the frozen runs used the default stage-1 subset
 for s in 1 2 3; do
   uv run python -m clebran.baselines.b5_planner \
       --seed $s --budget 500000 --pop-size 100 --planner-lookahead 1
 done
 ```
 
-**3 seeds, 500K candidate-evaluations, frontier subset, lookahead=2:**
+**3 seeds, 500K candidate-evaluations, stage-1 subset, lookahead=2:**
 
 ```sh
 for s in 1 2 3; do
@@ -121,7 +130,7 @@ for s in 1 2 3; do
 done
 ```
 
-**3 seeds, 1M candidate-evaluations, frontier subset, lookahead=1:**
+**3 seeds, 1M candidate-evaluations, stage-1 subset, lookahead=1:**
 
 ```sh
 for s in 1 2 3; do
@@ -130,7 +139,7 @@ for s in 1 2 3; do
 done
 ```
 
-**20 seeds, 4M candidate-evaluations, frontier subset, lookahead=1 (the
+**20 seeds, 4M candidate-evaluations, stage-1 subset, lookahead=1 (the
 headline configuration):**
 
 ```sh
@@ -148,10 +157,12 @@ bash scripts/run_20seed_4m.sh 6 20
 
 (Skips any seed that already has a complete summary log.)
 
-**20 seeds, 4M candidate-evaluations, frontier subset, B5 baseline
+**20 seeds, 4M candidate-evaluations, stage-1 subset, B5 baseline
 (control):**
 
 ```sh
+# frontier_sweep runs whatever subset is active: with CLEBRAN_SUBSET unset
+# that is stage-1, which is what the frozen B5 control logs are.
 for s in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
   uv run python -m clebran.baselines.frontier_sweep \
       --run --arm B5 --seed $s --budget 4000000
@@ -194,7 +205,7 @@ The exact runs behind the paper are archived (not regenerated) under:
 - `logs/b5p_seed1.jsonl`, `logs/b5p_seed2.jsonl`, `logs/b5p_seed3.jsonl` —
   the 1M-budget B5+planner logs (start/solve/epoch/summary events).
 - `logs/b5_seed1.jsonl`, `logs/b5_seed2.jsonl`, `logs/b5_seed3.jsonl` —
-  the 500K-budget B5 baseline logs (from the 2026-07-22 frontier run).
+  the 500K-budget B5 baseline logs (stage-1; the `b5_500k_seed3` log present locally records pool 69).
 
 ## 6. Tests
 
@@ -223,6 +234,6 @@ uv run python papers/build_pdf.py papers/03-world-modeling
 ## 8. Next push (open work)
 
 The §9f build order in `roadmap.md` lists the natural follow-ups:
-20-seed 4M-eval B5+planner frontier sweep; top-K planner seeds;
+20-seed 4M-eval B5+planner stage-1 sweep; top-K planner seeds;
 re-arc generated trace candidates; object-aware distance metric;
 the learned L1; ARCTraj integration; ARC-AGI-3 evaluation.

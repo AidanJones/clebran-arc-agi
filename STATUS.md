@@ -204,7 +204,7 @@ Build order (Paper 3 / roadmap §9f, items 1–3 of 6):
 6. **ARC-AGI-3 evaluation** ❌ pending (roadmap §9f.6).
 
 **B5+planner arm headline** (Paper 3 abstract): **budget-conditional**,
-not a clean win. At 500K and 1M evals (3 seeds, frontier subset),
+not a clean win. At 500K and 1M evals (3 seeds, stage-1 subset),
 B5+planner *ties* B5 at 10.00 vs 9.67 mean solves with +0.33 evolution-
 phase solves and 1 unique task (f76d97a5) that B5 misses — the *only*
 positive comparison in the study, scoped to starved-GP budgets. At the
@@ -240,7 +240,7 @@ when the lineage works on it — matched compute vs B5.
 
 | metric (1M, 5 seeds) | B5 | B5D |
 |---|---|---|
-| frontier solves /30 | 10.40 ± 1.14 | 10.40 ± 0.55 |
+| solves /30 (stage-1) | 10.40 ± 1.14 | 10.40 ± 0.55 |
 | evals/solve | 97,077 | 96,457 (welch p = 0.905) |
 | library size | 5.4 | 9.2 (+70%) |
 | library used rate | 3.3% | 70.2% (+21×) |
@@ -447,3 +447,314 @@ ones relevant to the published claims:
 | `2026-08-31_b5d_nm_aggressive_1m` | STATUS §F #1 | B5D-NM-aggressive 8.80 vs B5 10.40, **p = 0.007** |
 | `2026-08-31_b5_heterogeneous_1m` | STATUS §F #2 | B5-strongmdl 9.60 vs B5 10.40, ns |
 | `2026-09-22_task_subset_specialization` | STATUS §F #3 | hard15 arm: 0 test-exact (B5-4M also 0); random15: gain = 2× per-task compute |
+
+---
+
+## L. Open-world learning — the capability the menu never measured (2026-12-07)
+
+**Built and run: the first experiment of the strand.** The design
+([`open-world-learning-spec.md`](open-world-learning-spec.md)) is now
+implemented as `clebran/open_world/` and executed. Injection **class 1**
+(primitive-semantics permutation) has been run at 1M candidate-evaluations ×
+5 seeds × 5 arms, with the Stage-0 validity gates G1–G4 all passing first.
+The result is in §L.1 below; the paper is
+[`papers/05-open-world/`](papers/05-open-world/).
+
+**The literature position.** Open-World Learning (OWL) is the
+established strand addressing exactly this question — detecting,
+characterising and adapting to structurally unexpected environmental
+changes. The entry points, verified:
+
+- Kejriwal, Kildebeck, Steininger & Shrivastava (2024), *Challenges,
+  evaluation and opportunities for open-world learning*, **Nature
+  Machine Intelligence** 6, 580–588 — three forms of OWL (weak,
+  semi-strong, strong) and the argument that a mature OWL system should
+  be **antifragile** rather than merely robust.
+- Cruz, Doctor, Funk & Scheirer (2025), *Open issues in open world
+  learning*, **AI Magazine** 46(2), e70001 — the eight open issues
+  across *Theory of Novelty / Agent Design / Agent Evaluation*,
+  identified through DARPA's **SAIL-ON** programme.
+- Pinto, Renz, Xue, Doctor & Aha (2022), *Measuring the Performance of
+  Open-World AI Systems* — the domain-independent measures this
+  direction instantiates: **CDT** (correctly detected trials), **IDN**
+  (instances to detect novelty), **FP%** (trials with a false positive),
+  and the reaction measures **NRP / ANRP / OTPI / ATPI**. Their
+  warning matters here: accuracy, precision, recall, F1, AUC and MCC
+  are limited to classification and are *inadequate* for open-world
+  learning.
+- The rapid-adaptation line (**RMA**, Kumar et al. 2021; **PEARL**,
+  Rakelly et al. 2019) and the world-model line (**V-JEPA 2**, Assran et
+  al. 2025), which the context-variable mechanism comes from.
+
+**The distinction the menu never measured.** The discovery-bottleneck
+menu's #4 (novelty search, arm B5N) varied the **objective** — programs
+scored for behavioural novelty instead of task accuracy — and returned
+null at 1M × 5 seeds, degenerating once the per-task novelty archive
+filled. That is a finding about **novelty as a reward**. It is *not* a
+finding about **novelty as something to detect**, which is a different
+mechanism in a different place in the agent, and which this rig has
+never measured at all. The distinction is the one the OWL literature
+treats as load-bearing: **encountering an unfamiliar state of the world
+is not discovering that your model of how the world works is wrong.**
+Conventional supervised learning is far better equipped for the first
+than the second — and a system can detect novelty and still fail to
+exploit it, which is exactly the degeneration B5N shows about *rewarding*
+novelty.
+
+**What it changes in #7.** The L3 evoker (roadmap A3) currently
+specifies "update the L1's argument table on mismatch" — a *patch*. The
+mechanism this direction contributes is an **adaptive context variable**
+`c_t`: the world model becomes `ẑ_{t+1} = f_θ(z_t, a_t, c_t)`, with
+`c_t` inferred from the mismatch pattern, so the agent re-plans under a
+new context instead of re-fitting the same arguments. In the repo's
+L1/L2/L3 taxonomy this is a **contextual L1** — the perfect interpreter
+L1 with a context input. The two directions are one mechanism seen from
+two ends: Strand E's E3 builds the context inference, #7's evoker
+builds the refinement loop.
+
+**How it would be measured.** Inject a change into the world the agent's
+programs live in — a random permutation of the *semantics* of a family
+of DSL primitives, applied at an unannounced point — so every stored
+abstraction binding a permuted primitive starts producing wrong output,
+while every task stays solvable (the change is a bijection on a known
+family). The primary endpoint is **not detection**, which is nearly free
+on this substrate and would be a lookup dressed as a result; it is
+**evals-to-recover**, with **second-novelty cost** as the antifragility
+endpoint. The schedule-only null-injection arm is mandatory: if it
+produces detections, the harness is **void, not null**.
+
+**Scope of the claim.** This measures adaptation to an unannounced change
+*of a known class*. It does not measure the discovery of a novel
+mechanism (the case where no value of `c_t` explains the observations);
+it says nothing about *sensorimotor* perceptual novelty, because ARC has
+no sensorimotor channel to degrade — though it does have a
+*situational* perception (recognising what kind of task this is), which
+is the repo's discovery bottleneck and which this strand treats as a
+first-class phenomenon; and it makes no safety claim (ARC has no
+cost-of-error asymmetry). The design does not attempt to expand B5's
+reach on the frontier subset, and it does not add to the
+discovery-bottleneck tally.
+
+**Frozen data:** [`experiments/2026-12-08_owl_class1_1m/`](experiments/2026-12-08_owl_class1_1m/).
+**Paper:** [`papers/05-open-world/`](papers/05-open-world/).
+
+## L.1 Open-world adaptation, class 1 — the world changes mid-run (2026-12-08)
+
+**The experiment.** A random permutation of the *semantics* of the DSL
+primitives is installed at an unannounced point in the run, by the evaluator
+and not the agent. Because the permutation is a bijection within each type
+signature class, every task stays solvable; because behaviourally
+indistinguishable swaps are excluded, every change is observable; and because
+the permutation is drawn per signature class, 16 of the 69 primitives in the
+active subset change, touching 15 of the 30 frontier tasks' reference
+solutions (50 %). All four Stage-0 gates passed before any learning ran.
+
+**The arms.** `B5` (the incumbent: never notices), `B5DET` (notices, re-learns
+from scratch), `B5R` (notices, repairs each artifact against its own
+witness), `B5C` (notices, infers one global relabeling shared by every
+artifact), `B5NULL` (the schedule-only control).
+
+**The measurement.** The **verified** solve rate, not bookkeeping: for each
+task the lineage claims to have solved, the stored solution is re-run on the
+task's demonstration pairs and counted only if it still reproduces them.
+Verification runs on a separate evaluator and never feeds back into the
+agent's decisions — because under a changed world the lineage's `pop.solved`
+flags stay set while the programs behind them are broken, so an arm that
+never notices would otherwise look perfect.
+
+**The result, in one line.** The incumbent never recovers (6.60 of 10.20
+claimed solves still work; NRP 0.68; censored at ≥ 428,043 evals). The arm
+that notices and re-learns does not recover either (6.40 of 10.00; NRP
+0.65; censored at ≥ 427,966). The arm that repairs its world model against
+its own witnesses is back to its pre-change solve rate in **315
+candidate-evaluations** (SD 125), having restored 65 of 65 artifacts — at
+least **1,358×** cheaper than cold re-learning, against a pre-registered
+threshold of 5×. The joint-context arm gets there in 667 evaluations
+(2.12× *more* than local repair, p < 0.001) with a relabeling that is
+**correct in 16 of 16 entries** across the five seeds: the context variable
+is identifiable by inference; it is not worth its price when every witness
+is locally unambiguous. The null control made 18,667 checks with **0
+detections**.
+
+**The recognition account holds.** Tasks the agent had solved before the
+switch are restored completely, in 315 evaluations; tasks it had not cost
+~360,000 evaluations for their first new solve. Adaptation cost is a
+function of recognition, not a constant of the learner.
+
+**One correction was needed before the result meant anything.** The first
+sweep was discarded: the injected permutation was never uninstalled, so a
+reused sweep worker leaked the previous job's permuted world into the next
+one, and the detector's polling shifted the detecting arms' pre-switch
+trajectories. The arms were therefore facing different worlds. Fixed, and
+regression-tested; the discarded run and the diagnostics that found it are
+kept at `experiments/2026-12-08_owl_class1_1m/discarded_first_sweep/`.
+
+**Scope.** Injection class 1 only; classes 2 and 3 are separate experiments
+and are not pooled with it. Class 3 additionally requires the L3 evoker to
+exist (its detector is world-model prediction error). Injected novelty is not
+discovered novelty. No safety claim. Nothing here expands B5's reach, so the
+discovery-bottleneck tally is unaffected.
+
+**Frozen data:** [`experiments/2026-12-08_owl_class1_1m/`](experiments/2026-12-08_owl_class1_1m/).
+**Paper:** [`papers/05-open-world/`](papers/05-open-world/).
+
+## L.2 Open-world adaptation, class 2 — the task stream changes mid-run (2026-12-09)
+
+**The experiment.** Nothing about the primitives changes. At an unannounced
+point, **ten tasks the agent has never worked on** enter its pool (K = 10,
+drawn deterministically from the addable set: outside the subset, depth D2,
+passing the Step-D gate, and solvable with primitives already in the pool —
+extending the pool would be a second world change). Nothing is removed.
+Arms: **B5** (never notices), **B5NULL** (schedule-only control), **B5DET**
+(notices and prioritises the arrived tasks). 1M candidate-evaluations × 5
+seeds × 3 arms, run on **both** subsets — the frontier subset §14 was written
+against, and the stage-1 subset the frozen class-1 sweep actually used.
+
+**What it found.** On stage-1 (the powered configuration): the **tax is
+null** — B5 − B5NULL = −0.20 (p = 0.68), B5DET − B5NULL = −0.60 (p = 0.13),
+paired over 5 seeds — so a regime of ten new tasks costs nothing measurable
+on the original pool at this budget. **Transfer is real but small**: 3.0
+(B5) and 3.8 (B5DET) of the 10 added tasks are solved, against a phase-1
+closure baseline of **0 of 10**. **Rule B detects in 5 of 5 runs with 0
+false positives**, free of charge. And **§5.7's statistical detector is
+unusable**: Rule A fired in **5 of 5 runs of every arm, including the null
+control**, at identical epochs — had it been pre-registered as the detector,
+the stage would have been void rather than informative.
+
+**The frontier configuration is underpowered.** On the frontier subset at 1M
+the arms solve about one task per run, so the tax contrast is a difference of
+fractions of a solve (+0.20, p = 0.32; +0.40, p = 0.10). The gates, the
+pairing and the regime all behave correctly there; the stage simply cannot
+see its endpoint at that budget.
+
+**Two defects found and fixed.** The first sweep lost 8 of its 10 injecting
+runs to a `KeyError` on an added task id — the solve-event logger and the
+verifier still indexed the task dict captured at the start of the run. Fixed
+and pinned by `test_class2_solving_an_added_task_does_not_crash`. Separately,
+the class-1 sweep's "frontier" label is wrong: its logs record a 69-primitive
+pool and stage-1 task ids, because `run_owl`'s `subset=` argument is not
+wired to `CLEBRAN_SUBSET`. A provenance note is now on the class-1 README and
+the trap is documented on `run_owl`.
+
+**Scope.** Class 2 is a *transfer* measurement, not an adaptation test, as
+§4.3 and §14.1 both predict: every added task is solvable with the agent's
+existing vocabulary, so the shift is mild by construction. It does not extend
+the class-1 result and does not carry the strand's headline. The
+second-novelty (antifragility) test — the strand's strongest claim — is still
+unrun.
+
+**Frozen data:** [`experiments/2026-12-09_owl_class2_1m/`](experiments/2026-12-09_owl_class2_1m/).
+
+## M. Subset provenance audit (2026-12-09) — which runs were on which subset?
+
+The rig reads the **active task subset** from the `CLEBRAN_SUBSET` environment
+variable (`clebran/subset.py::active_subset_path`), and several drivers accept a
+`subset=` argument that is **not** wired to it. A run that meant to use the
+frontier subset but did not export the variable silently ran on the default
+stage-1 subset. Every baseline run records `pool_size` in its `start` record —
+the size of the solver-derived primitive pool of the active subset — and that
+fingerprints the subset. `uv run python scripts/subset_provenance_audit.py`
+reproduces both tables below from the manifests and the frozen logs.
+
+| subset | composition | pool |
+|---|---|---|
+| `data/stage1_subset.json` (**the default**) | 10 D1 + 15 D2 + 5 D3 | **69** |
+| `data/frontier_subset.json` (current, since the 2026-07-20 reweight) | 25 D2 + 5 D3 | **68** |
+| frontier before the reweight (`c62c9be^:data/frontier_subset.json`) | 15 D2 + 15 D3 | **89** |
+| eval split (no reference solvers → full registry) | 400 tasks | 160 |
+| `hard15_subset` / `random15_subset` | 15 tasks | 54 / 44 |
+
+**What the frozen logs record.**
+
+| log family | pool | subset |
+|---|---|---|
+| `frontier_b0_seed*`, `frontier_b5_seed*` (4M × 20) | 68 | frontier ✅ |
+| `frontier_b1/b2/b3/b4/b6/b7/b8/b9_seed*` (4M × 20) | not recorded; `frontier_` prefix, same sweep | frontier ✅ |
+| `b5_4m_seed*`, `b5p_seed*` (4M) | 69 | **stage-1** ❌ labelled frontier |
+| `b5_1m_*`, `b5_2m_*`, `b5_500k_*`, `b5-strongmdl_1m_*` | 69 | **stage-1** |
+| `b5d_*`, `b5d-nm-*`, `b5a2_*`, `b5l1_*`, `b5l1p_*`, `b5n_*` (paper 4's attacks) | 69 | **stage-1** ❌ labelled frontier |
+| `owl_*` (paper 5, injection class 1) | 69 | **stage-1** ❌ labelled frontier (corrected 2026-12-09) |
+| `owl2_*` / `owl2s1_*` (class 2) | 68 / 69 | frontier / stage-1, as labelled ✅ |
+| `hard15_*`, `random15_*` | 54 / 44 | their own subsets ✅ |
+| `eval_split_*`, `_eval_smoke_*` | 160 | eval split ✅ |
+
+**Claims that do not match the evidence.** No number changes; the substrate
+label does — and in one case the comparison itself.
+
+1. **Paper 3** ([`papers/03-world-modeling/`](papers/03-world-modeling/)) — the
+   4M × 20-seed headline (B5 **12.45 ± 1.15** vs B5+planner **12.35 ± 0.99**)
+   and the 500K/1M 3-seed claims are **stage-1** runs, not the "30-task frontier
+   subset" the paper and its REPRODUCE name. `b5_4m_seed*` / `b5p_seed*` record
+   pool 69; the paper's own unique-to-B5 task `f25ffba3` is a stage-1 task that
+   appears in **no** frontier log and in neither version of
+   `frontier_subset.json`. Its REPRODUCE exports
+   `CLEBRAN_SUBSET=frontier_subset`, which would not reproduce the frozen
+   numbers. (The B5 500K control log present locally also records pool 69; the
+   planner's 500K/1M logs are not in `logs/`, so their subset is inferred from
+   the arm's default rather than verified.)
+2. **Paper 4** ([`papers/04-discovery-bottleneck/`](papers/04-discovery-bottleneck/)) —
+   all six attacks (practice pool / dreaming, fitness signal, task pool,
+   objective / novelty, primitive distribution / L1, operator pool) ran on
+   **stage-1** (pool 69) while the paper describes its substrate as the
+   "frontier subset (30 tasks: 25 D2 + 5 D3)" and its `meta.json` subtitle says
+   "the 30-task frontier". Its `hard15` / `random15` arms are their own
+   subsets, as the paper says.
+3. **Paper 1 §3.3, the cost-axis table**
+   ([`papers/01-communication-cost/paper.md`](papers/01-communication-cost/paper.md)) —
+   the **B5** and **B5+planner** rows (12.45, 12.32 solved/30) came from the
+   **stage-1** log families, while the B0/B1/B2/B6/B7/B8/B9 rows came from the
+   frontier sweep's summaries (`clebran/metrics/cost.py` loads them from
+   different sources). The table was therefore **not** a matched-subset
+   comparison, and "re-scoring the same 20-seed 4M sweep" was not what it did.
+   On the frontier at 4M × 20 seeds B5 solves **2.65/30**
+   ([`experiments/2026-07-22_b5_central_library/analysis.txt`](experiments/2026-07-22_b5_central_library/analysis.txt)),
+   not 12.45, so the claims resting on that table — "7–10× more cost-efficient",
+   "6× more tasks", "≈ 40× per-cell" — were artefacts and are **withdrawn**.
+   **Fixed:** the table is now the matched frontier one (B5 2.65 solves,
+   1.92M evals/solve, 1.2× B0 and 1.6× B1), frozen at
+   [`experiments/2026-08-29_cost_axis/analysis_frontier.txt`](experiments/2026-08-29_cost_axis/analysis_frontier.txt)
+   and regenerated by `uv run python -m clebran.metrics.cost --subset frontier`.
+   **Paper 1's headline ranking is unaffected**: it is frontier throughout
+   (B5 2.65 > B0 2.25 > B7 ≈ B6 > B2 > B1).
+4. **Paper 5** — class 1 ran on stage-1; corrected in place on 2026-12-09, with
+   a provenance note on the experiment README.
+5. **Restatements** — `papers/00-combined/`, this file's §D and §F,
+   [`roadmap.md`](roadmap.md) and the root [`README.md`](README.md) repeated
+   paper 3's and paper 4's numbers as frontier results; all relabelled.
+
+**Correct as written.** Paper 1's headline ranking, its stage-1 H1/H2/H3 first
+test and its stage-1 dose-response; paper 2's B8/B9 curriculum runs (frontier);
+the class-2 experiment on both configurations.
+
+**Not assessed.** Paper 2's teach→test probes
+(`2026-07-23_transfer_probe`, `2026-07-24_order_process`) are task-level
+protocols whose logs carry no `start`/pool record: nothing contradicts their
+labelling, and nothing confirms it.
+
+**Data completeness.** `logs/` is gitignored and local-only, and it is not
+complete: the cost-axis analysis recorded n = 20 B5 runs at 4M, but only 16
+`b5_4m_seed*` logs remain (seeds 6–20). The frozen aggregates in
+`experiments/` are the record; the raw logs are not all recoverable.
+
+**What was done about it (2026-12-09).** No experiment was re-run. The labels
+were corrected in place across papers 1, 3, 4, 5 and 00-combined, this file,
+`roadmap.md` and the root `README.md`; paper 1's cost-axis table was replaced
+with the matched frontier re-score above. The two underlying bugs are fixed:
+
+* **`run_owl(subset=...)` was accepted and ignored.** It now selects the
+  subset for the duration of the run and restores the environment afterwards,
+  the sweep driver passes `--subset` through, the arm CLI has `--subset`, and
+  every run records `subset` and `pool_size` in its `start` record. Pinned by
+  `test_subset_argument_selects_the_subset_and_is_restored`.
+* **`clebran/metrics/cost.py` compared arms across subsets silently.** Each arm
+  now carries its subset (from `pool_size` / `subset`, or the documented
+  provenance of a frozen summary file), the table shows it, a mixed table says
+  so in the output, and `--subset` restricts the analysis to one substrate. The
+  frontier B5 logs (`frontier_b5_seed*`) are now loaded, which is what makes
+  the matched frontier table possible. Pinned by
+  `tests/test_cost_provenance.py`.
+
+**Still open.** Whether papers 3 and 4 should be *re-run* on the frontier
+subset — rather than relabelled as the stage-1 results they are — is a research
+decision. Nothing here changes any number in them.
+

@@ -1,0 +1,33 @@
+arm       seed   pre  exposed  exp&ver  post  broke  detected  detect_ev  recover    NRP
+----------------------------------------------------------------------------------------
+B5           1     9        4        4     5    YES        no       None     None   0.56
+B5           2    11        5        5     6    YES        no       None     None   0.55
+B5           3     9        3        3     6    YES        no       None     None   0.78
+B5           4    10        5        5     7    YES        no       None     None   0.80
+B5           5    10        3        3     7    YES        no       None     None   0.70
+B5DET        1     9        4        4     5    YES       yes         96     None   0.56
+B5DET        2    11        5        5     6    YES       yes         96     None   0.55
+B5DET        3     9        3        3     6    YES       yes        288     None   0.67
+B5DET        4    10        5        5     7    YES       yes        288     None   0.80
+B5DET        5    10        3        3     7    YES       yes        384     None   0.70
+B5R          1     9        4        4     5    YES       yes         96      173   1.11
+B5R          2    11        5        5     6    YES       yes         96      197   1.00
+B5R          3     9        3        3     6    YES       yes        288      349   1.22
+B5R          4    10        5        5     7    YES       yes        288      399   1.00
+B5R          5    10        3        3     7    YES       yes        384      458   1.00
+B5C          1     9        4        4     5    YES       yes         96      417   1.11
+B5C          2    11        5        5     6    YES       yes         96      667   1.00
+B5C          3     9        3        3     6    YES       yes        288      573   1.22
+B5C          4    10        5        5     7    YES       yes        288      844   0.90
+B5C          5    10        3        3     7    YES       yes        384      836   1.00
+B5NULL       1     9        0        0     9     no        no       None       96   1.11
+B5NULL       2    11        0        0    11     no        no       None       96   1.00
+B5NULL       3     9        0        0     9     no        no       None       96   1.00
+B5NULL       4    10        0        0    10     no        no       None       96   1.20
+B5NULL       5    10        0        0    10     no        no       None       96   1.00
+
+B5        collapsed 5/5 runs | detected 0/5 | pre-switch verified tasks using a changed primitive: 20/49
+B5DET     collapsed 5/5 runs | detected 5/5 | pre-switch verified tasks using a changed primitive: 20/49
+B5R       collapsed 5/5 runs | detected 5/5 | pre-switch verified tasks using a changed primitive: 20/49
+B5C       collapsed 5/5 runs | detected 5/5 | pre-switch verified tasks using a changed primitive: 20/49
+B5NULL    collapsed 0/5 runs | detected 0/5 | pre-switch verified tasks using a changed primitive: 0/49
