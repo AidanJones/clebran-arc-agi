@@ -99,7 +99,7 @@ A second injection class — nothing breaks, ten never-seen tasks arrive mid-run
 ## What is next
 
 - **The L3 evoker (#7)** — the only remaining bet on the discovery menu, and also the detector that injection class 3 (a rule change, not a broken binding) would need. Roughly two weeks. Either way it closes the menu.
-- **The eval-split sweep** (B0 vs B5, 5 seeds, 13M evals/run) is in flight. The pilot says the eval split is far deeper than any training subset (the phase-1 closure closes 0.5 % of eval tasks against ~30 % of training subsets) and that the library gets 0 cross-task reuse there against 15 % on the frontier — the mechanism's own question, on genuinely unseen tasks.
+- **The eval-split sweep** (B0 vs B5, 5 seeds, 13M evals/run) is **1 of 10 runs in** and parked, not running: 3 runs are checkpointed and resumable, 2 have to restart, 4 have not started. `uv run python -m clebran.baselines.recover status --plan logs/plan_b0_b5_13m.json` reports it; the same command with `resume` picks it back up. The pilot says the eval split is far deeper than any training subset (the phase-1 closure closes 0.5 % of eval tasks against ~30 % of training subsets) and that the library gets 0 cross-task reuse there against 15 % on the frontier — the mechanism's own question, on genuinely unseen tasks.
 - **Strand C** — negative-transfer test on the B5D library, the amortization gap, and curriculum as a fourth channel payload.
 - **Strand D** — pluggable learners and cross-architecture curriculum transfer.
 - **An open research decision, not a doc fix:** papers 3, 4 and 5 ran on stage-1 while their text said frontier. The numbers stand; whether to re-run them on the frontier subset is yours to call.
