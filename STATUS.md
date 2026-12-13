@@ -797,6 +797,28 @@ B5 − B6 = +0.85, ~2.2 se) has only ever been measured on **frontier** (25 D2
 closes §M's open question empirically from the other side — and it is hours
 of compute, not weeks.
 
+**B3 is built and queued (2026-12-13).** The harness exists:
+`scripts/run_b3_stage1_replication.ps1` (8 arms × 20 seeds × 4M evals, 4
+workers, chunked with an RSS ceiling) and `scripts/analyze_b3_stage1.py`.
+**The analysis script was validated against the frozen frontier data before
+use**: pointed at `logs/frontier_<arm>_seed*.jsonl` it reproduces paper 1's
+published table exactly (B0 2.25 ± 1.07, B1 1.45 ± 0.94, B2 1.60 ± 0.99,
+B6 1.80 ± 1.06, B7 1.85 ± 1.04) and all four of its contrasts
+(B6−B1 +0.35, B6−B2 +0.20, B6−B7 −0.05, B2−B1 +0.15). The replication uses
+**paired-by-seed** differences, which paper 1 did not; the paired se is equal
+or smaller (B6−B7: 0.09 paired vs 0.33 unpaired).
+
+**One hazard was found and avoided before the run.** stage-1 is the *default*
+subset, so `run_prefix()` returns `""` and the logs would be named
+`b5_4m_seed<N>.jsonl` — **overwriting** `logs/b5_4m_seed6..20.jsonl`, the 15
+frozen stage-1 B5-4M logs that define the hard15 subset and are the
+matched-compute reference for the #3 task-subset specialisation experiment.
+B3 therefore runs against `data/stage1_replication_subset.json`: a
+**byte-identical copy** of `data/stage1_subset.json` under a distinct name
+(same 30 tasks, same 69-primitive pool — confirmed by
+`scripts/subset_provenance_audit.py`), so the logs take their own
+`stage1_replication_` prefix and the frozen baseline is untouched.
+
 **Also recorded: the eval-split sweep (roadmap §B1) was restarted on
 2026-12-13.** It had been parked at **1 of 10 runs complete** since
 2026-11-05 (B0 seed 4 done, 10 solved; three runs checkpointed and

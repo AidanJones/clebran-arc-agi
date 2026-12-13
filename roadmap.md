@@ -334,9 +334,18 @@ stage-1, because ~30 % of tasks are given away by the phase-1 closure and
 the arms are compared mostly on the easy remainder.
 
 **Build (rough).** The same eight arms (B0, B1, B2, B6, B7, B8, B9, B5),
-4M evals, **n = 20 seeds**, paired by seed, with
-`CLEBRAN_SUBSET=stage1_subset` and a new plan file (never reuse the
-frontier plan — the log prefix must not be ambiguous).
+4M evals, **n = 20 seeds**, paired by seed, with a new plan file (never reuse
+the frontier plan — the log prefix must not be ambiguous).
+
+**Status (2026-12-13).** Harness built and **queued** behind the eval-split
+sweep: `scripts/run_b3_stage1_replication.ps1` (the driver) and
+`scripts/analyze_b3_stage1.py` (the analysis, validated against the frozen
+frontier table before use). It runs against
+`data/stage1_replication_subset.json` — a byte-identical copy of stage-1
+under a distinct name — because stage-1 is the *default* subset and would
+otherwise write `b5_4m_seed<N>.jsonl`, overwriting the 15 frozen stage-1
+B5-4M logs that define the hard15 subset. Record:
+[`experiments/2026-12-13_b3_stage1_replication/`](experiments/2026-12-13_b3_stage1_replication/).
 
 **Expected payoff if positive.** The headline is substrate-robust, and the
 §M provenance gap becomes moot.

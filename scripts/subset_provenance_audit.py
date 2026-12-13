@@ -71,6 +71,8 @@ def report_manifests(progs) -> None:
     print("== subset fingerprints (pool = primitives used by the tasks' solvers) ==")
     rows = [
         ("stage1_subset.json (the default)", REPO_ROOT / "data/stage1_subset.json", None),
+        ("stage1_replication_subset.json (B3: same tasks as stage-1)",
+         REPO_ROOT / "data/stage1_replication_subset.json", None),
         ("frontier_subset.json (current)", REPO_ROOT / "data/frontier_subset.json", None),
         ("frontier_subset.json @ c62c9be^ (pre-reweight)",
          None, "c62c9be^:data/frontier_subset.json"),
