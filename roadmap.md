@@ -34,6 +34,18 @@ built or run yet. It also supplies the `c_t` context mechanism that A3
 (#7 L3 evoker) is missing, so A3 and E3 are one mechanism seen from
 two ends.
 
+**Added 2026-12-13 — Strand F (specialist teachers) and the subset-robustness
+battery.** Two new directions, both specified but not built:
+[`specialist-teaching-spec.md`](specialist-teaching-spec.md) (Strand F: many
+specialists teach one fresh learner, versus one learner with a library) and
+[`subset-robustness-spec.md`](subset-robustness-spec.md) (B3/B4 plus the
+promotion of B2 to a prerequisite). The two share one artifact — a
+**compositional split** — which is the substrate the specialist-teacher
+strand needs and the cleanest available test of whether the library
+*recomposes*. The central-library verdict has never been measured on the
+stage-1 subset that papers 3–5 actually ran on, and that is the cheapest
+open question in the project (B3).
+
 ---
 
 ## Reading order
@@ -293,6 +305,66 @@ generalisation. Important scoping result.
 **Build (rough).** Build `data/compositional_ood_subset.json`
 (same primitive coverage as the frontier subset, distinct
 combinations). Run B5 vs B0 at 4M × 5 seeds on it.
+
+**Promoted to prerequisite (2026-12-13).** B2 is now also the **substrate**
+the specialist-teacher strand needs — see
+[`specialist-teaching-spec.md`](specialist-teaching-spec.md) §3.3, and the
+full design in [`subset-robustness-spec.md`](subset-robustness-spec.md) §R3.
+Two changes to the recipe above: build **two** splits with different
+primitive inventories (one split can encode one author's intuition about
+what composes), and run at **n ≥ 20 seeds**, not 5 — the project's noise
+floor (§2 of the robustness spec) cannot resolve a library advantage at
+n = 5.
+
+### B3. Stage-1 replication of the paper-1 ranking (small, ~hours)
+
+**Question.** Does paper 1's verdict — the central library beats every
+gossiping arm — hold on **stage-1**, the subset papers 3/4/5 actually ran on?
+
+**Why it matters.** The two training subsets are materially different
+regimes, not relabels of each other: stage-1 is **10 D1 + 15 D2 + 5 D3**
+with ~30 % free closure, frontier is **25 D2 + 5 D3** with none. So paper 1's
+headline (`B5 2.65 > B0 2.25 > B7 1.85 > B6 1.80 > B9 1.65 > B8 = B2 1.60 >
+B1 1.45`; B5 − B6 = +0.85, ~2.2 se) has **never** been measured on the
+substrate half the project ran on. This closes the STATUS §M provenance gap
+*empirically* rather than by relabelling.
+
+**Hypothesis.** The ordering is preserved, but the **effect shrinks** on
+stage-1, because ~30 % of tasks are given away by the phase-1 closure and
+the arms are compared mostly on the easy remainder.
+
+**Build (rough).** The same eight arms (B0, B1, B2, B6, B7, B8, B9, B5),
+4M evals, **n = 20 seeds**, paired by seed, with
+`CLEBRAN_SUBSET=stage1_subset` and a new plan file (never reuse the
+frontier plan — the log prefix must not be ambiguous).
+
+**Expected payoff if positive.** The headline is substrate-robust, and the
+§M provenance gap becomes moot.
+
+**Expected payoff if null on stage-1.** The verdict is **closure-dependent**
+— the library wins where the frontier is contested. A scoping result that
+reframes paper 1's headline, to be reported as such.
+
+### B4. Harder-but-learnable bands (medium, ~days)
+
+**Question.** Do the results hold on **harder** tasks — harder in a way that
+still leaves signal?
+
+**Hypothesis.** The arm *ordering* is preserved into the mid-difficulty band
+and then compresses toward the floor as the band hardens; the cost axis
+separates the arms earlier than the solve count does.
+
+**Build (rough).** Bin the training tasks by **how many seeds solved them**
+(the rig's only difficulty measure): E ≥ 13/15, **M 3–12/15** (the
+informative band), H 1–2/15, X 0/15. **X is excluded** — hard15 is beyond
+reach (0 test-exact in B5-4M across 15 seeds at 133k/task), so a null there
+would distinguish nothing. Also build **family-homogeneous** subsets from
+the solver-free tag taxonomy (`size-change`, `object-count`,
+`symmetry-repair`, `recolour`, `other`) and depth-graded subsets
+(`depth ≥ 4` vs `depth ≤ 2`). Each admissible subset needs a solve-rate
+gate: at least one arm must score ≥ 1 test-exact, or the comparison is
+vacuous. Full design: [`subset-robustness-spec.md`](subset-robustness-spec.md)
+§R2.
 
 ---
 
@@ -765,6 +837,65 @@ with no novelties to report is untestable.
 
 ---
 
+## Strand F — Specialist teachers (many specialists, one student)
+
+### F1. Panel of specialists teaches one fresh learner (large, ~2 weeks)
+
+**Question.** At matched total compute, does a fresh learner taught by a
+panel of task-specialist learners acquire its target competence **more
+cheaply** (evals-to-solve) than one learner that mines its own solutions
+into a central library (B5)?
+
+**Why this strand exists.** B1–B9 test peer-to-peer gossip; B5 tests
+self-mining. "Many specialists teach one student" is the third shape and
+the one the project's preamble has never run — and the shape that
+population-based training and teacher–student distillation point at.
+
+**Hypothesis (weak).** Teaching *content* is neutral and *order* is the
+active ingredient (paper 2: relevant teaching −986 evals, p = 0.97; order
+9 wins vs 1, p = 0.021), and task-subset specialisation was null (#3, whose
+recombination half was never run). So the proposal's hope is not
+specialisation per se — it is that a panel produces a **better-ordered, more
+relevant curriculum** than one generalist can.
+
+**The substrate requirement (the hard part).** The experiment is **not
+testable on the current substrate**. It needs (P1) *decomposable* tasks — a
+target built from sub-problems the specialists solved; (P2) a measurable
+specialisation signal — ~0.4 solves per specialist is noise; and (P3)
+shared vocabulary across specialists. The eval split supplies P2 by
+abundance but **fails P1 and P3** (0 cross-task reuse vs 15 % on frontier),
+so it would be a null by construction. The substrate that supplies all three
+is the **compositional split of §B2**. Build that first.
+
+**Arms.** F0 B5 control · F1 specialists → library dump (code crosses) ·
+F2 specialists → curriculum in dependency order (problems cross; the
+proposal) · **F3 same, order shuffled** (the mandatory order control) ·
+**F4 one generalist teacher** (the mandatory specialisation control) ·
+C1 B0 · **C2 curriculum with no specialists** (the mandatory cold baseline
+paper 2 had to add once).
+
+**Gates (void, not null).** G1 each specialist solves ≥ 2 tasks · G2 solve
+sets near-disjoint · G3 mined abstractions overlap enough to compose · G4
+the target composition is decomposable · G5 the curriculum is acquirable.
+Checked before any learning runs, as in Strand E's G1–G4.
+
+**Endpoint.** Primary **acquisition cost** (evals-to-solve), with teacher and
+student compute both charged; n = 20 seeds, paired. Pre-registered: H1 wins
+at ≥ 20 % lower cost with p < 0.05; H3 (order) iff F2 < F3; H2
+(specialisation) iff F2 < F4.
+
+**Expected payoff if positive.** The first positive multi-agent result in
+the project, and it would qualify paper 1's transport/reach split.
+
+**Expected payoff if null.** A third independent axis (mechanism,
+specialisation, order) closing null on a gated, pre-registered design — a
+strong negative that closes the multi-agent premise for good.
+
+**Spec.** [`specialist-teaching-spec.md`](specialist-teaching-spec.md).
+Output intended as **paper 6** (`papers/06-specialist-teachers/`).
+
+---
+
 ## Completed items (the discovery-bottleneck menu, 0-for-6 of 7 at 1M × 5 seeds)
 
 | # | pilot | kind of attack | result | frozen data |
@@ -795,9 +926,11 @@ either way, the discovery menu is *structurally* closed and the
 right next move is a new substrate.
 
 **Generalisation strand** (independent of the menu, can run in
-parallel): B1 (eval split, ~1wk), B2 (compositional OOD, ~1wk).
-These validate the existing results on held-out data rather than
-attempt new discoveries.
+parallel): B1 (eval split, ~1wk — **running**), **B3 (stage-1 replication,
+hours — the cheapest open question in the project)**, B2 (compositional OOD,
+~1wk — also the substrate for Strand F), B4 (difficulty bands, ~days).
+These validate the existing results on held-out or different data rather
+than attempt new discoveries.
 
 **Process / plugability strand** (the multi-agent premise's loose
 end): C1 (B5D negative transfer, ~3d), C2 (amortization gap,
@@ -815,6 +948,14 @@ also the mechanism source for A3: E3's context inference is the `c_t`
 that #7's evoker is missing, so running E1–E3 is not a detour from A3
 but a prerequisite for it.
 
-**Cheapest first sweep:** C1 (3d) → B1 (1wk) → C2 (1wk) → B2 (1wk)
-→ C3 (1wk) → D1 (2wk) → A3 (2wk) → E1 (3d) → E2 (1wk) → E3 (1wk)
-→ E4 (1wk). A1 and A2 have closed null.
+**Specialist-teacher strand** (new, 2026-12-13): F1 (many specialists teach
+one fresh learner, ~2wk), **gated on B2** — the experiment is void without a
+compositional split to supply decomposability, a measurable specialisation
+signal and shared vocabulary (see
+[`specialist-teaching-spec.md`](specialist-teaching-spec.md) §3). It tests
+the multi-agent premise's untested shape: not equals sharing with equals,
+not self-mining, but division of labour followed by teaching.
+
+**Cheapest first sweep:** B3 (hours) → C1 (3d) → B1 (running) → B2 (1wk) →
+C2 (1wk) → C3 (1wk) → B4 (days) → D1 (2wk) → A3 (2wk) → E1 (3d) → E2 (1wk)
+→ E3 (1wk) → E4 (1wk) → F1 (2wk, after B2). A1 and A2 have closed null.

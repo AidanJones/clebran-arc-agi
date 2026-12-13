@@ -102,6 +102,7 @@ A second injection class — nothing breaks, ten never-seen tasks arrive mid-run
 - **The eval-split sweep** (B0 vs B5, 5 seeds, 13M evals/run) is **1 of 10 runs in** and parked, not running: 3 runs are checkpointed and resumable, 2 have to restart, 4 have not started. `uv run python -m clebran.baselines.recover status --plan logs/plan_b0_b5_13m.json` reports it; the same command with `resume` picks it back up. The pilot says the eval split is far deeper than any training subset (the phase-1 closure closes 0.5 % of eval tasks against ~30 % of training subsets) and that the library gets 0 cross-task reuse there against 15 % on the frontier — the mechanism's own question, on genuinely unseen tasks.
 - **Strand C** — negative-transfer test on the B5D library, the amortization gap, and curriculum as a fourth channel payload.
 - **Strand D** — pluggable learners and cross-architecture curriculum transfer.
+- **Two new directions, specified but not built** (2026-12-13): **Strand F**, where a panel of task-specialist learners teaches one fresh learner — which needs a *decomposable* substrate that does not exist yet — and a **subset-robustness battery**, which asks whether the headline verdict holds on the stage-1 subset that papers 3–5 actually ran on and on harder-but-learnable task bands. Design: [`specialist-teaching-spec.md`](specialist-teaching-spec.md) and [`subset-robustness-spec.md`](subset-robustness-spec.md).
 - **An open research decision, not a doc fix:** papers 3, 4 and 5 ran on stage-1 while their text said frontier. The numbers stand; whether to re-run them on the frontier subset is yours to call.
 
 ## Where things live
@@ -114,6 +115,8 @@ A second injection class — nothing breaks, ten never-seen tasks arrive mid-run
 | [papers/](papers/README.md) | five focused papers plus the combined summary, each with `REPRODUCE.md` and a PDF |
 | [experiments/](experiments/) | one frozen directory per completed experiment |
 | [open-world-learning-spec.md](open-world-learning-spec.md) | the Strand E design, gates and pre-registration |
+| [specialist-teaching-spec.md](specialist-teaching-spec.md) | the Strand F design: many specialists teach one fresh learner |
+| [subset-robustness-spec.md](subset-robustness-spec.md) | do the results hold on a different or harder task set? |
 | [emergent-dsl-arc-spec.md](emergent-dsl-arc-spec.md) | the original design spec |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | setup, running arms, crash recovery, chunked sweeps, the codebase map, the arm table |
 

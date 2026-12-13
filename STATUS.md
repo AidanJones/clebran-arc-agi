@@ -758,3 +758,58 @@ with the matched frontier re-score above. The two underlying bugs are fixed:
 subset — rather than relabelled as the stage-1 results they are — is a research
 decision. Nothing here changes any number in them.
 
+---
+
+## N. Two new directions specified (2026-12-13) — specialist teachers, and subset robustness
+
+**No experiment was run for this section.** It records two design specs
+written from a request to explore (a) many task-specialist learners teaching
+one fresh learner, and (b) whether the existing results hold on different or
+harder task sets.
+
+| spec | strand | what it specifies |
+|---|---|---|
+| [`specialist-teaching-spec.md`](specialist-teaching-spec.md) | **Strand F** | A panel of specialists teaches one fresh learner, versus one learner with a library. Seven arms (including the mandatory order-shuffle and generalist-teacher controls), five gates (void, not null), acquisition cost as the primary endpoint, n = 20 seeds, pre-registered thresholds |
+| [`subset-robustness-spec.md`](subset-robustness-spec.md) | **§B3, §B4, and §B2 promoted** | Stage-1 replication of paper 1's ranking; harder-but-learnable difficulty bands; the compositional-OOD split promoted from "scoped" to **prerequisite**; the write-up protocol for the running eval-split sweep |
+
+**What the two questions have in common.** Both point at the same missing
+artifact: a **compositional split**. The specialist-teacher strand needs
+decomposable tasks, a measurable specialisation signal and shared vocabulary
+before it is testable at all; the subset-robustness battery needs a
+composition test because it is the only clean measure of whether the library
+*recomposes*. So §B2 is now a prerequisite rather than a parallel item.
+
+**Why the specialist-teacher strand is not testable today.** Three of the
+project's own results bear on it and all lower the prior: teaching *content*
+is neutral and *order* is the active ingredient (paper 2); task-subset
+specialisation was null, and its recombination half was never run (#3); and
+the library mechanism is real but does not expand reach (papers 1 and 3). On
+top of that, the eval split — the obvious place to look for task families —
+**fails the decomposability requirement**: 0 cross-task reuse there vs 15 % on
+the frontier means there is nothing to compose, so a specialist curriculum
+could not help a student even in principle.
+
+**The cheapest open question in the project is now §B3.** Paper 1's ranking
+(`B5 2.65 > B0 2.25 > B7 1.85 > B6 1.80 > B9 1.65 > B8 = B2 1.60 > B1 1.45`;
+B5 − B6 = +0.85, ~2.2 se) has only ever been measured on **frontier** (25 D2
++ 5 D3, no free closure), while papers 3–5 ran on **stage-1** (10 D1 + 15 D2
++ 5 D3, ~30 % free closure). Re-running the same eight arms on stage-1
+closes §M's open question empirically from the other side — and it is hours
+of compute, not weeks.
+
+**Also recorded: the eval-split sweep (roadmap §B1) was restarted on
+2026-12-13.** It had been parked at **1 of 10 runs complete** since
+2026-11-05 (B0 seed 4 done, 10 solved; three runs checkpointed and
+resumable, two to restart, four not started). The restart exposed a real
+backward-compatibility bug: checkpoints written before December carry no
+`Evaluator.world_version` key, and unpickling restores `__dict__` without
+calling `__init__`, so every resumed run died with
+`AttributeError: 'Evaluator' object has no attribute 'world_version'`.
+Fixed by `Evaluator.__setstate__` defaulting the attribute to 0 (those runs
+never changed the world), pinned by
+`tests/test_fitness_checkpoint_compat.py`. The sweep now resumes past epoch
+100 on `eval_split_b0_13m_seed1` with `CLEBRAN_SUBSET=eval_split` set
+explicitly — without it the child processes would inherit the default
+stage-1 subset and write eval-split-named logs over stage-1 data, which is
+the provenance failure this section exists to prevent.
+
