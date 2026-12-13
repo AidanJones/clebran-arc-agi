@@ -82,6 +82,21 @@ class Evaluator:
         # rig; ordinary runs never bump it and behave exactly as before.
         self.world_version = 0
 
+    def __setstate__(self, state: dict) -> None:
+        """Restore from a pickle written before ``world_version`` existed.
+
+        Unpickling restores ``__dict__`` directly and never calls
+        ``__init__``, so a checkpoint written by an older build carries no
+        ``world_version`` key and the first cached-fitness lookup raises
+        ``AttributeError: 'Evaluator' object has no attribute
+        'world_version'``. Such runs never changed the world, so 0 is the
+        correct value for them; current pickles already carry the key and
+        are left exactly as they are.
+        """
+        self.__dict__.update(state)
+        if not hasattr(self, "world_version"):
+            self.world_version = 0
+
     def invalidate_world(self) -> None:
         """The world's semantics changed: retire every cached fitness and
         every test-exact archive entry, both of which were computed under
