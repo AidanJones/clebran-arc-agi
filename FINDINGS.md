@@ -924,3 +924,66 @@ available rather than assumed.
 
 Frozen data: [`experiments/2026-12-09_owl_class2_1m/`](experiments/2026-12-09_owl_class2_1m/).
 
+
+## "Solved" is not "test-exact" — re-scoring paper 1's cost axis (2026-12-13)
+
+The reward counts a task as solved when a program reproduces **every train
+pair**. The held-out check asks a different question: does it also reproduce
+the **test** pair? On ARC-AGI a program that fits the training pairs but misses
+the test output is **not a solution**, and the two counts are not equal —
+paper 1's cost axis is built on the first one.
+
+Re-scored on the same 160 frozen frontier logs, under both rules
+(`scripts/analyze_test_exact_robustness.py`, which self-checks by
+reproducing `analysis_frontier.txt` to the digit before it prints anything):
+
+| arm | evals/solve, train-fit | evals/solve, test-exact | shift |
+|---|---|---|---|
+| B5 | 1,920,053 | 1,996,721 | +4.0 % |
+| B0 | 2,333,510 | 2,550,179 | +9.3 % |
+| B2 | 2,748,344 | 2,852,086 | +3.8 % |
+| B7 | 2,579,205 | 2,895,002 | +12.2 % |
+| B6 | 2,631,779 | 2,912,487 | +10.7 % |
+| B8 | 2,737,451 | 3,123,683 | +14.1 % |
+| B9 | 2,649,320 | 3,228,303 | +21.9 % |
+| B1 | 3,140,693 | 3,298,588 | +5.0 % |
+
+**The headline survives.** B5 is still the most efficient arm, B0 still
+second, B1 still last: *the library buys the cheapest acquisition and the
+divergent-lineage arms do not beat it* is unchanged, and every arm's cost
+rises under the stricter rule, so the claim is if anything understated.
+**Ten of the eleven paired-by-seed contrasts keep their sign**; the one that
+flips (B9 − B2, +0.05 → −0.10) was already ≈ 0 and no published claim depends
+on it.
+
+**The middle of the table does not survive.** The ordering moves —
+B2 7th → 3rd, B9 5th → 7th, four rank positions change — so the five middle
+arms should be read as a band, not a ranking. The shuffle is a property of the
+counting rule, not of the arms: the train-only rate per arm (6.0–15.2 %) and
+the cost inflation correlate only weakly (r = +0.37), because the inflation
+also depends on which seeds the train-only claims land in.
+
+**And the gap widens with difficulty**, which is the part that matters for
+everything downstream:
+
+| substrate | claimed solves | train-only | rate | cost shift |
+|---|---|---|---|---|
+| stage-1 (B5-4M, 15 seeds) | 182 | 3 | 1.6 % | 1.014× |
+| frontier (8 arms × 20 seeds) | 520 | 57 | 11.0 % | 1.038–1.219× |
+| eval split (B0-13M, seed 4) | 10 | 2 | 20.0 % | 1.250× |
+
+**The harder and more out-of-distribution the task set, the more the
+train-fit count overstates capability.** On stage-1 the two counts are nearly
+the same (12.13 vs 11.93 solved per seed); on the eval split a fifth of the
+claims are not ARC solutions.
+
+**What this changes.** The eval-split write-up (§B1 / §R4) must count
+test-exact solves — the number to report there is **8 test-exact out of 400**
+(B0 seed 4, 13M evals), not 10. And every harder-or-different task set (§B4,
+§R2) has to be scored under both rules from the start, because the two rules
+separate more as the substrate gets harder.
+
+*Artifacts:* [`experiments/2026-12-13_test_exact_robustness/`](experiments/2026-12-13_test_exact_robustness/).
+This is a re-score of frozen evidence, not a new result: no run was executed,
+no published text changed, and paper 1's headline stands.
+

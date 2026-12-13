@@ -835,3 +835,64 @@ explicitly — without it the child processes would inherit the default
 stage-1 subset and write eval-split-named logs over stage-1 data, which is
 the provenance failure this section exists to prevent.
 
+
+## O. The counting rule: "solved" is not "test-exact" (2026-12-13)
+
+**The reward and the held-out check ask different questions.** `solved` asks
+whether a program reproduces **every train pair**; `Evaluator.test_exact` asks
+whether it also reproduces the **test** pair, and its own docstring says
+"not part of the reward — used only for reporting". On ARC-AGI a program that
+fits the train pairs but misses the test output is not a solution. Paper 1's
+cost axis is built on the first count.
+
+Re-scoring the 160 frozen frontier logs under the second count
+(`scripts/analyze_test_exact_robustness.py`, self-checking: it reproduces
+`analysis_frontier.txt` to the digit before printing anything):
+
+| | train-fit rule | test-exact rule |
+|---|---|---|
+| best arm | B5, 1,920,053 evals/solve | B5, 1,996,721 |
+| second | B0, 2,333,510 | B0, 2,550,179 |
+| worst | B1, 3,140,693 | B1, 3,298,588 |
+| middle five | ordered B7 > B6 > B9 > B8 > B2 | ordered B2 > B7 > B6 > B8 > B9 |
+| paired contrasts keeping their sign | — | **10 of 11** (the flip is B9 − B2, +0.05 → −0.10, already ~0) |
+
+**Paper 1's headline stands**: the library buys the cheapest acquisition and
+the divergent-lineage arms do not beat it, and every arm's cost *rises* under
+the stricter rule. What does not stand is the **ranking of the middle five
+arms** — four rank positions move — so those should be reported as a band.
+
+**The gap widens with difficulty**, which is the operational consequence:
+
+| substrate | claimed | train-only | rate | cost shift |
+|---|---|---|---|---|
+| stage-1 (B5-4M, 15 seeds) | 182 | 3 | 1.6 % | 1.014x |
+| frontier (8 arms x 20 seeds) | 520 | 57 | 11.0 % | 1.038-1.219x |
+| eval split (B0-13M, seed 4) | 10 | 2 | 20.0 % | 1.250x |
+
+**Rules that follow, and apply to every arm still to be run:**
+
+1. The eval-split write-up (§B1 / §R4) counts **test-exact** solves. The
+   headline for B0 seed 4 is **8 test-exact out of 400**, not 10.
+2. Every harder-or-different task set (§B4 / §R2) is scored under **both**
+   rules from the start, because the rules separate more as the substrate gets
+   harder.
+3. `clebran/metrics/cost.py` still reports the train-fit rule. That is
+   unchanged — it is the frozen table's definition — but any *new* table must
+   carry the test-exact column beside it.
+
+**This is a re-score, not a correction.** No run was executed, no published
+text changed, and the frozen artefacts are untouched. Record:
+[`experiments/2026-12-13_test_exact_robustness/`](experiments/2026-12-13_test_exact_robustness/).
+
+**Live operational state (2026-12-13, ~16:50).** The eval-split sweep is
+running at a **measured 1,164 evals/s** wall-clock (150 s sample; instantaneous
+epoch rate ~1,600 evals/s). That corrects an earlier estimate of "~370
+evals/s" that put the sweep 2-4 days out: the real figure is **~19-27 h** for
+the remaining 9 runs (106.8M evals), not days. B3 remains queued behind it
+(`scripts/run_b3_stage1_replication.ps1`, waiting on the sweep's PID). Running
+B3 concurrently is *methodologically safe* — the compute unit is
+candidate-evaluations, there is no wall-clock cutoff in the search path, and
+the arms seed deterministically — so the only constraint is RAM: the sweep
+holds ~1.1 GB, and B3's 4 workers are capped at 2.5 GB each (13.6 GB free).
+
