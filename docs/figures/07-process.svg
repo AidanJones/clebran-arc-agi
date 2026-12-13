@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" width="900" height="412" role="img" aria-label="Process beats content: the order of acquisition matters, the content does not">
+<title>Process beats content: the order of acquisition matters, the content does not</title>
+<rect x="0" y="0" width="900" height="412" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">Process beats content: the order of acquisition matters, the content does not</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Paper 2 — three matched-compute teach→test experiments, cost-to-solve as the endpoint</text>
+<rect x="32.0" y="92.0" width="400.0" height="230.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="118.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">Content: taught concepts are acquired, not deployed</text>
+<text x="48.0" y="138.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">peers solve 70–78 % of the tasks they are taught</text>
+<rect x="48.0" y="154.0" width="300.0" height="22.0" rx="4" fill="#16a34a"/>
+<text x="356.0" y="170.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a" text-anchor="start">70–78 %</text>
+<text x="48.0" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">gain on real tasks</text>
+<rect x="48.0" y="204.0" width="300.0" height="22.0" rx="4" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<rect x="48.0" y="204.0" width="4.0" height="22.0" rx="2" fill="#dc2626"/>
+<text x="356.0" y="220.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">≈ 0</text>
+<text x="48.0" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">Relevant teaching is neutral (−986 evals, p = 0.97);</text>
+<text x="48.0" y="272.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">irrelevant teaching is harmful — negative transfer.</text>
+<text x="48.0" y="298.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">No number of students amortises a per-student loss.</text>
+<rect x="452.0" y="92.0" width="416.0" height="230.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="468.0" y="118.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">Process: hold content fixed, vary only the order</text>
+<text x="468.0" y="138.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">target solve rate on the held-out task (n = 54 runs per arm)</text>
+<text x="468.0" y="167.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">foundations-first</text>
+<rect x="600.0" y="154.0" width="136.3" height="18.0" rx="3" fill="#16a34a"/>
+<text x="744.3" y="167.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a" text-anchor="start">48.1 %</text>
+<text x="468.0" y="197.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">shuffled</text>
+<rect x="600.0" y="184.0" width="110.2" height="18.0" rx="3" fill="#64748b"/>
+<text x="718.2" y="197.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#64748b" text-anchor="start">38.9 %</text>
+<text x="468.0" y="227.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">foundations-last</text>
+<rect x="600.0" y="214.0" width="94.3" height="18.0" rx="3" fill="#dc2626"/>
+<text x="702.4" y="227.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626" text-anchor="start">33.3 %</text>
+<text x="468.0" y="257.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">cold (no teaching)</text>
+<rect x="600.0" y="244.0" width="83.9" height="18.0" rx="3" fill="#94a3b8"/>
+<text x="691.9" y="257.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="start">29.6 %</text>
+<text x="468.0" y="286.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">Curriculum actually acquired: forward 47 % vs reverse 23 % —</text>
+<text x="468.0" y="302.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a" text-anchor="start">a dependency-violating order halves it. McNemar 9 wins vs 1, p = 0.021.</text>
+<rect x="32.0" y="336.0" width="836.0" height="42.0" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.0"/>
+<text x="48.0" y="362.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">An apparent 2× teaching speedup reversed once the missing no-teaching baseline was added: the effect was the harm done to a mis-targeted control.</text>
+<text x="32.0" y="396.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: papers/02-how-you-learned-it/paper.md (abstract, §3); experiments/2026-07-24_order_process/analysis.txt; 2026-07-23_transfer_probe/</text>
+</svg>

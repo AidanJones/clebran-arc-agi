@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 404" width="900" height="404" role="img" aria-label="The library mechanism is real — it just does not expand the frontier">
+<title>The library mechanism is real — it just does not expand the frontier</title>
+<rect x="0" y="0" width="900" height="404" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">The library mechanism is real — it just does not expand the frontier</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Dreaming (B5D) vs the central library (B5) at 4M candidate-evaluations</text>
+<rect x="32.0" y="92.0" width="196.0" height="196.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="118.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">library size</text>
+<text x="48.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">abstractions</text>
+<rect x="48.0" y="177.0" width="44.0" height="19.0" rx="3" fill="#2563eb"/>
+<text x="100.0" y="180.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="start">8.5</text>
+<text x="100.0" y="194.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5</text>
+<rect x="48.0" y="214.0" width="44.0" height="38.0" rx="3" fill="#7c3aed"/>
+<text x="100.0" y="236.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#7c3aed" text-anchor="start">17.0</text>
+<text x="100.0" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5D</text>
+<rect x="244.0" y="92.0" width="196.0" height="196.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="260.0" y="118.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">library used</text>
+<text x="260.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">% of the library</text>
+<rect x="260.0" y="193.1" width="44.0" height="2.9" rx="3" fill="#2563eb"/>
+<text x="312.0" y="180.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="start">6.6%</text>
+<text x="312.0" y="194.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5</text>
+<rect x="260.0" y="214.0" width="44.0" height="38.0" rx="3" fill="#7c3aed"/>
+<text x="312.0" y="236.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#7c3aed" text-anchor="start">85.7%</text>
+<text x="312.0" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5D</text>
+<rect x="456.0" y="92.0" width="196.0" height="196.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="472.0" y="118.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">cross-task reuse</text>
+<text x="472.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">reuses per abstraction</text>
+<rect x="472.0" y="195.7" width="44.0" height="0.3" rx="3" fill="#2563eb"/>
+<text x="524.0" y="180.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="start">0.1</text>
+<text x="524.0" y="194.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5</text>
+<rect x="472.0" y="214.0" width="44.0" height="38.0" rx="3" fill="#7c3aed"/>
+<text x="524.0" y="236.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#7c3aed" text-anchor="start">12.4</text>
+<text x="524.0" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5D</text>
+<rect x="668.0" y="92.0" width="196.0" height="196.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="684.0" y="118.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">solves / 30</text>
+<text x="684.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">tied (± 1.06 / ± 1.12)</text>
+<rect x="684.0" y="158.6" width="44.0" height="37.4" rx="3" fill="#2563eb"/>
+<text x="736.0" y="180.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="start">12.13</text>
+<text x="736.0" y="194.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5</text>
+<rect x="684.0" y="214.0" width="44.0" height="38.0" rx="3" fill="#7c3aed"/>
+<text x="736.0" y="236.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#7c3aed" text-anchor="start">12.33</text>
+<text x="736.0" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">B5D</text>
+<rect x="684.0" y="256.0" width="118.1" height="20.0" rx="10.0" fill="#d97706"/>
+<text x="743.0" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">no frontier gain</text>
+<rect x="32.0" y="300.0" width="836.0" height="58.0" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.0"/>
+<text x="48.0" y="322.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">B5D&#x27;s library is 2× larger, 13× more used and 124× more cross-task-reused than B5&#x27;s —</text>
+<text x="48.0" y="342.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">and it solves the same number of tasks. Transport is solved; discovery is not.</text>
+<text x="32.0" y="388.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: FINDINGS.md (dreaming 4M escalation, 2026-08-30); experiments/2026-08-30_b5d_4m/</text>
+</svg>

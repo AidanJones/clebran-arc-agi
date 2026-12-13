@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 452" width="900" height="452" role="img" aria-label="Open-world adaptation: the agent notices the world changed, and repairs its model">
+<title>Open-world adaptation: the agent notices the world changed, and repairs its model</title>
+<rect x="0" y="0" width="900" height="452" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">Open-world adaptation: the agent notices the world changed, and repairs its model</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Injection class 1 — primitive semantics permuted mid-run · 1M evals × 5 seeds, paired to the evaluation</text>
+<rect x="32.0" y="96.0" width="430.0" height="244.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="122.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">Claimed vs verified solves / 30</text>
+<text x="48.0" y="140.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">the incumbent never notices its programs stopped working</text>
+<text x="48.0" y="171.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5 incumbent</text>
+<rect x="190.0" y="158.0" width="139.1" height="9.0" rx="2" fill="#94a3b8"/>
+<rect x="190.0" y="169.0" width="90.0" height="9.0" rx="2" fill="#2563eb"/>
+<text x="335.1" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#6b7280" text-anchor="start">10.20</text>
+<text x="286.0" y="178.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="start">6.60</text>
+<text x="48.0" y="203.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5DET re-learn</text>
+<rect x="190.0" y="190.0" width="136.4" height="9.0" rx="2" fill="#94a3b8"/>
+<rect x="190.0" y="201.0" width="87.3" height="9.0" rx="2" fill="#2563eb"/>
+<text x="332.4" y="198.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#6b7280" text-anchor="start">10.00</text>
+<text x="283.3" y="210.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="start">6.40</text>
+<text x="48.0" y="235.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5R repair</text>
+<rect x="190.0" y="222.0" width="141.8" height="9.0" rx="2" fill="#94a3b8"/>
+<rect x="190.0" y="233.0" width="141.8" height="9.0" rx="2" fill="#2563eb"/>
+<text x="337.8" y="230.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#6b7280" text-anchor="start">10.40</text>
+<text x="337.8" y="242.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="start">10.40</text>
+<text x="48.0" y="267.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5C context</text>
+<rect x="190.0" y="254.0" width="141.8" height="9.0" rx="2" fill="#94a3b8"/>
+<rect x="190.0" y="265.0" width="139.1" height="9.0" rx="2" fill="#2563eb"/>
+<text x="337.8" y="262.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#6b7280" text-anchor="start">10.40</text>
+<text x="335.1" y="274.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="start">10.20</text>
+<text x="48.0" y="299.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5NULL control</text>
+<rect x="190.0" y="286.0" width="141.8" height="9.0" rx="2" fill="#94a3b8"/>
+<rect x="190.0" y="297.0" width="141.8" height="9.0" rx="2" fill="#2563eb"/>
+<text x="337.8" y="294.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#6b7280" text-anchor="start">10.40</text>
+<text x="337.8" y="306.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="start">10.40</text>
+<text x="48.0" y="328.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">grey = claimed · blue = verified by re-running the stored program</text>
+<rect x="482.0" y="96.0" width="386.0" height="244.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="498.0" y="122.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="start">Evaluations to recover (log scale)</text>
+<text x="498.0" y="140.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">lower is better — 20 of 49 verified tasks broke in every run</text>
+<text x="498.0" y="175.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5R local repair</text>
+<rect x="630.0" y="162.0" width="13.7" height="16.0" rx="3" fill="#16a34a"/>
+<text x="651.7" y="174.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a" text-anchor="start">315 ± 125</text>
+<text x="498.0" y="211.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">B5C joint context</text>
+<rect x="630.0" y="198.0" width="22.7" height="16.0" rx="3" fill="#0d9488"/>
+<text x="660.7" y="210.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#0d9488" text-anchor="start">667 ± 181</text>
+<text x="498.0" y="247.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">cold re-learning</text>
+<rect x="630.0" y="234.0" width="99.9" height="16.0" rx="3" fill="#dc2626"/>
+<text x="737.9" y="246.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626" text-anchor="start">≥ 427,966 (censored)</text>
+<text x="498.0" y="283.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">do nothing</text>
+<rect x="630.0" y="270.0" width="99.9" height="16.0" rx="3" fill="#dc2626"/>
+<text x="737.9" y="282.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626" text-anchor="start">≥ 428,043 (censored)</text>
+<text x="498.0" y="328.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="start">≥ 1,358× cheaper than re-learning (pre-registered threshold: 5×)</text>
+<rect x="32.0" y="354.0" width="836.0" height="62.0" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.0"/>
+<text x="48.0" y="378.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="start">The global-context arm closes null with a mechanism, not by exhaustion: it costs 2.12× more (paired −352 evals, p &lt; 0.001)…</text>
+<text x="48.0" y="398.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">…yet the relabeling it inferred is exactly right in 16 of 16 entries. The context variable is identifiable; here its price is not worth paying.</text>
+<text x="32.0" y="436.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: FINDINGS.md (class 1, 2026-12-08); papers/05-open-world/paper.md; experiments/2026-12-08_owl_class1_1m/</text>
+</svg>

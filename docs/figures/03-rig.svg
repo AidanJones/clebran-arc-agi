@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 384" width="900" height="384" role="img" aria-label="Why the nulls are trustworthy: a matched-compute rig">
+<title>Why the nulls are trustworthy: a matched-compute rig</title>
+<rect x="0" y="0" width="900" height="384" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">Why the nulls are trustworthy: a matched-compute rig</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Everything that could confound a comparison is fixed, metered, or frozen</text>
+<rect x="32.0" y="84.0" width="270.0" height="200.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="110.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2933" text-anchor="start">Fixed</text>
+<text x="48.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· same DSL (Hodel&#x27;s arc-dsl)</text>
+<text x="48.0" y="156.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· same interpreter, same caps</text>
+<text x="48.0" y="176.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· same pure-outcome fitness</text>
+<text x="48.0" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· same 30-task subset</text>
+<text x="48.0" y="216.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· same primitive pool</text>
+<rect x="316.0" y="84.0" width="270.0" height="200.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="332.0" y="110.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2933" text-anchor="start">Metered</text>
+<text x="332.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· compute unit = candidate-evals</text>
+<text x="332.0" y="156.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· audited spread ≤ 0.27 %</text>
+<text x="332.0" y="176.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· 0.10 % on the headline sweep</text>
+<text x="332.0" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· verification on a separate</text>
+<text x="332.0" y="216.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· evaluator (never bills the agent)</text>
+<rect x="600.0" y="84.0" width="268.0" height="200.0" rx="10" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="616.0" y="110.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2933" text-anchor="start">Frozen</text>
+<text x="616.0" y="136.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· per-experiment README</text>
+<text x="616.0" y="156.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· raw per-arm-seed summaries</text>
+<text x="616.0" y="176.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· gate output + commit hash</text>
+<text x="616.0" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· every paper number traceable</text>
+<text x="616.0" y="216.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">· 149 tests in the suite</text>
+<rect x="32.0" y="298.0" width="836.0" height="48.0" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.0"/>
+<text x="48.0" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">Subsets in play: stage-1 (30 tasks, 69 primitives — the rig default) · frontier (30 tasks, 68 primitives)</text>
+<text x="48.0" y="336.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">eval split (400 tasks, 160 primitives) · hard15 (54) · random15 (44) — each run logs its pool size, so the subset is auditable.</text>
+<text x="32.0" y="368.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: STATUS.md §A/§M; scripts/subset_provenance_audit.py; experiments/*/README.md</text>
+</svg>

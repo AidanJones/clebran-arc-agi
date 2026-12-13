@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 454" width="900" height="454" role="img" aria-label="The discovery menu: six pre-registered attacks, six nulls">
+<title>The discovery menu: six pre-registered attacks, six nulls</title>
+<rect x="0" y="0" width="900" height="454" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">The discovery menu: six pre-registered attacks, six nulls</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">1M candidate-evaluations × 5 seeds each, matched on every other axis (stage-1 subset, 69-primitive pool)</text>
+<text x="48.0" y="88.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">#</text>
+<text x="88.0" y="88.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">mechanism</text>
+<text x="330.0" y="88.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">axis varied</text>
+<text x="500.0" y="88.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">result vs B5</text>
+<text x="760.0" y="88.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">verdict</text>
+<rect x="32.0" y="96.0" width="836.0" height="30.0" rx="6" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="116.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">#1</text>
+<text x="88.0" y="116.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">failure-mode dreaming</text>
+<text x="330.0" y="116.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">practice pool</text>
+<text x="500.0" y="116.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">−1.60 (p = 0.007)</text>
+<rect x="760.0" y="101.0" width="41.5" height="20.0" rx="10.0" fill="#dc2626"/>
+<text x="780.8" y="115.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">NULL</text>
+<rect x="32.0" y="132.0" width="836.0" height="30.0" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="152.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">#2</text>
+<text x="88.0" y="152.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">heterogeneous fitness</text>
+<text x="330.0" y="152.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">fitness signal</text>
+<text x="500.0" y="152.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">−0.80</text>
+<rect x="760.0" y="137.0" width="41.5" height="20.0" rx="10.0" fill="#dc2626"/>
+<text x="780.8" y="151.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">NULL</text>
+<rect x="32.0" y="168.0" width="836.0" height="30.0" rx="6" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="188.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">#3</text>
+<text x="88.0" y="188.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">task-subset specialization</text>
+<text x="330.0" y="188.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">task pool</text>
+<text x="500.0" y="188.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">0 test-exact on hard15</text>
+<rect x="760.0" y="173.0" width="41.5" height="20.0" rx="10.0" fill="#dc2626"/>
+<text x="780.8" y="187.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">NULL</text>
+<rect x="32.0" y="204.0" width="836.0" height="30.0" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="224.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">#4</text>
+<text x="88.0" y="224.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">novelty search</text>
+<text x="330.0" y="224.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">objective</text>
+<text x="500.0" y="224.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.00 vs 10.20 (degenerate)</text>
+<rect x="760.0" y="209.0" width="41.5" height="20.0" rx="10.0" fill="#dc2626"/>
+<text x="780.8" y="223.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">NULL</text>
+<rect x="32.0" y="240.0" width="836.0" height="30.0" rx="6" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="260.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">#5</text>
+<text x="88.0" y="260.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">learned L1 as proposer</text>
+<text x="330.0" y="260.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">new dimension</text>
+<text x="500.0" y="260.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">−0.40 / −0.20</text>
+<rect x="760.0" y="245.0" width="41.5" height="20.0" rx="10.0" fill="#dc2626"/>
+<text x="780.8" y="259.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">NULL</text>
+<rect x="32.0" y="276.0" width="836.0" height="30.0" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="296.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">#6</text>
+<text x="88.0" y="296.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">operator self-modification</text>
+<text x="330.0" y="296.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">new dimension</text>
+<text x="500.0" y="296.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">+0.20 (within noise)</text>
+<rect x="760.0" y="281.0" width="41.5" height="20.0" rx="10.0" fill="#dc2626"/>
+<text x="780.8" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">NULL</text>
+<rect x="32.0" y="312.0" width="836.0" height="30.0" rx="6" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="332.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="start">#7</text>
+<text x="88.0" y="332.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">L3 evoker</text>
+<text x="330.0" y="332.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">world-model capstone</text>
+<text x="500.0" y="332.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">not yet run</text>
+<rect x="760.0" y="317.0" width="41.5" height="20.0" rx="10.0" fill="#7c3aed"/>
+<text x="780.8" y="331.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">OPEN</text>
+<rect x="32.0" y="358.0" width="836.0" height="62.0" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.0"/>
+<text x="48.0" y="382.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">0-for-6 of 7: no mechanism inside the current DSL / interpreter / fitness expands B5&#x27;s reach at 1M, whichever axis you vary.</text>
+<text x="48.0" y="402.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">Adding a new dimension the lineage can search (a learned L1, a self-modifying operator pool) does not help either.</text>
+<text x="32.0" y="438.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: papers/04-discovery-bottleneck/paper.md; STATUS.md §F; experiments/2026-08-31_*, 2026-09-22_*, 2026-09-24_*, 2026-10-07_*, 2026-10-12_*, 2026-10-14_*</text>
+</svg>

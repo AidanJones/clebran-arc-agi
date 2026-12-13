@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="Five papers, one rig: how the work unfolded">
+<title>Five papers, one rig: how the work unfolded</title>
+<rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">Five papers, one rig: how the work unfolded</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">July → December 2026 — each paper is a self-contained directory with its own REPRODUCE.md and frozen data</text>
+<line x1="70.0" y1="118.0" x2="830.0" y2="118.0" stroke="#94a3b8" stroke-width="2"/>
+<line x1="70.0" y1="113.0" x2="70.0" y2="123.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="70.0" y="106.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">Jul 2026</text>
+<line x1="222.0" y1="113.0" x2="222.0" y2="123.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="222.0" y="106.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">Aug 2026</text>
+<line x1="374.0" y1="113.0" x2="374.0" y2="123.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="374.0" y="106.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">Sep 2026</text>
+<line x1="526.0" y1="113.0" x2="526.0" y2="123.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="526.0" y="106.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">Oct 2026</text>
+<line x1="678.0" y1="113.0" x2="678.0" y2="123.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="678.0" y="106.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">Nov 2026</text>
+<line x1="830.0" y1="113.0" x2="830.0" y2="123.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="830.0" y="106.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">Dec 2026</text>
+<line x1="85.2" y1="118.0" x2="85.2" y2="152.0" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="85.2" cy="118.0" r="5.0" fill="#2563eb"/>
+<text x="85.2" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb" text-anchor="middle">Paper 1</text>
+<text x="85.2" y="182.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">frontier sweep, B5 wins</text>
+<text x="85.2" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">falsification</text>
+<line x1="199.2" y1="118.0" x2="199.2" y2="232.0" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="199.2" cy="118.0" r="5.0" fill="#0d9488"/>
+<text x="199.2" y="246.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0d9488" text-anchor="middle">Paper 2</text>
+<text x="199.2" y="262.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">transfer probe, order effect</text>
+<text x="199.2" y="276.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">reorientation</text>
+<line x1="320.8" y1="118.0" x2="320.8" y2="152.0" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="320.8" cy="118.0" r="5.0" fill="#7c3aed"/>
+<text x="320.8" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="middle">Paper 3</text>
+<text x="320.8" y="182.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">cost axis, dreaming, planner</text>
+<text x="320.8" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">first integration</text>
+<line x1="450.0" y1="118.0" x2="450.0" y2="232.0" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="450.0" cy="118.0" r="5.0" fill="#dc2626"/>
+<text x="450.0" y="246.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">Paper 4</text>
+<text x="450.0" y="262.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">menu #1–#6 all null</text>
+<text x="450.0" y="276.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">discovery bottleneck</text>
+<line x1="586.8" y1="118.0" x2="586.8" y2="152.0" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="586.8" cy="118.0" r="5.0" fill="#d97706"/>
+<text x="586.8" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#d97706" text-anchor="middle">eval split</text>
+<text x="586.8" y="182.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">B5 on all 400 held-out tasks</text>
+<text x="586.8" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">generalisation pilot</text>
+<line x1="792.0" y1="118.0" x2="792.0" y2="232.0" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="792.0" cy="118.0" r="5.0" fill="#16a34a"/>
+<text x="792.0" y="246.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a" text-anchor="middle">Paper 5</text>
+<text x="792.0" y="262.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">open-world class 1 + 2</text>
+<text x="792.0" y="276.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6b7280" text-anchor="middle">adaptation by inference</text>
+<rect x="32.0" y="320.0" width="836.0" height="60.0" rx="8" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.0"/>
+<text x="48.0" y="342.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">26 frozen experiment directories · 6 papers, each with a PDF · 149 tests · every paper number traceable through its REPRODUCE.md to an experiments/ folder.</text>
+<text x="48.0" y="362.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">The subset each run used is auditable: every start record logs its pool size (69 = stage-1, 68 = frontier).</text>
+<text x="32.0" y="414.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: experiments/ directory index (STATUS.md §K); papers/README.md</text>
+</svg>

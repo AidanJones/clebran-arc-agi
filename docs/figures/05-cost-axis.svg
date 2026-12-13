@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 472" width="900" height="472" role="img" aria-label="The cost axis: communication is a transport tax, not a discovery engine">
+<title>The cost axis: communication is a transport tax, not a discovery engine</title>
+<rect x="0" y="0" width="900" height="472" fill="#ffffff"/>
+<text x="32.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933" text-anchor="start">The cost axis: communication is a transport tax, not a discovery engine</text>
+<text x="32.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Same runs, re-scored as candidate-evaluations per solve (lower is better, ± SD)</text>
+<line x1="124.0" y1="92.0" x2="124.0" y2="336.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="124.0" y="350.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">0.0 M</text>
+<line x1="315.3" y1="92.0" x2="315.3" y2="336.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="315.3" y="350.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">1.5 M</text>
+<line x1="506.7" y1="92.0" x2="506.7" y2="336.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="506.7" y="350.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">3.0 M</text>
+<line x1="698.0" y1="92.0" x2="698.0" y2="336.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="698.0" y="350.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">4.5 M</text>
+<text x="32.0" y="115.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2933" text-anchor="start">B5 library</text>
+<rect x="124.0" y="103.0" width="244.9" height="16.0" rx="3" fill="#2563eb"/>
+<line x1="239.6" y1="111.0" x2="498.2" y2="111.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="239.6" y1="107.0" x2="239.6" y2="115.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="498.2" y1="107.0" x2="498.2" y2="115.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="508.2" y="115.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f2933" text-anchor="start">1.92 M ± 1.01 M</text>
+<text x="32.0" y="145.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B0 single</text>
+<rect x="124.0" y="133.0" width="297.7" height="16.0" rx="3" fill="#0d9488"/>
+<line x1="257.9" y1="141.0" x2="585.5" y2="141.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="257.9" y1="137.0" x2="257.9" y2="145.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="585.5" y1="137.0" x2="585.5" y2="145.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="595.5" y="145.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.33 M ± 1.28 M</text>
+<text x="32.0" y="175.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B7 unconstrained</text>
+<rect x="124.0" y="163.0" width="329.0" height="16.0" rx="3" fill="#64748b"/>
+<line x1="290.2" y1="171.0" x2="615.7" y2="171.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="290.2" y1="167.0" x2="290.2" y2="175.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="615.7" y1="167.0" x2="615.7" y2="175.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="625.7" y="175.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.58 M ± 1.28 M</text>
+<text x="32.0" y="205.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B6 constrained</text>
+<rect x="124.0" y="193.0" width="335.7" height="16.0" rx="3" fill="#64748b"/>
+<line x1="301.3" y1="201.0" x2="618.2" y2="201.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="301.3" y1="197.0" x2="301.3" y2="205.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="618.2" y1="197.0" x2="618.2" y2="205.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="628.2" y="205.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.63 M ± 1.24 M</text>
+<text x="32.0" y="235.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B9 unconstrained</text>
+<rect x="124.0" y="223.0" width="337.9" height="16.0" rx="3" fill="#64748b"/>
+<line x1="322.7" y1="231.0" x2="601.1" y2="231.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="322.7" y1="227.0" x2="322.7" y2="235.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="601.1" y1="227.0" x2="601.1" y2="235.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="611.1" y="235.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.65 M ± 1.09 M</text>
+<text x="32.0" y="265.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B8 constrained</text>
+<rect x="124.0" y="253.0" width="349.1" height="16.0" rx="3" fill="#64748b"/>
+<line x1="328.9" y1="261.0" x2="617.4" y2="261.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="328.9" y1="257.0" x2="328.9" y2="265.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="617.4" y1="257.0" x2="617.4" y2="265.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="627.4" y="265.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.74 M ± 1.13 M</text>
+<text x="32.0" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B2 constrained</text>
+<rect x="124.0" y="283.0" width="350.5" height="16.0" rx="3" fill="#64748b"/>
+<line x1="322.2" y1="291.0" x2="626.8" y2="291.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="322.2" y1="287.0" x2="322.2" y2="295.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="626.8" y1="287.0" x2="626.8" y2="295.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="636.8" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">2.75 M ± 1.19 M</text>
+<text x="32.0" y="325.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">B1 isolated</text>
+<rect x="124.0" y="313.0" width="400.7" height="16.0" rx="3" fill="#d97706"/>
+<line x1="373.8" y1="321.0" x2="675.6" y2="321.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="373.8" y1="317.0" x2="373.8" y2="325.0" stroke="#1f2933" stroke-width="1.4"/>
+<line x1="675.6" y1="317.0" x2="675.6" y2="325.0" stroke="#1f2933" stroke-width="1.4"/>
+<text x="685.6" y="325.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="start">3.14 M ± 1.18 M</text>
+<rect x="32.0" y="362.0" width="836.0" height="74.0" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.0"/>
+<text x="48.0" y="386.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start">Matched frontier re-score: B5 is 1.2× cheaper per solve than B0 and 1.6× cheaper than the isolated floor.</text>
+<text x="48.0" y="406.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="start">Corrected 2026-12-09: the earlier table mixed stage-1 rows with frontier rows and claimed 7–10×. That claim is withdrawn.</text>
+<text x="48.0" y="424.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">The original analysis.txt is kept as the historical record.</text>
+<text x="32.0" y="456.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Source: experiments/2026-08-29_cost_axis/analysis_frontier.txt (frozen re-score, no new runs); paper 1 §3.3</text>
+</svg>
