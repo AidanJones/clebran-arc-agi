@@ -4,8 +4,24 @@
 §R1. Driver: [`scripts/run_b3_stage1_replication.ps1`](../../scripts/run_b3_stage1_replication.ps1).
 Analysis: [`scripts/analyze_b3_stage1.py`](../../scripts/analyze_b3_stage1.py).
 
-**Status (2026-12-13):** harness built and validated; the sweep is **queued**
-to start when the eval-split sweep (roadmap §B1) finishes. No results yet.
+**Status (2026-12-16):** harness built and validated; the sweep is
+**running** — 8 arms × 20 seeds × 4M evals, 3 workers, alongside the
+eval-split sweep (roadmap §B1). No results yet.
+
+The sweep was originally queued to start only when the eval-split sweep
+finished. It was started early because the measured throughput of the
+eval-split sweep (1,164 evals/s) put it about a day away rather than the
+2–4 days previously estimated, so the two now run concurrently on an
+8-core box. The compute unit is candidate-evaluations, never wall-clock,
+and the arms seed deterministically, so running them together changes
+only when things finish, not what they find.
+
+It was interrupted by a machine restart on 2026-12-16 and resumed from
+its checkpoints; the sweep driver is idempotent, so it picks each run up
+at the epoch it reached rather than restarting it. The interpreter's
+pre-call guards do not fire on stage-1 (the largest patch stage-1 hands
+to a guarded primitive is 900 cells, a whole grid), so the restart
+changed nothing about what the arms would find.
 
 ---
 
