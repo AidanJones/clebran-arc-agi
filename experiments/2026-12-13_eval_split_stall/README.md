@@ -111,6 +111,18 @@ grid — and no `manhattan`/`adjacent`/`gravitate` call at all. The 1,000-cell
 bound is therefore above everything stage-1 does, and it refuses only the
 44,100-cell object that caused the stall.
 
+> **Correction (2026-12-16).** That measurement was taken on the wrong
+> subset to justify a guard for the eval split. Stage-1's primitive pool is
+> **69 primitives**; `manhattan`, `adjacent` and `gravitate` are **not in
+> it**, so the instrumented run could not have observed them — "no call at
+> all" was guaranteed by the pool, not by the search. The eval split's pool
+> is **all 160 primitives**, so it had all three in reach the whole time,
+> and a 900-cell object — an ordinary 30×30 task's worth of cells — costs
+> **18.4 seconds** per `gravitate` call. The guard's 1,000-cell ceiling
+> allows exactly that. The fix was to make the three primitives fast rather
+> than to police them; see
+> [`2026-12-16_quadratic_cost/`](../2026-12-16_quadratic_cost/README.md).
+
 **Caveat, stated plainly:** the frozen logs record the programs that were
 *solved*, not every candidate that was evaluated, so the argument above is
 "no frozen run could have contained a candidate slow enough to be

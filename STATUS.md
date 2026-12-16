@@ -1022,3 +1022,83 @@ have contained.
 Reproduction: `scripts/repro_interpreter_blowup.py` (now three hazards).
 Record: [`experiments/2026-12-16_cartesian_stall/`](experiments/2026-12-16_cartesian_stall/README.md).
 
+
+## R. The third stall: the quadratic primitives were slow, not just unguarded (2026-12-16)
+
+**The eval-split sweep stalled a third time**, and this one exposed a
+mistake in the December fix's reasoning.
+
+With both guards in place, `eval_split_b0_13m_seed3` resumed from epoch 60,
+wrote epoch 61, and then grew to **10.6 GB** of resident memory over three
+minutes. The chunk's own 2,500 MB ceiling never fired: it is checked
+between tasks, and the memory went up inside one of them.
+
+**The measurement that justified the December guard could not have observed
+what it claimed.** It read:
+
+> A direct measurement on stage-1 (B0, 300k evals, instrumented) found ...
+> no `manhattan`/`adjacent`/`gravitate` call at all.
+
+But stage-1's primitive pool is **69 primitives**, and those three are **not
+in it** -- "no call at all" was guaranteed by the pool, not by the search.
+The eval split's pool is **all 160 primitives**, so it had all three in
+reach throughout, and the guard's 1,000-cell ceiling allowed the very case
+that mattered: a **900-cell object**, which is an ordinary 30x30 ARC task's
+worth of cells, not an artefact.
+
+**What that costs.** `adjacent(a, b)` is defined as `manhattan(a, b) == 1`,
+which compares every cell of `a` with every cell of `b`; `gravitate` calls
+it up to 42 times. Measured:
+
+| | vendored |
+|---|---|
+| `gravitate`, 625-cell object | 7.95 s per evaluation |
+| `gravitate`, 900-cell object | **18.4 s per evaluation** |
+
+The eval split evaluates every candidate on **400 tasks**, so one such
+candidate costs about two hours -- and churns through enough transient
+allocation to push the process into gigabytes. That is both the stall and
+the 10.6 GB.
+
+**The fix is a speedup, not a guard.**
+[`clebran/dsl/fast.py`](clebran/dsl/fast.py) reimplements `adjacent`,
+`manhattan` and `gravitate` with the **same answers** and a fraction of the
+cost; the vendored `clebran/dsl/_vendor/dsl.py` (Hodel's arc-dsl) is left
+unmodified and the registry substitutes the local versions.
+
+- `adjacent`: "is the minimum L1 distance exactly 1?" is answered by "do
+  the patches share no cell, and does some cell of `a` have a 4-neighbour
+  in `b`?" -- O(|a| + |b|) instead of O(|a| x |b|).
+- `manhattan`: identical, except `toindices(b)` is computed once.
+- `gravitate`: identical line for line, using the fast adjacency. (Needed
+  on its own: the vendored `gravitate` resolves `adjacent` from its own
+  module globals, so replacing the registry's `adjacent` alone would have
+  left the 18-second cost in place.)
+
+**18.4 s per evaluation becomes 47 ms** (435x). The accept/reject set is
+untouched: the same calls are accepted and refused, they just cost less.
+
+**Verified:**
+
+| check | result |
+|---|---|
+| `adjacent` vs vendored, 6,000 random shapes (incl. 327 empty-patch errors) | **0 mismatches** |
+| `manhattan` vs vendored, 2,000 random shapes | **0 mismatches** |
+| `gravitate` vs vendored, 2,500 random shapes | **0 mismatches** |
+| 400-solver reproduction gate, fast vs vendored | **399/399 identical, 0 differ** |
+| frozen solved programs replayed (`scripts/verify_guards_against_frozen.py`) | 675 programs, 2,163 comparisons, **0 differ** |
+
+The first draft of the `adjacent` rewrite was wrong -- it answered True for
+overlapping patches, because the vendored definition is "the minimum
+distance is exactly 1" and a shared cell makes it 0. The equivalence test
+caught it on 2,736 of 4,000 random pairs, and it is now pinned by
+`test_overlapping_patches_are_not_adjacent`.
+
+**Live measurement on the eval split** (the chunk that used to stall): the
+quadratic family is called 192 times per window with a maximum product of
+608,400 cells, and costs **1.2 s in total** with the fast implementations.
+The same chunk reaches epoch 61 in 48 s, against 71 s before the fix.
+
+Record: [`experiments/2026-12-16_quadratic_cost/`](experiments/2026-12-16_quadratic_cost/README.md).
+The December record carries a correction.
+

@@ -143,6 +143,12 @@ clebran/
                        too large to build). See
                        experiments/2026-12-13_eval_split_stall/ and
                        experiments/2026-12-16_cartesian_stall/
+    fast.py            local, exactly-equivalent speedups for adjacent,
+                       manhattan and gravitate: the vendored definitions are
+                       quadratic and cost 18.4 s per evaluation on a 900-cell
+                       object (an ordinary 30x30 task's worth of cells), which
+                       stalls the 400-task eval split. Same answers, 435x
+                       faster. See experiments/2026-12-16_quadratic_cost/
     solver_parse.py    solvers.py -> IR (depth proxy + Stage-0 reproduction gate:
                        399/400 reproduce exactly; the 1 failure is order-sensitive upstream)
   subset.py            deterministic §4.1 recipe -> data/stage1_subset.json

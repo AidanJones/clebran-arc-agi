@@ -13,8 +13,16 @@ from dataclasses import dataclass
 from typing import Callable
 
 from . import _vendor
+from . import fast as _fast
 from ._vendor import dsl as _dsl
 from ._vendor import constants as _constants
+
+# Locally overridden primitives: name -> exactly-equivalent, faster version.
+_FAST = {
+    "manhattan": _fast.manhattan,
+    "adjacent": _fast.adjacent,
+    "gravitate": _fast.gravitate,
+}
 
 
 @dataclass(frozen=True)
@@ -113,6 +121,10 @@ def _build_registry() -> dict[str, Signature]:
             _annotation_name(p.annotation) for p in sig.parameters.values()
         )
         returns = _annotation_name(sig.return_annotation)
+        # A few vendored primitives have an exactly-equivalent but much
+        # faster local implementation (see clebran/dsl/fast.py). The
+        # signature and the returned value are unchanged; only the cost is.
+        fn = _FAST.get(name, fn)
         reg[name] = Signature(name=name, params=params, returns=returns, fn=fn)
     return reg
 
