@@ -61,6 +61,65 @@ def _dims(value) -> tuple[int, int] | None:
     return len(value), len(first)
 
 
+def _object_cells(value) -> int | None:
+    """Number of cells in an object, or None when the value is not one.
+
+    An object is a collection of ``(value, (row, col))`` pairs. It is a
+    *collection*, not a grid, so ``_check_size`` caps it by element count
+    rather than by area -- and a candidate can multiply an object's cell
+    count without bound (see ``_projected_collection``).
+    """
+    if not isinstance(value, (frozenset, tuple, list)) or not value:
+        return None
+    first = next(iter(value))
+    if not (isinstance(first, tuple) and len(first) == 2
+            and isinstance(first[1], tuple)):
+        return None
+    return len(value)
+
+
+def _patch_cells(value) -> int | None:
+    """Number of cells in a patch, or None when the value is not one.
+
+    A patch is either an object (``(value, (row, col))`` pairs) or a set of
+    indices (``(row, col)`` pairs).
+    """
+    if not isinstance(value, (frozenset, tuple, list)) or not value:
+        return None
+    first = next(iter(value))
+    if not isinstance(first, tuple) or len(first) != 2:
+        return None
+    if isinstance(first[1], tuple):
+        return len(value)
+    if all(isinstance(v, int) for v in first):
+        return len(value)
+    return None
+
+
+def _bbox_cells(value) -> int | None:
+    """Area of the bounding box of a patch, or None when unknown.
+
+    ``backdrop`` and ``delta`` build a set of every cell inside a patch's
+    bounding box, which can be far larger than the patch itself: two cells
+    at opposite corners of a grid give a box of the whole grid. The area is
+    exact, so the projection reproduces the post-call guard's decision.
+    """
+    if not isinstance(value, (frozenset, tuple, list)) or not value:
+        return None
+    first = next(iter(value))
+    if not isinstance(first, tuple) or len(first) != 2:
+        return None
+    if isinstance(first[1], tuple):
+        rows = [p[1][0] for p in value]
+        cols = [p[1][1] for p in value]
+    elif all(isinstance(v, int) for v in first):
+        rows = [p[0] for p in value]
+        cols = [p[1] for p in value]
+    else:
+        return None
+    return (max(rows) - min(rows) + 1) * (max(cols) - min(cols) + 1)
+
+
 def _projected_cells(name: str, args: list):
     """Cells the primitive is about to produce, or None when unknown.
 
@@ -107,8 +166,53 @@ def _projected_cells(name: str, args: list):
         if len(args) < 2 or not isinstance(args[1], int) or args[1] < 0:
             return None
         if isinstance(args[0], tuple):
-            return args[1] * len(args[0])
+            # The result is a tuple of grids, so ``_check_size`` applies the
+            # GRID metric to it: len(result) * len(result[0]) -- that is
+            # num * the WIDTH of the item, not its height.
+            if not args[0]:
+                return None
+            return args[1] * len(args[0][0])
         return None
+    return None
+
+
+def _projected_collection(name: str, args: list):
+    """Elements the primitive is about to produce as a collection.
+
+    Mirrors the metric ``_check_size`` applies to a collection result:
+    ``len(value)``. The count is exact, so the projection reproduces the
+    post-call guard's decision.
+    """
+    if name == "upscale":
+        # upscale accepts an OBJECT as well as a grid, and the object branch
+        # replaces each of the object's cells with factor x factor cells --
+        # so the result has exactly cells * factor * factor elements.
+        #
+        # The grid branch is covered by _projected_cells, but the object
+        # branch was not covered at all: the projection only recognised
+        # grids, so a candidate could upscale an object past the
+        # collection cap and build millions of cells before the post-call
+        # guard ever saw them (found 2026-12-16: the eval-split sweep
+        # stalled on upscale(upscale(asobject(in), 10), 10)).
+        if len(args) < 2 or not isinstance(args[1], int) or args[1] < 0:
+            return None
+        cells = _object_cells(args[0])
+        if cells is None:
+            return None
+        return cells * args[1] * args[1]
+    if name in ("backdrop", "delta"):
+        if len(args) < 1:
+            return None
+        area = _bbox_cells(args[0])
+        if area is None:
+            return None
+        if name == "delta":
+            # delta(patch) = backdrop(patch) - toindices(patch)
+            cells = _patch_cells(args[0])
+            if cells is None:
+                return None
+            return area - cells
+        return area
     return None
 
 
@@ -128,6 +232,9 @@ def _check_projected(name: str, args: list) -> None:
     projected = _projected_cells(name, args)
     if projected is not None and projected > _MAX_GRID_CELLS:
         raise ExecutionError("grid too large")
+    collection = _projected_collection(name, args)
+    if collection is not None and collection > _MAX_COLLECTION:
+        raise ExecutionError("collection too large")
 
 
 # manhattan and adjacent compare every cell of one patch with every cell of

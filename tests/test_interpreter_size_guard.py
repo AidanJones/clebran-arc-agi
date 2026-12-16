@@ -262,3 +262,81 @@ def test_prapply_work_bound_refuses_a_huge_cartesian_iteration():
         run(prog, GRID)
     assert time.perf_counter() - t0 < 1.0, "the refusal must be immediate"
 
+
+# --- the object branch of upscale (2026-12-16) ------------------------------
+#
+# The projection recognised GRIDS only. ``upscale`` also accepts an object,
+# and its object branch replaces each of the object's cells with factor x
+# factor cells -- so the projection was skipped entirely and a candidate
+# could build millions of cells before the post-call guard saw them.
+
+
+def test_upscale_on_an_object_is_refused_before_it_is_built():
+    """The candidate that stalled the sweep must fail fast, not in gigabytes.
+
+    ``upscale(upscale(asobject(in), 10), 10)`` replaces 900 cells with
+    90,000 and then 9,000,000 -- before the post-call guard could refuse it.
+    """
+    prog = _program(
+        _stmt(["prim", "asobject"], [["in", None]]),
+        _stmt(["prim", "upscale"], [["reg", 0], ["const", "TEN"]]),
+        _stmt(["prim", "upscale"], [["reg", 1], ["const", "TEN"]]),
+    )
+    t0 = time.perf_counter()
+    with pytest.raises(ExecutionError):
+        run(prog, GRID)
+    assert time.perf_counter() - t0 < 5.0, "the refusal must be immediate"
+
+
+def test_object_upscale_accept_reject_set_is_unchanged():
+    """The object projection must not change which programs are accepted.
+
+    The object branch of ``upscale`` produces exactly ``cells * factor^2``
+    elements, and the post-call guard refuses a collection above the cap,
+    so the pre-call projection reproduces the same decision.
+    """
+    tail = _stmt(["prim", "canvas"], [["const", "EIGHT"], ["const", "TWO_BY_TWO"]])
+    cases = []
+    for factor in (1, 2, 3, 4):
+        cases.append(_program(
+            _stmt(["prim", "asobject"], [["in", None]]),
+            _stmt(["prim", "upscale"], [["reg", 0], ["lit", factor]]),
+            tail,
+        ))
+
+    real = I._check_projected
+    try:
+        for prog in cases:
+            with_guard = _outcome(prog, GRID)
+            I._check_projected = lambda *a, **k: None  # the pre-fix behaviour
+            try:
+                without_guard = _outcome(prog, GRID)
+            finally:
+                I._check_projected = real
+            assert with_guard == without_guard, (
+                f"accept/reject decision changed for {prog.to_json()}"
+            )
+    finally:
+        I._check_projected = real
+
+
+def test_backdrop_projection_is_exact():
+    """``backdrop`` builds the patch's bounding box, which can be far larger
+    than the patch. The projection must refuse exactly what the post-call
+    guard would have refused."""
+    prog = _program(
+        _stmt(["prim", "asobject"], [["in", None]]),
+        _stmt(["prim", "backdrop"], [["reg", 0]]),
+    )
+    real = I._check_projected
+    try:
+        with_guard = _outcome(prog, GRID)
+        I._check_projected = lambda *a, **k: None
+        try:
+            without_guard = _outcome(prog, GRID)
+        finally:
+            I._check_projected = real
+        assert with_guard == without_guard
+    finally:
+        I._check_projected = real
+
