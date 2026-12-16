@@ -133,7 +133,13 @@ clebran/
     program.py         the linear IR; static typing with union flow-through
                        (vmirror: Piece->Piece applied to a Grid returns Grid)
     interpreter.py     deterministic, exception-guarded execution; size caps;
-                       run_trace() returns every register for visualization
+                       run_trace() returns every register for visualization.
+                       Size and work guards run BEFORE the primitive, not
+                       after: _check_projected (a grid larger than the cap
+                       would be materialised) and _check_quadratic
+                       (manhattan/adjacent/gravitate on a patch bigger than
+                       an ARC object). See
+                       experiments/2026-12-13_eval_split_stall/
     solver_parse.py    solvers.py -> IR (depth proxy + Stage-0 reproduction gate:
                        399/400 reproduce exactly; the 1 failure is order-sensitive upstream)
   subset.py            deterministic §4.1 recipe -> data/stage1_subset.json

@@ -896,3 +896,66 @@ candidate-evaluations, there is no wall-clock cutoff in the search path, and
 the arms seed deterministically — so the only constraint is RAM: the sweep
 holds ~1.1 GB, and B3's 4 workers are capped at 2.5 GB each (13.6 GB free).
 
+
+## P. The interpreter guards: a five-hour stall, found and fixed (2026-12-13)
+
+**The eval-split sweep stalled for 4 h 51 min on one candidate.** It made
+progress to `eval_split_b0_13m_seed2` epoch 8 (1,737,748 evals) and then
+wrote nothing for nearly five hours while burning a core at 100 %. The
+checkpoint machinery was fine and the plan status was correct. The crash is
+**reproducible from the run's checkpoint**, so every retry of that chunk was
+a guaranteed stall.
+
+**Two hazards, both in the guard on candidate programs** (found by running
+the chunk under `faulthandler`):
+
+1. **Memory.** The size guard ran *after* the primitive had materialised
+   its output. `upscale` factors compose across statements, so a
+   nine-statement program can ask for a grid far larger than the machine
+   can allocate -- and the allocation kills the process with a Windows
+   access violation before the guard sees it.
+2. **Time.** `manhattan` compares every cell of one patch with every cell
+   of the other, and `gravitate` calls it up to 42 times. The stalling
+   candidate was `upscale(in, SEVEN)` -> `asobject` -> `gravitate`: a
+   44,100-cell object compared against itself ~8e10 times **per
+   evaluation**.
+
+**The fix** (`clebran/dsl/interpreter.py`): both guards now run *before*
+the primitive. `_check_projected` computes the size a primitive is about
+to produce and refuses the call when it exceeds the same cap the old
+post-call guard applied -- so the accept/reject set is unchanged, the
+allocation just never happens. `_check_quadratic` refuses `manhattan`,
+`adjacent` and `gravitate` when either patch has more than 1,000 cells (an
+ARC object has at most as many cells as the grid it came from, <= 900).
+
+**It does not change any frozen result.** The projection reproduces the
+post-call metric exactly; the work bound bites only where the old code
+hung (a frozen run managed ~0.4 ms per evaluation, so a candidate costing
+hours cannot have been in it); and no frozen run ever solved a task with
+`manhattan`, `adjacent` or `gravitate`. A direct stage-1 measurement
+(B0, 300k evals) found the largest patch handed to the quadratic family
+was 900 cells -- a whole grid -- and no quadratic call at all.
+
+**Verified end to end:** the chunk that had stalled for five hours was
+re-run under the fix, **reached epoch 9** (1,795,785 evals) and went on to
+epoch 11, where the old run never got. The stalling candidate is now
+refused in 19 ms. The guards are free (4,000 programs: 0.151 s with the
+projection, 0.180 s without -- within noise).
+
+Reproduction: [`scripts/repro_interpreter_blowup.py`](scripts/repro_interpreter_blowup.py).
+Tests: `tests/test_interpreter_size_guard.py` (7 tests). Record:
+[`experiments/2026-12-13_eval_split_stall/`](experiments/2026-12-13_eval_split_stall/README.md).
+
+**A correction to an earlier figure.** I reported the sweep running at
+~370 evals/s and finishing in 2-4 days. The measured wall-clock rate is
+**1,164 evals/s** (150-second sample), so the sweep was always about a
+day out, not four. That corrected figure is what makes running B3 and the
+sweep at the same time worth considering.
+
+**What is affected by the version change.** The eval-split sweep's first
+two runs (B0 seed 1 and seed 4) were completed under the old interpreter;
+the rest are being produced under the new one. The comparison the sweep
+exists to make -- B0 vs B5 at matched compute -- is between arms, and both
+arms of the remaining runs are produced under the same interpreter. B3 is
+unaffected: it runs on stage-1, where neither guard fires.
+

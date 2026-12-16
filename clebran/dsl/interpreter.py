@@ -32,10 +32,138 @@ def _check_size(value) -> None:
         raise ExecutionError("collection too large")
 
 
+# The guard above runs *after* a primitive has materialised its output. A
+# candidate can therefore ask for a grid far larger than the machine can
+# allocate, and the allocation kills the process with an access violation
+# before the guard ever sees it. (Found 2026-12-13: the eval-split sweep
+# stalled for five hours on one such candidate; the crash is reproducible
+# from the run's checkpoint, so every retry of that chunk died the same way.)
+#
+# The projections below compute the size a primitive is about to produce and
+# refuse the call when it exceeds the same cap the post-call guard applies.
+# They reproduce the post-call metric exactly, so the set of accepted
+# programs is unchanged -- the allocation simply never happens.
+
+def _dims(value) -> tuple[int, int] | None:
+    """(rows, width) of a rectangular grid, or None for anything else.
+
+    An *object* is a set of ``(value, (row, col))`` pairs, so its elements
+    are pairs whose second entry is a tuple; it must not be mistaken for a
+    grid of width 2.
+    """
+    if not (isinstance(value, tuple) and value and isinstance(value[0], tuple)):
+        return None
+    first = value[0]
+    if not first:
+        return None
+    if isinstance(first[0], tuple) or not all(isinstance(v, int) for v in first[:2]):
+        return None
+    return len(value), len(first)
+
+
+def _projected_cells(name: str, args: list):
+    """Cells the primitive is about to produce, or None when unknown.
+
+    Mirrors the metric ``_check_size`` applies to the primitive's output:
+    ``rows * width`` for a grid, ``len(value)`` for a collection.
+    """
+    if name in ("upscale", "hupscale", "vupscale"):
+        if len(args) < 2 or not isinstance(args[1], int) or args[1] < 0:
+            return None
+        d = _dims(args[0])
+        if d is None:
+            return None
+        rows, width = d
+        if name == "upscale":
+            return rows * args[1] * (width * args[1])
+        if name == "hupscale":
+            return rows * (width * args[1])
+        return (rows * args[1]) * width
+    if name == "canvas":
+        # canvas(value, (rows, width))
+        if len(args) < 2:
+            return None
+        dims = args[1]
+        if (isinstance(dims, tuple) and len(dims) == 2
+                and all(isinstance(d, int) and d >= 0 for d in dims)):
+            return dims[0] * dims[1]
+        return None
+    if name == "hconcat":
+        if len(args) < 2:
+            return None
+        a, b = _dims(args[0]), _dims(args[1])
+        if a is None or b is None:
+            return None
+        return max(a[0], b[0]) * (a[1] + b[1])
+    if name == "vconcat":
+        if len(args) < 2:
+            return None
+        a, b = _dims(args[0]), _dims(args[1])
+        if a is None or b is None:
+            return None
+        return (a[0] + b[0]) * max(a[1], b[1])
+    if name == "repeat":
+        # repeat(item, num) -> a tuple of ``num`` copies of ``item``.
+        if len(args) < 2 or not isinstance(args[1], int) or args[1] < 0:
+            return None
+        if isinstance(args[0], tuple):
+            return args[1] * len(args[0])
+        return None
+    return None
+
+
+def _check_projected(name: str, args: list) -> None:
+    """Refuse a call whose output would exceed the size caps.
+
+    Same accept/reject decisions as the post-call guard, decided before the
+    primitive runs.
+    """
+    if name == "repeat":
+        # A scalar item makes repeat's result a collection: the post-call
+        # guard caps it at _MAX_COLLECTION elements.
+        if len(args) >= 2 and isinstance(args[1], int) and args[1] >= 0:
+            if not isinstance(args[0], tuple) and args[1] > _MAX_COLLECTION:
+                raise ExecutionError("collection too large")
+        return
+    projected = _projected_cells(name, args)
+    if projected is not None and projected > _MAX_GRID_CELLS:
+        raise ExecutionError("grid too large")
+
+
+# manhattan and adjacent compare every cell of one patch with every cell of
+# the other, and gravitate calls adjacent up to 42 times. The cost of the
+# call is therefore quadratic in the cell count: a candidate that upscales a
+# grid and then gravitates one object towards another asks for billions of
+# cell comparisons per evaluation. On 2026-12-13 that stalled the
+# eval-split sweep for five hours on exactly this candidate, reproducibly
+# from the run's checkpoint, so every retry of that chunk died the same way.
+#
+# An ARC object has at most as many cells as the grid it came from (<= 900
+# for a 30x30 task), so a larger patch is a scaled-up artefact rather than an
+# object. The bound below refuses those calls before they run.
+_MAX_PATCH_CELLS = 1000
+_QUADRATIC = ("manhattan", "adjacent", "gravitate")
+
+
+def _check_quadratic(name: str, args: list) -> None:
+    """Refuse a quadratic-cost call on a patch bigger than an ARC object."""
+    if name not in _QUADRATIC or len(args) < 2:
+        return
+    for arg in args[:2]:
+        try:
+            n = len(arg)
+        except TypeError:
+            return
+        if n > _MAX_PATCH_CELLS:
+            raise ExecutionError("patch too large")
+
+
 def _invoke(callee, argvals: list, regs: list, abstractions: dict):
     """Call a ("prim"|"abstr"|"reg", ...) callee on already-evaluated args."""
     fkind, fpayload = callee
     if fkind == "prim":
+        _check_projected(fpayload, argvals)
+        _check_quadratic(fpayload, argvals)
         return PRIMITIVES[fpayload].fn(*argvals)
     if fkind == "abstr":
         if fpayload not in abstractions:
