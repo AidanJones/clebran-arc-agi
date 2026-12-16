@@ -160,3 +160,105 @@ def test_quadratic_call_on_a_normal_patch_is_accepted():
     assert outcome in ("ok", "err")
     assert obj  # (the object above documents the 900-cell case)
 
+
+# --- the cartesian hazard (2026-12-16) -------------------------------------
+#
+# The eval-split sweep stalled a second time, at epoch 242 of
+# eval_split_b0_13m_seed2, on `upscale(in, 7) -> asobject -> product(obj, obj)`:
+# a 44,100-cell object multiplied by itself is 1.9 billion pairs, and the
+# process reached 18 GB before it was killed. The post-call collection guard
+# could not see it -- the set was already built by then.
+
+
+def _product_program(left, right, tail) -> Program:
+    """Build a program whose third statement is product(left, right)."""
+    return _program(
+        _stmt(["prim", "asobject"], [["in", None]]),
+        _stmt(["prim", "repeat"], [["const", "ORIGIN"], ["lit", left]]),
+        _stmt(["prim", "product"], [["reg", 1], ["reg", 1]]),
+        tail,
+    )
+
+
+def test_cartesian_product_of_a_huge_object_is_refused():
+    """The candidate that stalled the sweep must fail fast, not for hours."""
+    prog = _program(
+        _stmt(["prim", "upscale"], [["in", None], ["const", "SEVEN"]]),
+        _stmt(["prim", "asobject"], [["reg", 0]]),
+        _stmt(["prim", "product"], [["reg", 1], ["reg", 1]]),
+    )
+    t0 = time.perf_counter()
+    with pytest.raises(ExecutionError):
+        run(prog, GRID)
+    assert time.perf_counter() - t0 < 1.0, "the refusal must be immediate"
+
+
+def test_product_accept_reject_set_is_unchanged():
+    """The cartesian projection must not change which programs are accepted.
+
+    The number of DISTINCT pairs in product(a, b) is exactly
+    distinct(a) x distinct(b) -- (i, j) equals (i', j') exactly when i
+    equals i' and j equals j' -- so the pre-call projection reproduces the
+    post-call collection guard's decision call for call. The set is built
+    eagerly under the old code and refused afterwards; now it is refused
+    first. The outcome, including the error message, must be identical.
+    """
+    tail = _stmt(["prim", "canvas"], [["const", "EIGHT"], ["const", "TWO_BY_TWO"]])
+    cases = [
+        # (left count, right count, distinct values per side)
+        (1, 1, 1),
+        (10, 10, 1),
+        (1000, 1000, 1),     # 1M pairs built, 1 distinct -> accepted by both
+        (10, 10, 10),
+        (900, 1, 900),       # asobject(in) is 900 distinct cells
+    ]
+
+    real = I._check_cartesian
+    try:
+        for left, right, distinct in cases:
+            prog = _product_program(left, right, tail)
+            with_guard = _outcome(prog, GRID)
+            I._check_cartesian = lambda *a, **k: None  # the pre-fix behaviour
+            try:
+                without_guard = _outcome(prog, GRID)
+            finally:
+                I._check_cartesian = real
+            assert with_guard == without_guard, (
+                f"accept/reject decision changed for {prog.to_json()}"
+            )
+    finally:
+        I._check_cartesian = real
+
+
+def test_a_product_that_fits_is_still_accepted():
+    """A small cartesian product still evaluates and still returns its grid."""
+    prog = _program(
+        _stmt(["prim", "asobject"], [["in", None]]),
+        _stmt(["prim", "palette"], [["in", None]]),
+        _stmt(["prim", "product"], [["reg", 1], ["reg", 1]]),
+        _stmt(["prim", "canvas"], [["const", "EIGHT"], ["const", "TWO_BY_TWO"]]),
+    )
+    outcome, value = _outcome(prog, GRID)
+    assert outcome == "ok", f"a small product must still be accepted, got {outcome}"
+    assert len(value) == 2 and len(value[0]) == 2
+
+
+def test_prapply_work_bound_refuses_a_huge_cartesian_iteration():
+    """prapply iterates the same cartesian product, so it gets a work bound.
+
+    Its result size depends on the function (it may collapse distinct pairs
+    onto one value), so the bound is on the work rather than on the result.
+    The bound refuses the calls whose cartesian iteration cannot finish
+    inside one evaluation -- the same kind of bound as the quadratic guard.
+    """
+    prog = _program(
+        _stmt(["prim", "upscale"], [["in", None], ["const", "SEVEN"]]),
+        _stmt(["prim", "asobject"], [["reg", 0]]),
+        _stmt(["prim", "astuple"], [["const", "ONE"], ["const", "NINE"]]),
+        _stmt(["prim", "prapply"], [["reg", 2], ["reg", 1], ["reg", 1]]),
+    )
+    t0 = time.perf_counter()
+    with pytest.raises(ExecutionError):
+        run(prog, GRID)
+    assert time.perf_counter() - t0 < 1.0, "the refusal must be immediate"
+

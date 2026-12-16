@@ -136,10 +136,13 @@ clebran/
                        run_trace() returns every register for visualization.
                        Size and work guards run BEFORE the primitive, not
                        after: _check_projected (a grid larger than the cap
-                       would be materialised) and _check_quadratic
+                       would be materialised), _check_quadratic
                        (manhattan/adjacent/gravitate on a patch bigger than
-                       an ARC object). See
-                       experiments/2026-12-13_eval_split_stall/
+                       an ARC object) and _check_cartesian (product/prapply
+                       over a collection pair whose cartesian product is
+                       too large to build). See
+                       experiments/2026-12-13_eval_split_stall/ and
+                       experiments/2026-12-16_cartesian_stall/
     solver_parse.py    solvers.py -> IR (depth proxy + Stage-0 reproduction gate:
                        399/400 reproduce exactly; the 1 failure is order-sensitive upstream)
   subset.py            deterministic §4.1 recipe -> data/stage1_subset.json

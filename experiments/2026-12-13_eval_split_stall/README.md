@@ -3,6 +3,12 @@
 **Status:** diagnosed, fixed, verified. The sweep is being resumed from its
 checkpoint after the 2026-12-16 machine restart.
 
+> **Follow-up (2026-12-16):** this fix was necessary but **not sufficient**.
+> The sweep ran another five hours and then stalled again, on a *third*
+> hazard in a family this fix did not cover: the cartesian primitives
+> `product` and `prapply`. See
+> [`2026-12-16_cartesian_stall/`](../2026-12-16_cartesian_stall/README.md).
+
 Reproduction: [`scripts/repro_interpreter_blowup.py`](../../scripts/repro_interpreter_blowup.py).
 Tests: [`tests/test_interpreter_size_guard.py`](../../tests/test_interpreter_size_guard.py).
 

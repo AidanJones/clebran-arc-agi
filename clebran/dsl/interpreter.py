@@ -158,12 +158,72 @@ def _check_quadratic(name: str, args: list) -> None:
             raise ExecutionError("patch too large")
 
 
+# product and prapply iterate the CARTESIAN product of two collections, so
+# their cost is |a| x |b| and their result is a set of pairs. On 2026-12-16
+# the eval-split sweep stalled again -- this time at epoch 242 of
+# eval_split_b0_13m_seed2 -- on exactly this shape: upscale(in, SEVEN) ->
+# asobject gives a 44,100-cell object, and product(obj, obj) asks for 1.9
+# billion pairs. The process reached 18 GB before it was killed. The
+# post-call collection guard could not see it, because the set was already
+# built by then.
+#
+# For product the refusal can be EXACT: the number of distinct pairs is
+# distinct(a) x distinct(b), because (i, j) equals (i', j') exactly when i
+# equals i' and j equals j'. So the projection below reproduces the
+# post-call guard's decision call for call -- the same calls are refused,
+# only the refusal moves earlier.
+#
+# prapply's result size depends on the function (it may collapse distinct
+# pairs onto one value), so there the product size is a WORK bound. It
+# refuses the calls whose cartesian iteration is too large to finish inside
+# one evaluation -- the same kind of bound as _check_quadratic above.
+
+def _distinct_count(value) -> int | None:
+    """Number of distinct elements in a collection, or None if unknown.
+
+    Only containers are counted: calling ``set()`` on a generator would
+    consume it.
+    """
+    if not isinstance(value, (tuple, frozenset, list)):
+        return None
+    try:
+        return len(set(value))
+    except TypeError:
+        return None
+
+
+def _check_cartesian(name: str, args: list) -> None:
+    """Refuse a cartesian-product call that is too large to finish."""
+    if name == "product":
+        # product(a, b) -> frozenset((i, j) for j in b for i in a)
+        if len(args) < 2:
+            return
+        da = _distinct_count(args[0])
+        db = _distinct_count(args[1])
+        if da is None or db is None:
+            return
+        if da * db > _MAX_COLLECTION:
+            raise ExecutionError("collection too large")
+        return
+    if name == "prapply":
+        # prapply(fn, a, b) -> frozenset(fn(i, j) for j in b for i in a)
+        if len(args) < 3:
+            return
+        try:
+            work = len(args[1]) * len(args[2])
+        except TypeError:
+            return
+        if work > _MAX_COLLECTION:
+            raise ExecutionError("collection too large")
+
+
 def _invoke(callee, argvals: list, regs: list, abstractions: dict):
     """Call a ("prim"|"abstr"|"reg", ...) callee on already-evaluated args."""
     fkind, fpayload = callee
     if fkind == "prim":
         _check_projected(fpayload, argvals)
         _check_quadratic(fpayload, argvals)
+        _check_cartesian(fpayload, argvals)
         return PRIMITIVES[fpayload].fn(*argvals)
     if fkind == "abstr":
         if fpayload not in abstractions:

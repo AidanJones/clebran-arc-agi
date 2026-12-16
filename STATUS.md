@@ -959,3 +959,66 @@ exists to make -- B0 vs B5 at matched compute -- is between arms, and both
 arms of the remaining runs are produced under the same interpreter. B3 is
 unaffected: it runs on stage-1, where neither guard fires.
 
+
+## Q. The same sweep stalled again, on a cartesian product (2026-12-16)
+
+**The December fix was necessary but not sufficient.** With the 2026-12-13
+guards in place the eval-split sweep ran another five hours and then stopped
+dead the same way: `eval_split_b0_13m_seed2` wrote epoch 241 and nothing
+for two hours and forty-five minutes, while the process grew to **18 GB**
+of resident memory.
+
+**The hazard was a third one, in a family the December fix did not cover.**
+Re-running the chunk under `faulthandler` put 19 of 182 stack dumps inside
+`clebran/dsl/_vendor/dsl.py:420 in product` --
+
+```python
+def product(a: Container, b: Container) -> FrozenSet:
+    return frozenset((i, j) for j in b for i in a)
+```
+
+The candidate was `upscale(in, SEVEN)` -> `asobject` -> `product(obj, obj)`:
+a 44,100-cell object multiplied by itself, **1.9 billion pairs**, built
+before anything could refuse them. `_check_projected` covers the primitives
+that *grow a grid*; `_check_quadratic` covers the primitives that *compare
+two patches cell by cell*. `product` does neither -- it is a **cartesian**
+primitive, and it was unguarded. `prapply(fn, a, b)` has the identical
+shape and was equally unguarded.
+
+**The fix** (`clebran/dsl/interpreter.py`): a third guard, `_check_cartesian`,
+again running before the primitive.
+
+- For `product` the refusal is **exact**. The number of distinct pairs is
+  exactly `distinct(a) x distinct(b)`, because `(i, j)` equals `(i', j')`
+  exactly when `i` equals `i'` and `j` equals `j'`. The pre-call
+  projection therefore reproduces the post-call collection guard's decision
+  for every possible input -- the accept/reject set is unchanged, the set is
+  simply never built.
+- For `prapply` the bound is on the cartesian *iteration* rather than on
+  the result (the function may collapse distinct pairs), which is the same
+  kind of work bound as `_check_quadratic`.
+
+The stalling candidate is now refused in **48 ms**.
+
+**No frozen result changes.** `scripts/verify_guards_against_frozen.py`
+replays every program a frozen run actually solved -- every `solve` event in
+`logs/*.jsonl`, against the task's own input grid -- and compares the
+outcome with the guards on and off:
+
+```
+solve events found in frozen logs : 642
+program x grid comparisons run    : 2062
+outcomes that differ              : 0
+```
+
+For `product` the guard is algebraically exact, so no candidate anywhere can
+change its decision. For `prapply` (a work bound) the census over those
+642 frozen solved programs shows **0** uses -- and the bound only refuses
+calls that iterate more than 500,000 times, i.e. over half a second of work
+per evaluation, which a frozen run averaging 0.4 ms per evaluation cannot
+have contained.
+
+**Verified**: `tests/test_interpreter_size_guard.py` -> 11 passed.
+Reproduction: `scripts/repro_interpreter_blowup.py` (now three hazards).
+Record: [`experiments/2026-12-16_cartesian_stall/`](experiments/2026-12-16_cartesian_stall/README.md).
+

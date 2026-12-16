@@ -1,10 +1,10 @@
-"""Reproduce the two hazards that stalled the eval-split sweep.
+"""Reproduce the three hazards that stalled the eval-split sweep.
 
 Run with::
 
     python scripts/repro_interpreter_blowup.py
 
-Both hazards were found on 2026-12-13, when the eval-split sweep stopped
+Hazards 1 and 2 were found on 2026-12-13, when the eval-split sweep stopped
 making progress for five hours on ``eval_split_b0_13m_seed2``. The crash is
 reproducible from the run's checkpoint, so every retry of that chunk died
 the same way.
@@ -20,8 +20,14 @@ cell of the other, and ``gravitate`` calls it up to 42 times. An object
 built from a 210x210 grid has 44,100 cells, so one call is ~2 billion cell
 comparisons: hours, per evaluation.
 
-Both are now refused before the primitive runs. The script prints what each
-candidate does with the guard and without it.
+Hazard 3 -- cartesian product. Found on 2026-12-16: the sweep stalled a
+second time, at epoch 242 of the same run. ``product`` and ``prapply``
+iterate the cartesian product of two collections, so ``upscale(in, 7) ->
+asobject -> product(obj, obj)`` asks for 1.9 billion pairs and reached
+18 GB of resident memory before the process was killed.
+
+All three are now refused before the primitive runs. The script prints what
+each candidate does with the guard and without it.
 """
 from __future__ import annotations
 
@@ -60,6 +66,19 @@ BIG_PATCH_GRAVITATE = _program(
     [["prim", "other"], [["const", "UNITY"], ["reg", 0]]],
 )
 
+BIG_PRODUCT = _program(
+    [["prim", "upscale"], [["in", None], ["const", "SEVEN"]]],
+    [["prim", "asobject"], [["reg", 0]]],
+    [["prim", "product"], [["reg", 1], ["reg", 1]]],
+)
+
+BIG_PRAPPLY = _program(
+    [["prim", "upscale"], [["in", None], ["const", "SEVEN"]]],
+    [["prim", "asobject"], [["reg", 0]]],
+    [["prim", "astuple"], [["const", "ONE"], ["const", "NINE"]]],
+    [["prim", "prapply"], [["reg", 2], ["reg", 1], ["reg", 1]]],
+)
+
 
 def _time(prog: Program) -> tuple[str, float]:
     t0 = time.perf_counter()
@@ -71,14 +90,15 @@ def _time(prog: Program) -> tuple[str, float]:
 
 
 def _report(label: str, prog: Program, guards: bool) -> None:
-    saved = (I._check_projected, I._check_quadratic)
+    saved = (I._check_projected, I._check_quadratic, I._check_cartesian)
     if not guards:
         I._check_projected = lambda *a, **k: None
         I._check_quadratic = lambda *a, **k: None
+        I._check_cartesian = lambda *a, **k: None
     try:
         status, dt = _time(prog)
     finally:
-        I._check_projected, I._check_quadratic = saved
+        I._check_projected, I._check_quadratic, I._check_cartesian = saved
     print(f"  {label:<28} guards={'on ' if guards else 'off'}  "
           f"{dt:>9.4f}s  {status}")
 
@@ -93,7 +113,13 @@ def main() -> int:
     print("  (with the guards off this call does not finish in minutes -- "
           "that is the stall)")
 
-    print("\nBoth hazards are refused immediately with the guards on, and "
+    print("\nHazard 3 -- cartesian product: a 44,100-cell object times itself")
+    _report("product on a big object", BIG_PRODUCT, guards=True)
+    _report("prapply on a big object", BIG_PRAPPLY, guards=True)
+    print("  (with the guards off the product asks for 1.9e9 pairs and the "
+          "process reaches 18 GB -- that is the stall)")
+
+    print("\nAll three hazards are refused immediately with the guards on, and "
           "every program that fits still evaluates.")
     return 0
 
