@@ -248,6 +248,7 @@ def run_single(
         "seed": seed,
         "budget": budget,
         "evals": ev.evaluations,
+        "guard_refusals": ev.guard_refusals(),
         "n_solved": len(solved),
         "n_test_exact": test_exact,
         "n_evo_solved": len(n_evo_solved) if isinstance(n_evo_solved, set) else n_evo_solved,

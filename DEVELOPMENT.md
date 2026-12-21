@@ -504,6 +504,51 @@ The multi-agent arms (`B1`–`B4`, `B6`–`B9`) still have no checkpointing,
 so an interrupted run of those has to start over — the status report
 shows them as `incomplete`.
 
+### Memory guards (why a candidate cannot take the machine down)
+
+Chunking bounds memory *between* tasks. The interpreter's guards bound what
+a single candidate can ask for, and they are the reason a bad candidate
+costs a second instead of a machine.
+
+`clebran/dsl/interpreter.py` holds them. The rules:
+
+- **Per value.** A grid is capped at 160,000 cells, a collection at 500,000
+  elements, a patch handed to the quadratic family at 1,000 cells.
+- **Per evaluation.** The cells materialised by one evaluation are capped
+  at 4,000,000, and the primitive calls it makes at 1,000,000. Each value
+  may be within its own cap; their sum may not.
+- **Per call, before the allocation.** Where the size of a result can be
+  computed from the arguments, the call is refused *before* it runs. A
+  guard that runs afterwards is a guard that arrives too late.
+- **Wherever the call comes from.** A primitive handed to another primitive
+  (`lbind`, `compose`, `power`, `valmax`, `apply`, ...) is handed over as a
+  **guarded wrapper**, so a closure cannot call a primitive unguarded. This
+  is not a theoretical concern: it is how one candidate reached 17.7 GB on
+  2026-12-16, and the frozen replay of the runs before it is what proves
+  the batch changed nothing.
+
+`clebran/data/loader.py` refuses a task file whose grid is over 100×100, or
+that is ragged or empty — the first place a grid enters the process is the
+first place a grid can be refused. ARC-AGI-1's largest grid across all 800
+task files is 30×30, so no real task is affected.
+
+**A refusal is feedback, not silence.** A refused candidate is an ordinary
+outcome — it scores zero — so the counts matter: every refusal is recorded
+by reason, and the counts ride along on every record the run log writes.
+
+```json
+{"event": "epoch", "epoch": 61, "evals": 4537130, "solved": 8,
+ "guard_refusals": {"collection too large": 14, "grid too large": 3}}
+```
+
+Differencing consecutive records gives the refusals of any one epoch, and
+`Evaluator.guard_refusals()` exposes the same counts programmatically.
+
+The permanent checks are `tests/test_memory_guards.py` and
+`scripts/verify_guards_against_frozen.py`, which replays every program the
+frozen runs actually solved with the whole batch on and off. Record:
+[`experiments/2026-12-17_memory_guards/`](experiments/2026-12-17_memory_guards/README.md).
+
 ## Reports
 
 Three report surfaces, all reading `logs/`:

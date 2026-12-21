@@ -22,11 +22,25 @@ import time
 from pathlib import Path
 
 from ..data.loader import Task, load_task, REPO_ROOT
+from ..dsl.interpreter import guard_stats
 from ..dsl.registry import PRIMITIVES
 from ..dsl.solver_parse import parse_all_solvers
 from ..subset import load_subset, active_subset_path, active_subset_split, SUBSET_PATH
 
 LOG_DIR = REPO_ROOT / "logs"
+
+
+def guard_refusals() -> dict[str, int]:
+    """How many candidates the interpreter's guards have refused, by reason.
+
+    A refused candidate is an ordinary outcome -- it scores zero -- so
+    without this counter a run cannot tell a healthy search from one
+    that is grinding against a size limit. The counts ride along on
+    every log record (see ``RunLog.write``), which makes the audit trail
+    show both the total and, by differencing consecutive records, the
+    refusals of any single epoch.
+    """
+    return guard_stats()
 
 # Checkpoint schema version. Bump if Lineage / Evaluator / random.Random
 # serialization changes incompatibly. The ``load`` method refuses any
@@ -104,6 +118,18 @@ class RunLog:
         self.t0 = time.time()
 
     def write(self, record: dict) -> None:
+        # Every record carries the guard refusal counts, so the log shows
+        # not only what the run found but what it had to throw away.
+        #
+        # The summary and chunk_end records are EXEMPT: they are the
+        # run's contract, and a chunked run has to reproduce an
+        # uninterrupted run's summary field for field. The per-reason
+        # breakdown is per process, so it cannot be the same across a
+        # chunk boundary; the run's TOTAL refusal count is carried by the
+        # evaluator (and therefore by the checkpoint) and is in the
+        # summary instead.
+        if record.get("event") not in ("summary", "chunk_end"):
+            record["guard_refusals"] = guard_refusals()
         record["t"] = round(time.time() - self.t0, 2)
         self._fh.write(json.dumps(record) + "\n")
         self._fh.flush()

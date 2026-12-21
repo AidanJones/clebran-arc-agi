@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .data.loader import Task
-from .dsl.interpreter import run_safe
+from .dsl.interpreter import guard_refusal_total, run_safe
 from .dsl.program import Program
 
 
@@ -81,6 +81,13 @@ class Evaluator:
         # Bumping the version retires them without touching the rest of the
         # rig; ordinary runs never bump it and behave exactly as before.
         self.world_version = 0
+        # How many candidates the interpreter's guards refused during this
+        # run. Kept HERE rather than read from the interpreter's global
+        # counter, because a long run is executed as a series of chunks in
+        # fresh processes: the count has to travel with the checkpoint for
+        # a chunked run to report the same total as an uninterrupted one.
+        self._guard_refusals = 0
+        self._guard_seen = guard_refusal_total()
 
     def __setstate__(self, state: dict) -> None:
         """Restore from a pickle written before ``world_version`` existed.
@@ -96,6 +103,13 @@ class Evaluator:
         self.__dict__.update(state)
         if not hasattr(self, "world_version"):
             self.world_version = 0
+        if not hasattr(self, "_guard_refusals"):
+            self._guard_refusals = 0
+        # The refusal counters are per PROCESS, and this chunk is a new
+        # process: the counter restarts at zero here, so the total this
+        # evaluator has already banked is the baseline for whatever this
+        # chunk refuses.
+        self._guard_seen = guard_refusal_total()
 
     def invalidate_world(self) -> None:
         """The world's semantics changed: retire every cached fitness and
@@ -198,7 +212,33 @@ class Evaluator:
         # the novelty-search arm (roadmap #4) can count test-exact solvers
         # at the population level rather than only via the elite.
         self.record_test_exact_if_solved(prog, task, fit.solved_all)
+        self._sync_guard_refusals()
         return fit
+
+    def _sync_guard_refusals(self) -> None:
+        """Bank the refusals that happened since the last check.
+
+        The interpreter's counters are per process; this evaluator's are
+        per run. Reading the total once per candidate is one integer
+        read, which is cheap enough to do on every evaluation.
+        """
+        total = guard_refusal_total()
+        self._guard_refusals += total - self._guard_seen
+        self._guard_seen = total
+
+    def guard_refusals(self) -> int:
+        """How many candidates the interpreter's guards refused this run.
+
+        A candidate refused by a guard is not an error: it is a program
+        that asked for more memory than the machine should hand out, and
+        it scores zero like any other failure. The count is what turns
+        that from a silent loss into something the run can report --
+        "this search spent 12% of its evaluations on candidates that
+        wanted to build a 400x400 grid" is a fact about the search, not
+        an error message.
+        """
+        self._sync_guard_refusals()
+        return self._guard_refusals
 
     # ---------- novelty search (roadmap #4, discovery-bottleneck menu) ----------
     # Pure distinct-output novelty: the score for a candidate is 1.0 if
@@ -311,6 +351,7 @@ class Evaluator:
         )
         # Free test-exact check (see evaluate()).
         self.record_test_exact_if_solved(prog, task, fit.solved_all)
+        self._sync_guard_refusals()
         return fit
 
     def novelty_archive_size(self, task: Task) -> int:

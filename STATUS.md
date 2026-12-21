@@ -1102,3 +1102,116 @@ The same chunk reaches epoch 61 in 48 s, against 71 s before the fix.
 Record: [`experiments/2026-12-16_quadratic_cost/`](experiments/2026-12-16_quadratic_cost/README.md).
 The December record carries a correction.
 
+## S. A batch of guards: the fifth hazard was an ESCAPABLE guard (2026-12-17)
+
+`eval_split_b0_13m_seed3` was resumed from its checkpoint (epoch 60) and
+grew to **17.7 GB** of resident memory in about four minutes. The chunk's own
+2,500 MB ceiling could not fire: the ceiling is checked between tasks, and
+the memory went up inside a single one.
+
+**The candidate**, reconstructed by tracing every primitive call to a flushed
+file and freezing the trace when the process ran out of memory:
+
+```
+x0 = height(I)
+x1 = hsplit(I, x0)
+x2 = power(asobject, x0)      # asobject applied 30 times
+x4 = valmax(x1, x2)           # called once per split, plus once more
+```
+
+`asobject` enumerates its container and then enumerates **each element of
+it**. For a grid that is one entry per cell; for an **object**, each element
+is a `(value, (row, col))` pair, so it yields **two** entries per cell.
+`asobject` applied to an object therefore doubles it, and applied *n* times
+asks for `2**n` times the memory. `power(asobject, 30)` on a 30-cell strip
+asks for `30 * 2**30` elements.
+
+**Why the guards did not catch it.** Every check the interpreter had ran on
+the *outermost* call, inside `_invoke`. But `valmax` is
+`compfunc(max(container, key=compfunc, default=0))` — the call to `compfunc`
+happens **inside** the primitive, and `compfunc` is a closure built out of
+the **raw** primitive function. The interpreter never saw one of the thirty
+`asobject` calls. Every higher-order primitive in the DSL (`lbind`, `rbind`,
+`compose`, `chain`, `fork`, `power`, `matcher`, `apply`, `valmax`, `argmax`,
+...) called back into user code **unguarded**.
+
+The hazard class is reachable from stage-1 too: its 69-primitive pool
+contains `apply`, `argmax`, `argmin`, `compose`, `lbind`, `mapply`, `papply`
+and `rbind`. Only this particular candidate is eval-split-only, because
+`asobject`, `power` and `valmax` are not in that pool.
+
+### The batch
+
+1. **The guarded primitive.** A primitive handed to another primitive is
+   handed over as a wrapper that re-runs the pre-call checks with the
+   arguments it is really called with, and checks the result before it can
+   be kept. The wrapper keeps the primitive's **arity**, because `lbind` and
+   `rbind` read `function.__code__.co_argcount` to decide how many arguments
+   they fix — a wrapper with the wrong arity would change what a candidate
+   *means*, which would be a change to the search space rather than a safety
+   improvement.
+2. **An exact `asobject` projection.** `asobject(value)` produces exactly
+   `sum(len(e) for e in value)` elements, with no deduplication possible, so
+   the pre-call projection reproduces the post-call guard's decision call for
+   call. The doubling chain is refused where it crosses the collection cap:
+   the 17.7 GB balloon becomes a **3.2-second refusal**. Also added: an
+   exact `cellwise` projection and a peak-memory `merge` projection.
+3. **A per-evaluation budget.** Each value was capped; their **sum** was
+   not. The budget counts the cells materialised by one evaluation
+   (4,000,000) and the primitive calls it makes (1,000,000).
+4. **A corrected size metric.** The grid metric was `rows x (width of the
+   first row)`, so a ragged grid hid behind a short first row. Grids tall
+   enough to be ragged are now measured exactly.
+5. **The loader guard.** A task file whose grid is over 100x100 (10,000
+   cells), or that is ragged or empty, is refused at load time with a
+   message naming the file, the grid and the limit. ARC-AGI-1's largest grid
+   across all 800 task files is 30x30 (900 cells), so no real task is
+   affected.
+6. **The feedback channel.** A refused candidate is an ordinary outcome — it
+   scores zero — so without a counter a search grinding against a wall looks
+   exactly like a healthy one. Every refusal is counted by reason and the
+   counts ride along on **every record the run log writes**, so differencing
+   consecutive records gives the refusals of any single epoch. The run's
+   **total** is kept in the evaluator, which travels with the checkpoint, so
+   a chunked run reports the same total as an uninterrupted one — the
+   chunk-equivalence contract (`tests/test_chunked_runs.py`) demands exactly
+   that.
+
+Every refusal explains itself: `collection too large: 983040 elements (cap
+500000)`.
+
+**Verified:**
+
+| check | result |
+|---|---|
+| frozen solved programs replayed, whole batch on vs off | 4,779 programs, 14,600 comparisons, **0 differ** |
+| guard refusals raised while replaying | none |
+| higher-order programmes, guarded vs unguarded register traces | identical |
+| all 800 real ARC task files under the loader guard | load, largest 30x30 |
+| new guard tests | 20 |
+| earlier guard tests | 14 + 7, green |
+| interpreter overhead (interleaved, min of 5) | **+1.4% to +1.6%** |
+
+**Two bugs the verification caught**, both of them in the new code and both
+of them found by comparing against the old behaviour on real data rather
+than by reading the code:
+
+- a **stale wrapper cache** — the registry is replaceable (the open-world
+  experiment swaps it to change the world's semantics), and a cache keyed by
+  name alone kept handing out the wrapper built around the old
+  implementation, so the world change silently did not happen for any
+  primitive reached through a closure. Caught by
+  `test_injection_keeps_tasks_solvable`.
+- an **empty row** — the new size metric indexed a grid's first row without
+  checking it had one, so a grid with zero-width rows (which `hsplit`
+  produces when the split count exceeds the width) raised `IndexError`
+  instead of being measured. Caught by the frozen replay, on a program a
+  frozen run had actually solved.
+
+The batch adds refusals, so it is *stricter* than the code it replaces; the
+argument that it changes no result is therefore empirical, and it is checked
+by replaying every program the frozen runs actually solved with the whole
+batch on and off.
+
+Record: [`experiments/2026-12-17_memory_guards/`](experiments/2026-12-17_memory_guards/README.md).
+

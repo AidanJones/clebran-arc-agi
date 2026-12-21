@@ -267,6 +267,7 @@ def run_multi(
     summary = {
         "event": "summary", "arm": arm, "seed": seed,
         "evals": total_evals(), "budget": budget,
+        "guard_refusals": sum(l.evaluator.guard_refusals() for l in lineages),
         "solved_union": len(union), "solved_tasks": sorted(union),
         "solved_phase1": sorted(phase1_union),
         "solved_evolution": sorted(evolution_union),

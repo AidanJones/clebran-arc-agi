@@ -602,6 +602,7 @@ def _run_owl(
         "event": "summary", "arm": arm, "seed": seed,
         "novelty_class": novelty_class,
         "evals": ev.evaluations, "budget": budget,
+        "guard_refusals": ev.guard_refusals(),
         "solved": len(solved), "solved_tasks": sorted(solved),
         "verified": len(verified), "verified_tasks": verified,
         "verified_test_exact": n_te,

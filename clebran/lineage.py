@@ -53,9 +53,13 @@ def _classify_arg_for_seed(value, input_grid) -> tuple:
         if names:
             return ("const", names[0])
     if callable(value):
-        for name, sig in PRIMITIVES.items():
-            if sig.fn is value:
-                return ("prim", name)
+        # A primitive may reach here as the raw function or as the
+        # guarded wrapper the interpreter hands to closures; both name
+        # the same primitive.
+        from .dsl.interpreter import primitive_name_of
+        name = primitive_name_of(value)
+        if name is not None:
+            return ("prim", name)
     return ("lit", value)
 
 

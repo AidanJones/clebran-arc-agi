@@ -414,6 +414,7 @@ def run_single(
         summary = {
             "event": "summary", "arm": arm, "seed": seed,
             "evals": ev.evaluations, "budget": budget,
+            "guard_refusals": ev.guard_refusals(),
             "solved": len(solved_real),
             "solved_tasks": sorted(solved_real),
             "solved_phase1": [],
@@ -457,6 +458,7 @@ def run_single(
     summary = {
         "event": "summary", "arm": arm, "seed": seed,
         "evals": ev.evaluations, "budget": budget,
+        "guard_refusals": ev.guard_refusals(),
         # Headline "solved frontier tasks" — dream tasks excluded.
         "solved": len(solved_real),
         "solved_tasks": sorted(solved_real),

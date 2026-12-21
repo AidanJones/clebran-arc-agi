@@ -4,8 +4,20 @@ Execution either returns a Grid or raises ExecutionError. Anything else a
 buggy candidate can do (type errors inside primitives, unhashable args,
 infinite-ish blowups) is converted to ExecutionError so fitness evaluation
 can treat all failures uniformly.
+
+Every guard here answers the same question: *could this candidate make the
+process run out of memory?* The guards run BEFORE the allocation whenever
+the size of the result can be computed from the arguments, because a guard
+that runs afterwards is a guard that arrives too late -- the allocation has
+already happened by then.
+
+The guards also keep score. Every refusal is counted by reason, so a run
+can report which bad shapes its search kept proposing instead of failing
+them silently.
 """
 from __future__ import annotations
+
+from typing import Callable
 
 from .program import Program
 from .registry import PRIMITIVES, CONSTANTS
@@ -23,13 +35,181 @@ class ExecutionError(Exception):
 _MAX_GRID_CELLS = 400 * 400
 _MAX_COLLECTION = 500_000
 
+# A grid taller than this is measured exactly rather than by its bounding
+# box. Grids produced by the primitives are always rectangular, so the
+# bounding box is the truth in every normal case; the exact measurement
+# only matters for a ragged grid, which cannot be produced by a primitive
+# but can be supplied by a malformed task file.
+_RAGGED_SCAN_ROWS = 64
+
+# Per-evaluation budget. One candidate evaluation may materialise a few
+# large intermediates, but not an unbounded number of them: the size guard
+# bounds each value, and this bounds their SUM. It is the backstop for
+# compositions the per-value guards cannot see -- e.g. a closure applied to
+# a hundred thousand elements, where every single result is small.
+_MAX_EVAL_CELLS = 4_000_000
+
+# Per-evaluation ceiling on primitive calls. This is a TIME backstop, not a
+# memory one: it bounds how many times a candidate can make the interpreter
+# call into a primitive, which is what a fan-out (`valmax` over a huge
+# collection, `apply` over a huge collection) actually does.
+_MAX_EVAL_CALLS = 1_000_000
+
+
+# ---------------------------------------------------------------------------
+# Guard feedback.
+#
+# A refused candidate is a *normal* outcome -- it just scores zero -- so
+# without a counter the operator cannot tell a search that is healthy from
+# one that is grinding against a wall. Every refusal is counted by reason.
+# ---------------------------------------------------------------------------
+
+_GUARD_REFUSALS: dict[str, int] = {}
+_GUARD_REFUSAL_TOTAL = 0
+
+
+def guard_stats() -> dict[str, int]:
+    """How many candidates each guard has refused, by reason."""
+    return dict(_GUARD_REFUSALS)
+
+
+def guard_refusal_total() -> int:
+    """How many candidates the guards have refused, in total.
+
+    A single integer, so it can be read cheaply -- the evaluator reads
+    it once per candidate to work out how many refusals belong to its
+    own run.
+    """
+    return _GUARD_REFUSAL_TOTAL
+
+
+def reset_guard_stats() -> None:
+    """Forget the refusal counters (used by tests)."""
+    global _GUARD_REFUSAL_TOTAL
+    _GUARD_REFUSALS.clear()
+    _GUARD_REFUSAL_TOTAL = 0
+
+
+def _refuse(reason: str, detail: str) -> None:
+    """Record a refusal and fail the candidate with an explanatory message.
+
+    The message says what was refused, how big it was, and what the limit
+    is: "grid too large: 44100 cells (cap 160000)" tells the reader both
+    that the candidate was bad and why.
+    """
+    global _GUARD_REFUSAL_TOTAL
+    _GUARD_REFUSALS[reason] = _GUARD_REFUSALS.get(reason, 0) + 1
+    _GUARD_REFUSAL_TOTAL += 1
+    raise ExecutionError(f"{reason}: {detail}")
+
+
+# ---------------------------------------------------------------------------
+# Size metrics.
+#
+# Three shapes, three metrics, because one metric cannot describe all of
+# them:
+#
+#   a GRID is a tuple of rows of ints -- its area is rows x width;
+#   a COLLECTION is a tuple/frozenset of things -- its size is its length;
+#   a COLLECTION OF COLLECTIONS (a tuple of grids, a set of objects)
+#       holds cells in its ELEMENTS -- its size is the sum over the
+#       elements of what they hold.
+#
+# The old check measured only the first two, and measured a collection of
+# grids by its top-level length: a thousand 30x30 grids passed as a
+# "collection of 1000" when they hold a million cells.
+# ---------------------------------------------------------------------------
+
+
+def _first(item):
+    """The first element of a tuple, list or set (None when empty)."""
+    if isinstance(item, tuple):
+        return item[0] if item else None
+    if isinstance(item, (frozenset, set, list)):
+        for element in item:
+            return element
+    return None
+
+
+def _element_cells(item, depth: int = 0) -> int:
+    """Cells held by one element of a nested collection."""
+    if depth > 2:
+        return 0
+    if isinstance(item, tuple) and item:
+        first = item[0]
+        if isinstance(first, tuple):
+            if first and isinstance(first[0], tuple):
+                # a tuple of grids: sum the parts
+                return sum(_element_cells(part, depth + 1) for part in item)
+            # a grid: rows x width (a grid may have zero-width rows)
+            return len(item) * len(first)
+        return 0
+    if isinstance(item, (frozenset, set, list)):
+        # an object: one (value, (row, col)) pair per cell, so two
+        # references per cell
+        return 2 * len(item)
+    return 0
+
+
+def _is_nested(value) -> bool:
+    """Does this collection hold collections (and therefore cells)?
+
+    Decided in O(1): look at the first element only.
+    """
+    if not value:
+        return False
+    first = _first(value)
+    if not isinstance(first, (tuple, frozenset, list)) or not first:
+        return False
+    inner = _first(first)
+    return isinstance(inner, (tuple, frozenset, list))
+
+
+def _nested_cells(value) -> int:
+    """Total cells held by a collection's elements."""
+    return sum(_element_cells(item) for item in value)
+
+
+def _materialised_cells(value) -> int:
+    """Cells materialised by a value (0 for a collection of scalars)."""
+    if isinstance(value, tuple) and value and isinstance(value[0], tuple):
+        first = value[0]
+        if first and isinstance(first[0], tuple):
+            # a tuple of grids
+            return sum(_element_cells(part) for part in value)
+        # a grid
+        return len(value) * len(first)
+    if isinstance(value, (frozenset, tuple)) and _is_nested(value):
+        return _nested_cells(value)
+    return 0
+
 
 def _check_size(value) -> None:
+    """Refuse a value that is too large to hold in memory.
+
+    A grid is measured by its area; a grid tall enough to be ragged is
+    measured exactly, so a malformed task grid cannot hide behind a short
+    first row. A collection is measured by its length.
+
+    A collection whose ELEMENTS hold cells (a tuple of grids, a set of
+    objects) is deliberately NOT measured here: those cells are shared
+    references, already counted when they were built, so the length is
+    the honest measure of what the collection itself costs. The sum over
+    an evaluation is bounded by the per-evaluation budget instead.
+    """
     if isinstance(value, tuple) and value and isinstance(value[0], tuple):
-        if len(value) * len(value[0]) > _MAX_GRID_CELLS:
-            raise ExecutionError("grid too large")
-    elif isinstance(value, (frozenset, tuple)) and len(value) > _MAX_COLLECTION:
-        raise ExecutionError("collection too large")
+        rows, width = len(value), len(value[0])
+        if rows > _RAGGED_SCAN_ROWS:
+            area = sum(map(len, value))
+        else:
+            area = rows * width
+        if area > _MAX_GRID_CELLS:
+            _refuse("grid too large", f"{area} cells (cap {_MAX_GRID_CELLS})")
+        return
+    if isinstance(value, (frozenset, tuple)):
+        if len(value) > _MAX_COLLECTION:
+            _refuse("collection too large",
+                    f"{len(value)} elements (cap {_MAX_COLLECTION})")
 
 
 # The guard above runs *after* a primitive has materialised its output. A
@@ -120,6 +300,35 @@ def _bbox_cells(value) -> int | None:
     return (max(rows) - min(rows) + 1) * (max(cols) - min(cols) + 1)
 
 
+def _asobject_size(value) -> int | None:
+    """Elements ``asobject(value)`` produces, or None when unknown.
+
+    ``asobject`` is ``frozenset((v, (i, j)) for i, r in
+    enumerate(grid) for j, v in enumerate(r))``: it enumerates the
+    container and then enumerates each element of it, so the result holds
+    one entry per element-of-element -- exactly ``sum(len(e) for e in
+    value)``.
+
+    The count is exact: no two entries can collide, because the second
+    component of every entry is the unique (outer index, inner index)
+    pair it was built from. So the projection reproduces the post-call
+    collection guard's decision call for call.
+
+    The shape of the count is what makes this dangerous. ``asobject`` of
+    a GRID yields one entry per cell; ``asobject`` of an OBJECT yields
+    TWO entries per cell, because a cell of an object is a 2-tuple. So
+    applying ``asobject`` n times to an object asks for 2**n times the
+    memory -- and the n-th application is invisible to any guard that
+    only looks at the outermost call.
+    """
+    if not isinstance(value, (tuple, frozenset, list)):
+        return None
+    try:
+        return sum(map(len, value))
+    except TypeError:
+        return None
+
+
 def _projected_cells(name: str, args: list):
     """Cells the primitive is about to produce, or None when unknown.
 
@@ -173,6 +382,17 @@ def _projected_cells(name: str, args: list):
                 return None
             return args[1] * len(args[0][0])
         return None
+    if name == "cellwise":
+        # cellwise(a, b, fallback) -> a grid with a's shape: one row per
+        # row of ``a`` and one cell per cell of its first row. The
+        # projection is exact.
+        if len(args) < 1:
+            return None
+        d = _dims(args[0])
+        if d is None:
+            return None
+        rows, width = d
+        return rows * width
     return None
 
 
@@ -213,6 +433,38 @@ def _projected_collection(name: str, args: list):
                 return None
             return area - cells
         return area
+    if name == "asobject":
+        # asobject(value) produces exactly sum(len(e) for e in value)
+        # elements. It enumerates the container and then enumerates each
+        # element of it, so the result holds one entry per
+        # element-of-element.
+        #
+        # This is the projection that matters most. asobject applied to
+        # an OBJECT doubles it -- a cell of an object is a 2-tuple, so it
+        # yields two entries -- so a candidate that applies it n times
+        # asks for 2**n times the memory. One did exactly that on
+        # 2026-12-16: ``power(asobject, 30)`` inside ``valmax`` reached
+        # 17.7 GB before anything noticed.
+        if len(args) < 1:
+            return None
+        return _asobject_size(args[0])
+    if name == "merge":
+        # merge(containers) concatenates every container. The peak memory
+        # is the sum of their lengths -- even when the result is a
+        # frozenset that deduplicates, because the duplicate-free set is
+        # built from the whole concatenation.
+        if len(args) < 1:
+            return None
+        containers = args[0]
+        if not isinstance(containers, (tuple, frozenset, list)):
+            return None
+        total = 0
+        for container in containers:
+            try:
+                total += len(container)
+            except TypeError:
+                return None
+        return total
     return None
 
 
@@ -220,21 +472,25 @@ def _check_projected(name: str, args: list) -> None:
     """Refuse a call whose output would exceed the size caps.
 
     Same accept/reject decisions as the post-call guard, decided before the
-    primitive runs.
+    primitive runs. The message is worded exactly like the post-call
+    guard's, so a caller cannot tell from the error which of the two
+    caught it -- only from the fact that the allocation never happened.
     """
     if name == "repeat":
         # A scalar item makes repeat's result a collection: the post-call
         # guard caps it at _MAX_COLLECTION elements.
         if len(args) >= 2 and isinstance(args[1], int) and args[1] >= 0:
             if not isinstance(args[0], tuple) and args[1] > _MAX_COLLECTION:
-                raise ExecutionError("collection too large")
+                _refuse("collection too large",
+                        f"{args[1]} elements (cap {_MAX_COLLECTION})")
         return
     projected = _projected_cells(name, args)
     if projected is not None and projected > _MAX_GRID_CELLS:
-        raise ExecutionError("grid too large")
+        _refuse("grid too large", f"{projected} cells (cap {_MAX_GRID_CELLS})")
     collection = _projected_collection(name, args)
     if collection is not None and collection > _MAX_COLLECTION:
-        raise ExecutionError("collection too large")
+        _refuse("collection too large",
+                f"{collection} elements (cap {_MAX_COLLECTION})")
 
 
 # manhattan and adjacent compare every cell of one patch with every cell of
@@ -262,7 +518,7 @@ def _check_quadratic(name: str, args: list) -> None:
         except TypeError:
             return
         if n > _MAX_PATCH_CELLS:
-            raise ExecutionError("patch too large")
+            _refuse("patch too large", f"{n} cells (cap {_MAX_PATCH_CELLS})")
 
 
 # product and prapply iterate the CARTESIAN product of two collections, so
@@ -310,7 +566,12 @@ def _check_cartesian(name: str, args: list) -> None:
         if da is None or db is None:
             return
         if da * db > _MAX_COLLECTION:
-            raise ExecutionError("collection too large")
+            # Worded like the post-call guard's message, because for
+            # product the two counts are the same number: the result is a
+            # frozenset of distinct pairs, so it holds exactly
+            # distinct(a) x distinct(b) elements.
+            _refuse("collection too large",
+                    f"{da * db} elements (cap {_MAX_COLLECTION})")
         return
     if name == "prapply":
         # prapply(fn, a, b) -> frozenset(fn(i, j) for j in b for i in a)
@@ -321,17 +582,161 @@ def _check_cartesian(name: str, args: list) -> None:
         except TypeError:
             return
         if work > _MAX_COLLECTION:
-            raise ExecutionError("collection too large")
+            _refuse("collection too large",
+                    f"{work} pairs (cap {_MAX_COLLECTION})")
+
+
+# ---------------------------------------------------------------------------
+# The guarded primitive.
+#
+# Until now the interpreter's guards only ever saw the OUTERMOST call. A
+# candidate that handed a primitive to another primitive -- ``lbind``,
+# ``rbind``, ``compose``, ``chain``, ``fork``, ``power``, ``matcher``,
+# ``apply``, ``valmax``, ``argmax``, ... -- handed over the RAW function,
+# so every call the closure made afterwards escaped every guard there is.
+#
+# That is not a theoretical hole. On 2026-12-16 a candidate built
+#
+#     x0 = height(I)
+#     x1 = hsplit(I, x0)
+#     x2 = power(asobject, x0)      # asobject applied 30 times
+#     x4 = valmax(x1, x2)           # called once per split, plus once more
+#
+# ``asobject`` applied to an OBJECT DOUBLES it (a cell of an object is a
+# 2-tuple, so it yields two entries), so the thirty applications asked
+# for 30 * 2**30 elements. The interpreter never saw a single one of
+# them: ``valmax``'s call to ``compfunc`` is inside the primitive. The
+# process reached 17.7 GB before it was killed.
+#
+# So a primitive handed to another primitive is now handed over as a
+# GUARDED wrapper: it re-runs the pre-call checks with the arguments it
+# is actually called with, and checks the result before it can be kept.
+# Every primitive call in the system -- outermost or nested -- now goes
+# through the same checks.
+# ---------------------------------------------------------------------------
+
+
+class _Budget:
+    """What one candidate evaluation has spent so far."""
+
+    __slots__ = ("cells", "calls")
+
+    def __init__(self):
+        self.cells = 0
+        self.calls = 0
+
+    def reset(self):
+        self.cells = 0
+        self.calls = 0
+
+
+_BUDGET = _Budget()
+
+
+def _guarded_call(name: str, fn: Callable, args: tuple):
+    """Call a primitive with every guard in force."""
+    _BUDGET.calls += 1
+    if _BUDGET.calls > _MAX_EVAL_CALLS:
+        _refuse("too many calls",
+                f"{_BUDGET.calls} primitive calls in one evaluation "
+                f"(cap {_MAX_EVAL_CALLS})")
+    _check_projected(name, args)
+    _check_quadratic(name, args)
+    _check_cartesian(name, args)
+    out = fn(*args)
+    _check_size(out)
+    _BUDGET.cells += _materialised_cells(out)
+    if _BUDGET.cells > _MAX_EVAL_CELLS:
+        _refuse("evaluation too large",
+                f"{_BUDGET.cells} cells materialised in one evaluation "
+                f"(cap {_MAX_EVAL_CELLS})")
+    return out
+
+
+def _make_guarded(name: str, fn: Callable, arity: int) -> Callable:
+    """Build the guarded wrapper for a primitive of the given arity.
+
+    The arity is preserved because ``lbind`` and ``rbind`` read
+    ``function.__code__.co_argcount`` to decide how many arguments they
+    are fixing -- a wrapper with the wrong arity would silently change
+    what the candidate's program means.
+    """
+    if arity == 0:
+        def call():
+            return _guarded_call(name, fn, ())
+    elif arity == 1:
+        def call(a):
+            return _guarded_call(name, fn, (a,))
+    elif arity == 2:
+        def call(a, b):
+            return _guarded_call(name, fn, (a, b))
+    elif arity == 3:
+        def call(a, b, c):
+            return _guarded_call(name, fn, (a, b, c))
+    elif arity == 4:
+        def call(a, b, c, d):
+            return _guarded_call(name, fn, (a, b, c, d))
+    else:
+        raise ExecutionError(f"primitive {name} has an unsupported arity")
+    call.__name__ = name
+    return call
+
+
+# name -> (the function the wrapper was built around, the wrapper).
+#
+# The function is stored alongside the wrapper because the registry is
+# REPLACEABLE: the open-world experiment swaps the whole registry to
+# change the world's semantics (``_interp.PRIMITIVES = ...``). A cache
+# keyed by name alone would keep handing out the wrapper built around
+# the OLD implementation, and the world change would silently not
+# happen for any primitive that was reached through a closure.
+_GUARDED: dict[str, tuple[Callable, Callable]] = {}
+
+
+def _guarded_primitive(name: str) -> Callable:
+    """The guarded wrapper for a primitive, built once and reused."""
+    signature = PRIMITIVES[name]
+    fn = signature.fn
+    cached = _GUARDED.get(name)
+    if cached is not None and cached[0] is fn:
+        return cached[1]
+    # The wrapper's arity is the ARITY OF THE FUNCTION, not of the
+    # registry entry: `lbind` and `rbind` read it off the function, so
+    # this is what keeps a relabelled primitive meaning the same thing.
+    arity = getattr(getattr(fn, "__code__", None), "co_argcount", None)
+    if arity is None:
+        arity = signature.arity
+    wrapper = _make_guarded(name, fn, arity)
+    _GUARDED[name] = (fn, wrapper)
+    return wrapper
+
+
+def primitive_name_of(value) -> str | None:
+    """The name of the primitive a callable is, or None if it is not one.
+
+    A callable can be the raw primitive function or the GUARDED wrapper
+    the interpreter hands to closures -- both name the same primitive.
+    The world-model planner classifies argument values back into IR, so
+    it has to recognise both; otherwise a primitive that reached it
+    through a closure would be classified as an opaque literal.
+    """
+    for name, signature in PRIMITIVES.items():
+        if signature.fn is value:
+            return name
+    for name, (_fn, wrapper) in _GUARDED.items():
+        if wrapper is value:
+            return name
+    return None
 
 
 def _invoke(callee, argvals: list, regs: list, abstractions: dict):
     """Call a ("prim"|"abstr"|"reg", ...) callee on already-evaluated args."""
     fkind, fpayload = callee
     if fkind == "prim":
-        _check_projected(fpayload, argvals)
-        _check_quadratic(fpayload, argvals)
-        _check_cartesian(fpayload, argvals)
-        return PRIMITIVES[fpayload].fn(*argvals)
+        # Every primitive call goes through the guarded wrapper, so the
+        # pre-call checks run with the arguments the primitive is really
+        # called with and the result is checked before it is kept.
+        return _guarded_call(fpayload, PRIMITIVES[fpayload].fn, tuple(argvals))
     if fkind == "abstr":
         if fpayload not in abstractions:
             raise ExecutionError(f"unknown abstraction {fpayload}")
@@ -340,7 +745,9 @@ def _invoke(callee, argvals: list, regs: list, abstractions: dict):
         fn = regs[fpayload]
         if not callable(fn):
             raise ExecutionError("callee register not callable")
-        return fn(*argvals)
+        out = fn(*argvals)
+        _check_size(out)
+        return out
     raise ExecutionError(f"bad callee kind {fkind}")
 
 
@@ -359,7 +766,7 @@ def _run_body(abstr, params: list, abstractions: dict):
             elif kind == "const":
                 args.append(CONSTANTS[payload][0])
             elif kind == "prim":
-                args.append(PRIMITIVES[payload].fn)
+                args.append(_guarded_primitive(payload))
             elif kind == "lit":
                 args.append(payload)
             else:
@@ -374,6 +781,7 @@ def _run_body(abstr, params: list, abstractions: dict):
 
 def run(program: Program, grid: Grid, abstractions: dict | None = None) -> Grid:
     abstractions = abstractions or {}
+    _BUDGET.reset()
     regs: list[object] = []
     for st in program.statements:
         try:
@@ -386,7 +794,10 @@ def run(program: Program, grid: Grid, abstractions: dict | None = None) -> Grid:
                 elif kind == "const":
                     args.append(CONSTANTS[payload][0])
                 elif kind == "prim":
-                    args.append(PRIMITIVES[payload].fn)
+                    # A primitive handed to another primitive is handed
+                    # over guarded: the closure it becomes must not be
+                    # able to call it unguarded.
+                    args.append(_guarded_primitive(payload))
                 elif kind == "lit":
                     args.append(payload)
                 else:
@@ -441,6 +852,7 @@ def run_abstraction(abstr, params: list, abstractions: dict | None = None):
     computed when it was mined. Returns None on any execution error.
     """
     try:
+        _BUDGET.reset()
         return _run_body(abstr, list(params), abstractions or {})
     except ExecutionError:
         return None
@@ -452,6 +864,7 @@ def run_trace(
     """Execute like run() but return every intermediate register value
     (for visualization). Raises ExecutionError on failure."""
     abstractions = abstractions or {}
+    _BUDGET.reset()
     regs: list[object] = []
     for st in program.statements:
         try:
@@ -464,7 +877,7 @@ def run_trace(
                 elif kind == "const":
                     args.append(CONSTANTS[payload][0])
                 elif kind == "prim":
-                    args.append(PRIMITIVES[payload].fn)
+                    args.append(_guarded_primitive(payload))
                 else:
                     args.append(payload)
             out = _invoke(st.fn, args, regs, abstractions)
