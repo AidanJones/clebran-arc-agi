@@ -2,6 +2,9 @@
 import json
 from collections import Counter
 from pathlib import Path
+from _run_log import start_logging
+
+start_logging("top_grid2grid_primitives")
 
 rows = [json.loads(l) for l in Path("data/traces.jsonl").read_text(encoding="utf-8").splitlines()]
 g2g = [r for r in rows if r["state"]["kind"] == "grid" and r["next_state"]["kind"] == "grid"]

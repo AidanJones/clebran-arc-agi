@@ -46,6 +46,7 @@ from .injection import (
     probe_grids,
     signature_groups,
 )
+from ..run_log import run_with_log
 
 
 def gate_solvability(perm: dict[str, str], tasks: dict, progs: dict) -> dict:
@@ -324,4 +325,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_with_log("open_world-gates", main)

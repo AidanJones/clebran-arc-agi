@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from clebran.world_model.l2_planner import L2Planner, _grid_hamming
+from _run_log import run_with_log
 
 
 def main():
@@ -57,4 +58,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("find_planner_examples", _main))

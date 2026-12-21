@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import statistics
 from pathlib import Path
+from _run_log import run_with_log
 
 LOG_DIR = Path("logs")
 SUBSET = "eval_split"
@@ -180,4 +181,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("analyze_b1_eval_split", _main))

@@ -2,6 +2,9 @@
 import json
 import sys
 from collections import Counter
+from _run_log import start_logging
+
+start_logging("inspect_traces")
 
 sys.stdout.reconfigure(encoding="utf-8")
 

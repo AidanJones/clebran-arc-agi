@@ -5,6 +5,13 @@ __pycache__/
 logs/
 .pytest_cache/
 
+# Logs written outside logs/ - a script run from the repository root, a
+# crash dump, a stray transcript. Local-only, like logs/ itself.
+*.log
+*.out
+*.err
+*.fifo
+
 # Raw per-run logs kept for the record are local-only, like logs/: the
 # discarded class-1 sweep's JSONL (36 files, ~25 MB) is not evidence for
 # anything. Its summaries, stdout and README are versioned.

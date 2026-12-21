@@ -31,6 +31,7 @@ import re
 import statistics as st
 from collections import defaultdict
 from pathlib import Path
+from _run_log import run_with_log
 
 REPO = Path(__file__).resolve().parents[1]
 LOGS = REPO / "logs"
@@ -259,4 +260,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("analyze_test_exact_robustness", _main))

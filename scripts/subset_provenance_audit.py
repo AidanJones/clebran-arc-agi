@@ -33,6 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from clebran.dsl.solver_parse import parse_all_solvers  # noqa: E402
+from _run_log import run_with_log
 
 LOG_DIR = REPO_ROOT / "logs"
 
@@ -130,4 +131,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("subset_provenance_audit", _main))

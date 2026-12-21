@@ -1,6 +1,9 @@
 """Inspect the b5p logs."""
 import json
 from pathlib import Path
+from _run_log import start_logging
+
+start_logging("inspect_logs")
 
 LOGS = Path("logs")
 for f in sorted(LOGS.glob("b5p_seed*.jsonl")):

@@ -11,6 +11,7 @@ import json
 import statistics
 import sys
 from pathlib import Path
+from _run_log import run_with_log
 
 LOG_DIR = Path("logs")
 
@@ -127,4 +128,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("analyze_20seed", _main))

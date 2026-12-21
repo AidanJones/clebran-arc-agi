@@ -51,6 +51,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from clebran.data.loader import load_task  # noqa: E402
 from clebran.dsl.interpreter import ExecutionError, run_trace  # noqa: E402
 from clebran.dsl.solver_parse import parse_all_solvers  # noqa: E402
+from _run_log import run_with_log
 
 
 def _arg_kind(arg: tuple) -> str:
@@ -202,4 +203,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    def _main():
+        sys.exit(main())
+    raise SystemExit(run_with_log("build_traces", _main))

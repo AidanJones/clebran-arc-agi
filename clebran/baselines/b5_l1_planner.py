@@ -53,6 +53,7 @@ from ..world_model.l1_rollout import make_l1_rollout
 from ..world_model.l2_planner import L2Planner, _safe_call
 from .common import (Checkpoint, RunLog, chunk_stop_requested, finish_run,
                      run_prefix, subset_pool, subset_tasks)
+from ..run_log import run_with_log
 
 
 def _load_gpl1_from_log_or_train(
@@ -332,4 +333,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_with_log("baselines-b5_l1_planner", main))

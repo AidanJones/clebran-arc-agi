@@ -14,6 +14,7 @@ import json
 import statistics
 from collections import defaultdict
 from pathlib import Path
+from _run_log import run_with_log
 
 
 LOGS = Path("logs")
@@ -138,4 +139,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("compare_arm_runs", _main))

@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Iterable
 
 from ..baselines.common import LOG_DIR
+from ..run_log import run_with_log
 
 # Frozen 20-seed 4M-eval summary locations (from the headline experiment).
 # Raw per-solve evals for B5 and B5+planner live in logs/; the older arms
@@ -985,4 +986,4 @@ def main(argv: list[str] | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    run_with_log("metrics-cost", main)

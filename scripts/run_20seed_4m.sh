@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # 20-seed 4M-eval B5 vs B5+planner headline sweep.
 #
 # Runs seeds 6-20 (we already have seeds 1-5 from the 5-seed
@@ -21,6 +22,11 @@
 #     SEEDS="6 7 8" bash scripts/run_20seed_4m.sh   # override the seed list
 
 set -e
+
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+. "$(dirname "$0")/_common.sh"
+start_log "run_20seed_4m"
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 VENV_PY="$REPO/.venv/Scripts/python.exe"

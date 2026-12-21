@@ -6,6 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.stdout.reconfigure(encoding="utf-8")
 
 from clebran.world_model.l2_planner import L2Planner
+from _run_log import start_logging
+
+start_logging("smoke_planner_to_program")
 
 state = ((1, 0, 1),
          (0, 1, 0),

@@ -34,6 +34,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from clebran.data.loader import load_split  # noqa: E402
 from clebran.dsl.solver_parse import parse_all_solvers  # noqa: E402
 from clebran.subset import _bucket, _passes_gate, tag_task  # noqa: E402
+from _run_log import run_with_log
 
 FRONTIER = REPO_ROOT / "data" / "frontier_subset.json"
 
@@ -101,4 +102,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("owl_class2_feasibility", _main))

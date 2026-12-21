@@ -13,6 +13,11 @@
 # arm was doing something on top of compute.
 #
 # 5 seeds in parallel (8-core box). Estimated ~14-20 min wall-clock.
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "run_b5_2m" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+
 $ErrorActionPreference = 'Stop'
 Set-Location "C:\Users\aidan\repos\clebran-arc-agi"
 
@@ -26,8 +31,8 @@ function Run-Arm {
   Write-Host "[$now] === $ArmName -- launching $($Seeds.Count) seeds at $Budget evals ==="
 
   foreach ($seed in $Seeds) {
-    $logOut = "logs\${ArmName}_run_seed${seed}.out"
-    $logErr = "logs\${ArmName}_run_seed${seed}.err"
+    $logOut = Get-RunLogPath -Name "${ArmName}_run_seed${seed}" -Suffix "out"
+    $logErr = Get-RunLogPath -Name "${ArmName}_run_seed${seed}" -Suffix "err"
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = "uv"
     $psi.Arguments = "run python -m clebran.baselines.b0 --arm B5 --seed $seed --budget $budget"

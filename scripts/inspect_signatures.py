@@ -1,5 +1,8 @@
 """Check signatures of primitives."""
 from clebran.dsl.registry import PRIMITIVES
+from _run_log import start_logging
+
+start_logging("inspect_signatures")
 
 for name in ['crop', 'dmirror', 'upscale', 'switch', 'compress', 'downscale',
              'hupscale', 'cmirror', 'subgrid', 'cellwise', 'normalize', 'trim',

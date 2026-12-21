@@ -1,5 +1,10 @@
 # 4M B5D pilot — run 10 seeds in series in the background.
 # Each ~20 min at 4M, ~3.5 hours total.
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "run_b5d_4m" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+
 $ErrorActionPreference = 'Stop'
 Set-Location "C:\Users\aidan\repos\clebran-arc-agi"
 

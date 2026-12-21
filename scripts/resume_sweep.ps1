@@ -61,6 +61,13 @@ param(
     [string]$TaskName = "clebran-sweep"
 )
 
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+# It must come straight after the param() block: Start-RunLog re-runs
+# the script with its output captured.
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "resume_sweep" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
@@ -89,8 +96,7 @@ if ($Register) {
     return
 }
 
-$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$out = Join-Path $repo "logs\sweep_resume_$stamp.out"
+$out = Get-RunLogPath -Name "sweep_resume" -Suffix "out"
 Write-Host "[$(Get-Date -Format HH:mm:ss)] resuming sweep ($($Arms -join ',') seeds $($Seeds -join ',') @ $Budget)"
 & $py @argList 2>&1 | Tee-Object -FilePath $out
 $code = $LASTEXITCODE

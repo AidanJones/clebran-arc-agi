@@ -16,6 +16,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 import statistics
+from _run_log import run_with_log
 
 
 LOGS = Path("logs")
@@ -116,4 +117,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("analyze_topk_sweep", _main))

@@ -33,6 +33,7 @@ import statistics as st
 from .baselines.common import LOG_DIR
 from .subset import load_subset
 from .transfer_probe import build_curricula, pick_targets, run_arm
+from .run_log import run_with_log
 
 RESULTS = LOG_DIR / "amortization.jsonl"
 
@@ -119,16 +120,18 @@ def analyze(path=None, teacher_cost: float | None = None) -> None:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--targets", type=int, default=8)
-    ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
-    ap.add_argument("--total", type=int, default=500_000)
-    ap.add_argument("--teach-cap", type=int, default=150_000)
-    ap.add_argument("--teacher-cost", type=float, default=None)
-    ap.add_argument("--analyze", action="store_true")
-    args = ap.parse_args()
-    if args.analyze:
-        analyze(teacher_cost=args.teacher_cost)
-    else:
-        run(args.targets, args.seeds, args.total, args.teach_cap)
-        analyze(teacher_cost=args.teacher_cost)
+    def _main():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--targets", type=int, default=8)
+        ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
+        ap.add_argument("--total", type=int, default=500_000)
+        ap.add_argument("--teach-cap", type=int, default=150_000)
+        ap.add_argument("--teacher-cost", type=float, default=None)
+        ap.add_argument("--analyze", action="store_true")
+        args = ap.parse_args()
+        if args.analyze:
+            analyze(teacher_cost=args.teacher_cost)
+        else:
+            run(args.targets, args.seeds, args.total, args.teach_cap)
+            analyze(teacher_cost=args.teacher_cost)
+    raise SystemExit(run_with_log("amortization", _main))

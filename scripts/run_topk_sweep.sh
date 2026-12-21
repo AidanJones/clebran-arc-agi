@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Run the 5-seed 4M-eval B5+planner sweep in the background.
 # Runs the headline configuration (matching paper 1) for K=1,
 # K=3, K=5. Writes JSONL logs to logs/b5p_topk{k}_seed{s}.jsonl.
@@ -6,6 +7,11 @@
 #     bash scripts/run_topk_sweep.sh
 
 set -e
+
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+. "$(dirname "$0")/_common.sh"
+start_log "run_topk_sweep"
 
 # Find the full path to uv (bash on Windows may not have it in PATH).
 # The .venv is at $REPO/.venv, so we use Python directly with the venv's

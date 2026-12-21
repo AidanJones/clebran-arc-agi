@@ -29,6 +29,7 @@ import statistics as st
 from ..channel import make_channel
 from ..orchestrator import run_multi
 from .common import LOG_DIR, run_prefix
+from ..run_log import run_with_log
 
 # (label, channel-kind, kwargs) in increasing-bandwidth order.
 LADDER = [
@@ -114,14 +115,16 @@ def analyze() -> None:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
-    ap.add_argument("--budget", type=int, default=1_000_000)
-    ap.add_argument("--pop", type=int, default=100)
-    ap.add_argument("--analyze", action="store_true")
-    args = ap.parse_args()
-    if args.analyze:
-        analyze()
-    else:
-        run(args.seeds, args.budget, pop_size=args.pop)
-        analyze()
+    def _main():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
+        ap.add_argument("--budget", type=int, default=1_000_000)
+        ap.add_argument("--pop", type=int, default=100)
+        ap.add_argument("--analyze", action="store_true")
+        args = ap.parse_args()
+        if args.analyze:
+            analyze()
+        else:
+            run(args.seeds, args.budget, pop_size=args.pop)
+            analyze()
+    raise SystemExit(run_with_log("baselines-dose_response", _main))

@@ -36,6 +36,13 @@ param(
   [int]$Parallel = 4
 )
 
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+# It must come straight after the param() block: Start-RunLog re-runs
+# the script with its output captured.
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "run_b3_stage1_replication" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+
 $ErrorActionPreference = 'Stop'
 Set-Location "C:\Users\aidan\repos\clebran-arc-agi"
 
@@ -84,7 +91,7 @@ $sweepArgs = @(
 Log "launching: 8 arms x 20 seeds x 4M evals, $Parallel workers"
 Log "plan file: logs\plan_b3_stage1_4m.json"
 
-& $py @sweepArgs 2>&1 | Tee-Object -FilePath logs\b3_stage1_sweep.out
+& $py @sweepArgs 2>&1 | Tee-Object -FilePath (Get-RunLogPath -Name "b3_stage1_sweep" -Suffix "out")
 
 Log "=== B3 sweep finished ==="
 Log "results: logs\stage1_replication_*_4m_seed*.jsonl"

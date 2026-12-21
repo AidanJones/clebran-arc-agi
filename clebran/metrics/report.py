@@ -15,6 +15,7 @@ import statistics as st
 from collections import defaultdict
 
 from ..baselines.common import LOG_DIR
+from ..run_log import run_with_log
 
 
 def load_results(path=None) -> dict[str, list[dict]]:
@@ -187,4 +188,4 @@ def _recovery_table(by_arm: dict) -> None:
 
 
 if __name__ == "__main__":
-    report()
+    run_with_log("metrics-report", report)

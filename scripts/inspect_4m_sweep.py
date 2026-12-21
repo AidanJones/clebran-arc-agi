@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from _run_log import run_with_log
 
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 
@@ -154,4 +155,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    def _main():
+        sys.exit(main())
+    raise SystemExit(run_with_log("inspect_4m_sweep", _main))

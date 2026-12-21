@@ -39,6 +39,7 @@ import math
 import statistics as st
 from collections import defaultdict
 from pathlib import Path
+from _run_log import run_with_log
 
 LOG_DIR = Path("logs")
 PATTERN = "stage1_replication_{arm}_4m_seed{seed}.jsonl"
@@ -254,4 +255,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("analyze_b3_stage1", _main))

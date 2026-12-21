@@ -30,6 +30,7 @@ import statistics as st
 from ..metrics.report import _recovery_table
 from .arms import run_arm
 from .common import LOG_DIR
+from ..run_log import run_with_log
 
 ARMS = ["B0", "B1", "B2", "B5", "B6", "B7", "B8", "B9"]
 
@@ -118,19 +119,21 @@ def analyze() -> None:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--run", action="store_true")
-    ap.add_argument("--analyze", action="store_true")
-    ap.add_argument("--arm", default="B6")
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--budget", type=int, default=3_000_000)
-    ap.add_argument("--pop", type=int, default=100)
-    args = ap.parse_args()
-    if args.run:
-        s = run_arm(args.arm, args.seed, args.budget, pop_size=args.pop)
-        print(f"{args.arm} seed={args.seed}: "
-              f"solved {s.get('solved_union', s.get('solved'))}/30 "
-              f"evo {len(s.get('solved_evolution', []))} "
-              f"reuse {s.get('reuse_rate', '-')}")
-    if args.analyze or not args.run:
-        analyze()
+    def _main():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--run", action="store_true")
+        ap.add_argument("--analyze", action="store_true")
+        ap.add_argument("--arm", default="B6")
+        ap.add_argument("--seed", type=int, default=1)
+        ap.add_argument("--budget", type=int, default=3_000_000)
+        ap.add_argument("--pop", type=int, default=100)
+        args = ap.parse_args()
+        if args.run:
+            s = run_arm(args.arm, args.seed, args.budget, pop_size=args.pop)
+            print(f"{args.arm} seed={args.seed}: "
+                  f"solved {s.get('solved_union', s.get('solved'))}/30 "
+                  f"evo {len(s.get('solved_evolution', []))} "
+                  f"reuse {s.get('reuse_rate', '-')}")
+        if args.analyze or not args.run:
+            analyze()
+    raise SystemExit(run_with_log("baselines-frontier_sweep", _main))

@@ -36,6 +36,7 @@ from ..lineage import Lineage
 from ..metrics.recovery import abstraction_stats
 from .common import (Checkpoint, RunLog, chunk_stop_requested, finish_run,
                      run_prefix, subset_pool, subset_size, subset_tasks)
+from ..run_log import run_with_log
 
 
 def _budget_suffix(budget: int) -> str:
@@ -566,56 +567,58 @@ def run_b5_dream_near_miss(seed: int, budget: int = 500_000, pop_size: int = 100
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--budget", type=int, default=500_000)
-    ap.add_argument("--pop", type=int, default=100)
-    ap.add_argument(
-        "--arm", choices=["B0", "B5", "B5N", "B5D", "B5D-NM"], default="B0",
-    )
-    ap.add_argument(
-        "--near-miss-min", type=float, default=0.4,
-        help="Minimum solved_frac for a near-miss to qualify (default 0.4).",
-    )
-    ap.add_argument(
-        "--aggressive", action="store_true",
-        help="Drop the 'hash differs' check: dream from each task's best near-miss every epoch.",
-    )
-    ap.add_argument(
-        "--lam-mdl", type=float, default=None,
-        help="Override the NEO adaptive-length factor (default 1.05 for B5; "
-             "higher values push harder for shorter programs).",
-    )
-    ap.add_argument(
-        "--fresh", action="store_true",
-        help="Ignore any existing checkpoint and start a clean run "
-             "(overwrites the checkpoint).",
-    )
-    args = ap.parse_args()
-    if args.arm == "B5":
-        runner = (lambda **kw: run_b5(lam_mdl=args.lam_mdl or 1.05, **kw))
-    elif args.arm == "B5N":
-        runner = (lambda **kw: run_b5_novelty(lam_mdl=args.lam_mdl or 1.05, **kw))
-    elif args.arm == "B5D":
-        runner = lambda **kw: run_b5_dream(
-            lam_mdl=args.lam_mdl or 1.05, **kw
+    def _main():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--seed", type=int, default=1)
+        ap.add_argument("--budget", type=int, default=500_000)
+        ap.add_argument("--pop", type=int, default=100)
+        ap.add_argument(
+            "--arm", choices=["B0", "B5", "B5N", "B5D", "B5D-NM"], default="B0",
         )
-    elif args.arm == "B5D-NM":
-        runner = lambda **kw: run_b5_dream_near_miss(
-            near_miss_min=args.near_miss_min, aggressive=args.aggressive,
-            lam_mdl=args.lam_mdl or 1.05, **kw
+        ap.add_argument(
+            "--near-miss-min", type=float, default=0.4,
+            help="Minimum solved_frac for a near-miss to qualify (default 0.4).",
         )
-    else:
-        runner = run_b0
-    s = runner(seed=args.seed, budget=args.budget, pop_size=args.pop,
-               fresh=args.fresh)
-    extra = ""
-    if args.arm in ("B5D", "B5D-NM"):
-        extra = (
-            f" dream_added={s.get('n_dream_added', 0)} "
-            f"dream_solved={s.get('n_dream_solved', 0)}"
-            f" dream_near_miss={s.get('n_dream_near_miss_synthesised', 0)}"
+        ap.add_argument(
+            "--aggressive", action="store_true",
+            help="Drop the 'hash differs' check: dream from each task's best near-miss every epoch.",
         )
-    print(f"{args.arm} seed={s['seed']}: solved {s['solved']}/{subset_size()} "
-          f"(test-exact {s['test_exact']}) in {s['evals']} evals; "
-          f"mean len {s['mean_solution_len']}{extra}")
+        ap.add_argument(
+            "--lam-mdl", type=float, default=None,
+            help="Override the NEO adaptive-length factor (default 1.05 for B5; "
+                 "higher values push harder for shorter programs).",
+        )
+        ap.add_argument(
+            "--fresh", action="store_true",
+            help="Ignore any existing checkpoint and start a clean run "
+                 "(overwrites the checkpoint).",
+        )
+        args = ap.parse_args()
+        if args.arm == "B5":
+            runner = (lambda **kw: run_b5(lam_mdl=args.lam_mdl or 1.05, **kw))
+        elif args.arm == "B5N":
+            runner = (lambda **kw: run_b5_novelty(lam_mdl=args.lam_mdl or 1.05, **kw))
+        elif args.arm == "B5D":
+            runner = lambda **kw: run_b5_dream(
+                lam_mdl=args.lam_mdl or 1.05, **kw
+            )
+        elif args.arm == "B5D-NM":
+            runner = lambda **kw: run_b5_dream_near_miss(
+                near_miss_min=args.near_miss_min, aggressive=args.aggressive,
+                lam_mdl=args.lam_mdl or 1.05, **kw
+            )
+        else:
+            runner = run_b0
+        s = runner(seed=args.seed, budget=args.budget, pop_size=args.pop,
+                   fresh=args.fresh)
+        extra = ""
+        if args.arm in ("B5D", "B5D-NM"):
+            extra = (
+                f" dream_added={s.get('n_dream_added', 0)} "
+                f"dream_solved={s.get('n_dream_solved', 0)}"
+                f" dream_near_miss={s.get('n_dream_near_miss_synthesised', 0)}"
+            )
+        print(f"{args.arm} seed={s['seed']}: solved {s['solved']}/{subset_size()} "
+              f"(test-exact {s['test_exact']}) in {s['evals']} evals; "
+              f"mean len {s['mean_solution_len']}{extra}")
+    raise SystemExit(run_with_log("baselines-b0", _main))

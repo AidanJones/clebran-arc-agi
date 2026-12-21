@@ -21,6 +21,7 @@ from .dsl.program import Program
 from .dsl.abstraction import Abstraction
 from .dsl.solver_parse import parse_all_solvers
 from .subset import load_subset
+from .run_log import run_with_log
 
 LOGS = REPO_ROOT / "logs"
 OUT = LOGS / "report.html"
@@ -397,5 +398,7 @@ footer{color:var(--mut);font-size:12px;margin-top:50px;
 
 
 if __name__ == "__main__":
-    OUT.write_text(build(), encoding="utf-8")
-    print(f"wrote {OUT}")
+    def _main():
+        OUT.write_text(build(), encoding="utf-8")
+        print(f"wrote {OUT}")
+    raise SystemExit(run_with_log("solver_card", _main))

@@ -39,6 +39,7 @@ from typing import Iterable
 
 from ..dsl.program import Program, Statement
 from ..dsl.registry import CONSTANTS, PRIMITIVES
+from ..run_log import run_with_log
 
 
 # Primitives that the v1 proposer is allowed to inject. These are the
@@ -255,5 +256,7 @@ def main(trace_path: Path = Path("data/traces.jsonl")) -> int:
 
 
 if __name__ == "__main__":
-    import sys
-    sys.exit(main())
+    def _main():
+        import sys
+        sys.exit(main())
+    raise SystemExit(run_with_log("world_model-l1_proposer", _main))

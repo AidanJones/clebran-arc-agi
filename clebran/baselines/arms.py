@@ -19,6 +19,7 @@ from .b5_l1_proposer import run_single as run_b5_l1_proposer
 from .b5_l1_planner import run_single as run_b5_l1_planner
 from .b5_a2 import run_single as run_b5_a2
 from .common import LOG_DIR, run_prefix, subset_size
+from ..run_log import run_with_log
 
 ARM_CHANNEL = {
     "B1": dict(kind="none"),
@@ -115,14 +116,16 @@ def sweep(arms: list[str], seeds: list[int], budget: int, **kw) -> None:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--arms", nargs="+", default=["B0", "B1", "B2"])
-    ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
-    ap.add_argument("--budget", type=int, default=500_000)
-    ap.add_argument("--lineages", type=int, default=3)
-    ap.add_argument("--pop", type=int, default=100)
-    args = ap.parse_args()
-    sweep(
-        args.arms, args.seeds, args.budget,
-        n_lineages=args.lineages, pop_size=args.pop,
-    )
+    def _main():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--arms", nargs="+", default=["B0", "B1", "B2"])
+        ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
+        ap.add_argument("--budget", type=int, default=500_000)
+        ap.add_argument("--lineages", type=int, default=3)
+        ap.add_argument("--pop", type=int, default=100)
+        args = ap.parse_args()
+        sweep(
+            args.arms, args.seeds, args.budget,
+            n_lineages=args.lineages, pop_size=args.pop,
+        )
+    raise SystemExit(run_with_log("baselines-arms", _main))

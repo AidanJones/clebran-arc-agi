@@ -20,6 +20,7 @@ from pathlib import Path
 from .data.loader import Task, load_split, REPO_ROOT
 from .dsl.interpreter import run_safe
 from .dsl.solver_parse import parse_all_solvers
+from .run_log import run_with_log
 
 DATA_DIR = REPO_ROOT / "data"
 SUBSET_PATH = DATA_DIR / "stage1_subset.json"
@@ -342,34 +343,36 @@ def active_subset_split() -> str:
 
 
 if __name__ == "__main__":
-    import argparse
-    from collections import Counter as C
+    def _main():
+        import argparse
+        from collections import Counter as C
 
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--frontier", action="store_true",
-                    help="build the D2/D3-heavy frontier subset instead")
-    ap.add_argument("--eval", action="store_true",
-                    help="build the ARC-AGI-1 evaluation-split manifest "
-                         "(roadmap B1) instead")
-    ap.add_argument("--eval-subsample", type=int, default=None,
-                    help="build a tag-stratified subsample of the evaluation "
-                         "split of this size (e.g. 100)")
-    args = ap.parse_args()
-    if args.eval_subsample:
-        s = build_eval_subsample(args.eval_subsample)
-        print(f"wrote {len(s['tasks'])} tasks (split {s['split']}), "
-              f"strata {s['composition']['strata']}")
-    elif args.eval:
-        s = build_eval_subset()
-        print(f"wrote {len(s['tasks'])} tasks (split {s['split']})")
-        hist = C(tag for t in s["tasks"] for tag in t["tags"])
-        print("tags:", dict(hist))
-    else:
-        s = build_frontier() if args.frontier else build_subset()
-        print(f"wrote {len(s['tasks'])} tasks (composition {s['composition']})")
-        for b in ("D1", "D2", "D3"):
-            rows = [t for t in s["tasks"] if t["bucket"] == b]
-            if not rows:
-                continue
-            tag_hist = C(tag for t in rows for tag in t["tags"])
-            print(b, len(rows), dict(tag_hist))
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--frontier", action="store_true",
+                        help="build the D2/D3-heavy frontier subset instead")
+        ap.add_argument("--eval", action="store_true",
+                        help="build the ARC-AGI-1 evaluation-split manifest "
+                             "(roadmap B1) instead")
+        ap.add_argument("--eval-subsample", type=int, default=None,
+                        help="build a tag-stratified subsample of the evaluation "
+                             "split of this size (e.g. 100)")
+        args = ap.parse_args()
+        if args.eval_subsample:
+            s = build_eval_subsample(args.eval_subsample)
+            print(f"wrote {len(s['tasks'])} tasks (split {s['split']}), "
+                  f"strata {s['composition']['strata']}")
+        elif args.eval:
+            s = build_eval_subset()
+            print(f"wrote {len(s['tasks'])} tasks (split {s['split']})")
+            hist = C(tag for t in s["tasks"] for tag in t["tags"])
+            print("tags:", dict(hist))
+        else:
+            s = build_frontier() if args.frontier else build_subset()
+            print(f"wrote {len(s['tasks'])} tasks (composition {s['composition']})")
+            for b in ("D1", "D2", "D3"):
+                rows = [t for t in s["tasks"] if t["bucket"] == b]
+                if not rows:
+                    continue
+                tag_hist = C(tag for t in rows for tag in t["tags"])
+                print(b, len(rows), dict(tag_hist))
+    raise SystemExit(run_with_log("subset", _main))

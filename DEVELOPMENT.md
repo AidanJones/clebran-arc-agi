@@ -549,6 +549,81 @@ The permanent checks are `tests/test_memory_guards.py` and
 frozen runs actually solved with the whole batch on and off. Record:
 [`experiments/2026-12-17_memory_guards/`](experiments/2026-12-17_memory_guards/README.md).
 
+## Logs
+
+Every script in this repo leaves a log behind. The console output of a long
+sweep is the first thing you want when something goes wrong, and a terminal
+scrollback is not a place to keep it.
+
+**The rule.** A run's output goes to a file named `<name>_YYYYMMDD-HHMMSS.log`
+under `logs/`, *and* still shows on the console as it happens. The name says
+what ran and when; two runs of the same script never share a file (a counter
+is appended: `-2`, `-3`). `logs/` is git-ignored, so a run's log is evidence
+for that run rather than part of the repository.
+
+**In Python.** `clebran/run_log.py` is the machinery:
+
+```python
+from clebran.run_log import run_with_log
+
+def main():
+    ...
+
+if __name__ == "__main__":
+    raise SystemExit(run_with_log("my_script", main))
+```
+
+A script whose body runs at module level calls `start_logging("my_script")`
+instead. Every entry point in `clebran/` and every script in `scripts/` is
+already wired this way, and `tests/test_run_log.py` fails if a new one is
+not.
+
+**In shell.** Source the helper and start the log:
+
+```sh
+. "$(dirname "$0")/_common.sh"
+start_log my_script
+```
+
+`scripts/_common.sh` is **bash**, not POSIX sh: it uses a FIFO and `wait` so
+the log is complete before the script exits. (The obvious alternative,
+`exec > >(tee ...)`, loses the last lines when the shell exits.)
+
+**In PowerShell.** Same idea, one call after the `param()` block:
+
+```powershell
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "my_script" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+```
+
+`Start-RunLog` re-runs the script with its output captured. The obvious tool,
+`Start-Transcript`, was not usable: in PowerShell 5.1 it does **not** capture
+the output of native commands, and these scripts are mostly a wrapper around
+`python -m clebran...`, so the native output is exactly the output worth
+keeping.
+
+**Getting rid of the old ones.** `scripts/prune_logs.py`:
+
+```sh
+python scripts/prune_logs.py                       # report what would go
+python scripts/prune_logs.py --apply               # and delete it
+python scripts/prune_logs.py --older-than-days 30 --apply
+```
+
+Nothing is deleted without `--apply`, so a cleanup is never a surprise. Three
+kinds of file live in `logs/` and they are not equally precious:
+
+- **console logs** (`.log`, `.out`, `.err`) — pruned by age, keeping the
+  newest few of each name;
+- **checkpoints** (`.ckpt.pkl`, `.ckpt.json`) — the resumable state of a run.
+  A run that has already finished will never resume, so its checkpoint is
+  dead weight, and it is the largest file in the directory by far (450 MB for
+  one eval-split run);
+- **evidence** (`.jsonl`, `plan_*.json`) — what a run actually found. These
+  are the frozen artefacts of the project. They are **never** pruned unless
+  `--include-evidence` is passed, and even then only for runs whose log
+  already carries a summary.
+
 ## Reports
 
 Three report surfaces, all reading `logs/`:

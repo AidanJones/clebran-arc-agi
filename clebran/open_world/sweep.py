@@ -28,6 +28,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 from .arm import ARMS, CLASS2_ARMS, run_owl
+from ..run_log import run_with_log
 
 LOG_DIR = Path("logs")
 
@@ -172,4 +173,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_with_log("open_world-sweep", main)

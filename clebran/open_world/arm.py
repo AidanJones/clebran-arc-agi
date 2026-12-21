@@ -61,6 +61,7 @@ from .injection import (
 )
 from .metrics import owl_metrics, regime_metrics
 from .regime import DEFAULT_K, RegimeInjection, choose_regime
+from ..run_log import run_with_log
 
 ARMS: dict[str, dict] = {
     # arm:      detect  mechanism   inject
@@ -654,4 +655,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_with_log("open_world-arm", main)

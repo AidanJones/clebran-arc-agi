@@ -1,6 +1,9 @@
 """Compare B5+planner results by top-K value."""
 import json
 from pathlib import Path
+from _run_log import start_logging
+
+start_logging("compare_topk")
 
 LOGS = Path("logs")
 for s in [1, 2, 3]:

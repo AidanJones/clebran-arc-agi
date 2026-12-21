@@ -11,7 +11,10 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+# "." so `import clebran` works; "scripts" so a test that loads a
+# script by path also finds its sibling helper (`_run_log.py`), which
+# is how the script finds it when it is RUN.
+pythonpath = [".", "scripts"]
 testpaths = ["tests"]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",

@@ -37,6 +37,7 @@ sys.path.insert(0, str(REPO))
 from clebran.baselines import common  # noqa: E402
 from clebran.dsl import interpreter as I  # noqa: E402
 from clebran.dsl.program import Program  # noqa: E402
+from _run_log import run_with_log
 
 DATA = REPO / "data"
 LOGS = REPO / "logs"
@@ -161,4 +162,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("verify_guards_against_frozen", _main))

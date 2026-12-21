@@ -1215,3 +1215,75 @@ batch on and off.
 
 Record: [`experiments/2026-12-17_memory_guards/`](experiments/2026-12-17_memory_guards/README.md).
 
+## T. Logging: every run leaves a timestamped log behind (2026-12-21)
+
+The ask was plain: logs to files, timestamps in the filenames, git-ignored,
+for any script (bash, Python, PowerShell), plus a way to get rid of the old
+ones. The machinery is `clebran/run_log.py`; the cleanup tool is
+`scripts/prune_logs.py`.
+
+**The rule.** A run's output goes to `logs/<name>_YYYYMMDD-HHMMSS.log` *and*
+still shows on the console as it happens. The name says what ran and when;
+two runs of the same script never share a file. `logs/` was already
+git-ignored, and root-level `*.log`, `*.out`, `*.err` and `*.fifo` now are
+too.
+
+**What is wired.** 43 scripts in `scripts/`, 24 entry points in `clebran/`,
+5 shell scripts, 9 PowerShell scripts and the sweep driver — 80 call sites.
+`tests/test_run_log.py` fails if a new script is added without wiring, so the
+property cannot rot.
+
+**Three shells, three different mechanisms**, because each one's obvious tool
+was wrong:
+
+- **Python** — `run_with_log("name", main)` tees stdout and stderr into the
+  file. The log file is created *exclusively* (`O_CREAT|O_EXCL`) to reserve
+  the name: the scripts start several seeds at once, and two of them starting
+  in the same second would otherwise interleave their output into one file.
+- **Shell** — a FIFO plus `wait`, not `exec > >(tee ...)`. With a process
+  substitution bash forgets the tee when the script exits and the last lines
+  of the log are lost; with a FIFO the script waits for it. Measured: 10/10
+  runs wrote all 500 lines, before and after.
+- **PowerShell** — `Start-RunLog` re-runs the script with the output
+  captured. `Start-Transcript` was the obvious tool and is **not** usable
+  here: in PowerShell 5.1 it does not capture the output of *native*
+  commands, and these scripts are mostly a wrapper around
+  `python -m clebran...`, so the native output is exactly the output worth
+  keeping. (`Tee-Object` was the second dead end: it writes UTF-16, which
+  the usual tools cannot grep. The helper writes UTF-8 without a BOM.)
+
+**Getting rid of the old ones.** `scripts/prune_logs.py` reports by default
+and deletes only with `--apply`. It treats the three kinds of file in
+`logs/` differently, because they are not equally precious:
+
+| kind | files | rule |
+|---|---|---|
+| console logs | `.log`, `.out`, `.err` | pruned by age, newest few of each name kept |
+| checkpoints | `.ckpt.pkl`, `.ckpt.json` | pruned **only** for a run whose log already carries a summary |
+| evidence | `.jsonl`, `plan_*.json` | **never** pruned unless `--include-evidence` is passed |
+
+The checkpoint rule is the one that matters for space: a finished eval-split
+run leaves a 450 MB checkpoint that can never be resumed.
+
+**Three bugs the work found**, all in the new code:
+
+- a **wrong relative-import depth** — the codemod that wired the package
+  entry points computed the number of dots from the file's path one level too
+  shallow, so `clebran/baselines/b0.py` asked for `clebran.baselines.run_log`
+  instead of `clebran.run_log`. Found by importing every module in the
+  package and checking the name resolved; 61 modules, all green now.
+- a **dropped import** — the same codemod decided an import was unnecessary
+  because the rewritten text already contained the name it was importing.
+- a **`SystemExit` carrying a list** — `python -m clebran.run_log` exited 1
+  with the list of pruned files as its "exit code". The reporting now lives in
+  `clebran/run_log.py` and both entry points share it, so they cannot drift.
+
+| check | result |
+|---|---|
+| new logging tests | 28, green |
+| every module in `clebran/` imports and resolves `run_with_log` | 61/61 |
+| every script in `scripts/` is wired | 43/43 |
+| shell scripts with a complete log | 10/10 runs, 500/500 lines |
+| PowerShell log | UTF-8, no BOM, native output captured |
+| `logs/` and root-level log files git-ignored | yes |
+

@@ -40,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from clebran.dsl import interpreter as I  # noqa: E402
 from clebran.dsl.program import Program  # noqa: E402
+from _run_log import run_with_log
 
 GRID = tuple(tuple((i + j) % 10 for j in range(30)) for i in range(30))
 
@@ -125,4 +126,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("repro_interpreter_blowup", _main))

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from clebran.baselines import b0, common  # noqa: E402
+from _run_log import run_with_log
 
 LOG_DIR = Path("logs")
 
@@ -77,4 +78,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("diag_gc_reclaim", _main))

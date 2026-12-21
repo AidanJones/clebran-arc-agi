@@ -1,6 +1,9 @@
 """Inspect b5p_seed3.jsonl structure."""
 import json
 from pathlib import Path
+from _run_log import start_logging
+
+start_logging("inspect_seed3")
 
 log = Path("logs/b5p_seed3.jsonl")
 lines = log.read_text(encoding="utf-8").splitlines()

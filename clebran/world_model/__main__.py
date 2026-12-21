@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .l1_baseline import main as run_l1_baseline
 from .l2_planner import main as run_l2_planner
+from ..run_log import run_with_log
 
 
 def main() -> int:
@@ -40,4 +41,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_with_log("world_model", main))

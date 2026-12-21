@@ -27,6 +27,7 @@ from . import common
 from .status import classify, read_summary
 from .sweep import (DEFAULT_CHUNK_EVALS, DEFAULT_MAX_RSS_MB, read_plan,
                     run_one)
+from ..run_log import run_with_log
 
 STATE_ORDER = {"resumable": 0, "crashed": 1, "new": 2, "done": 3}
 
@@ -144,4 +145,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_with_log("baselines-recover", main))

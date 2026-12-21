@@ -38,6 +38,7 @@ from .dsl.solver_parse import parse_all_solvers
 from .fitness import Evaluator
 from .lineage import Lineage
 from .subset import load_subset
+from .run_log import run_with_log
 
 RESULTS = LOG_DIR / "order_experiment.jsonl"
 ORDERS = ("cold", "forward", "reverse", "shuffled")
@@ -207,15 +208,17 @@ def analyze(path=None) -> None:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--targets", type=int, default=10)
-    ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
-    ap.add_argument("--total", type=int, default=500_000)
-    ap.add_argument("--teach-cap", type=int, default=150_000)
-    ap.add_argument("--analyze", action="store_true")
-    args = ap.parse_args()
-    if args.analyze:
-        analyze()
-    else:
-        run(args.targets, args.seeds, args.total, args.teach_cap)
-        analyze()
+    def _main():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--targets", type=int, default=10)
+        ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
+        ap.add_argument("--total", type=int, default=500_000)
+        ap.add_argument("--teach-cap", type=int, default=150_000)
+        ap.add_argument("--analyze", action="store_true")
+        args = ap.parse_args()
+        if args.analyze:
+            analyze()
+        else:
+            run(args.targets, args.seeds, args.total, args.teach_cap)
+            analyze()
+    raise SystemExit(run_with_log("order_experiment", _main))

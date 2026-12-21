@@ -74,6 +74,7 @@ from .arms import run_arm
 from .b0 import _budget_suffix
 from .common import (MAX_RSS_ENV, STOP_EVALS_ENV, STOPPED_EARLY, run_prefix)
 from .status import classify, read_header, read_summary
+from ..run_log import run_with_log
 
 # Child exit code meaning "stopped at a chunk boundary, more work to do".
 # The parent then launches a fresh child to continue from the checkpoint.
@@ -209,6 +210,13 @@ def _run_one_chunked(plan: PlannedRun, retries: int, delay: float,
                                       stdout=subprocess.PIPE,
                                       stderr=subprocess.PIPE, text=True)
                 chunks += 1
+                # The child's diagnostics belong in this process's log
+                # too - otherwise they are only visible when the chunk
+                # fails, and the warning that explains WHY it failed is
+                # exactly what is worth keeping.
+                if proc.stderr:
+                    sys.stderr.write(proc.stderr)
+                    sys.stderr.flush()
                 after = int((read_header(plan.run_name) or {}).get("evaluations")
                             or 0)
                 if proc.returncode == 0:
@@ -439,6 +447,16 @@ def _worker(plan_file: str, index: int, count: int, retries: int,
     out.write_text(json.dumps(results, default=str), encoding="utf-8")
 
 
+def _run_top_level(args) -> int:
+    """Run the whole sweep. Split out so the top level can be logged."""
+    sweep(args.arms, args.seeds, args.budget,
+          pop_size=args.pop, n_lineages=args.lineages,
+          retries=args.retries, delay=args.retry_delay,
+          parallel=args.parallel, plan_file=args.plan,
+          chunk_evals=args.chunk_evals, max_rss_mb=args.max_rss_mb)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--arms", nargs="+", default=["B0", "B5"])
@@ -494,12 +512,13 @@ def main() -> int:
                 args.chunk_evals, args.max_rss_mb)
         return 0
 
-    sweep(args.arms, args.seeds, args.budget,
-          pop_size=args.pop, n_lineages=args.lineages,
-          retries=args.retries, delay=args.retry_delay,
-          parallel=args.parallel, plan_file=args.plan,
-          chunk_evals=args.chunk_evals, max_rss_mb=args.max_rss_mb)
-    return 0
+    # The top-level sweep writes to a timestamped log file. The internal
+    # child processes (--chunk, --run-one) do not: their output is
+    # folded into this process's log, and one file per chunk would bury
+    # the log directory in thousands of files.
+    name = "sweep_" + "_".join(a.lower() for a in args.arms)
+    name += "_" + _budget_suffix(args.budget)
+    return run_with_log(name, _run_top_level, args)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Iterable
 
 from ..dsl.registry import PRIMITIVES
+from ..run_log import run_with_log
 
 
 # ----- helpers ------------------------------------------------------------
@@ -444,5 +445,7 @@ def main(trace_path: Path = Path("data/traces.jsonl"),
 
 
 if __name__ == "__main__":
-    import sys
-    sys.exit(main())
+    def _main():
+        import sys
+        sys.exit(main())
+    raise SystemExit(run_with_log("world_model-l1_lookup", _main))

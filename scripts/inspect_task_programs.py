@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from _run_log import run_with_log
 
 LOG_DIR = Path("logs")
 TASKS_OF_INTEREST = {"f76d97a5", "0b148d64", "f25fbde4"}
@@ -116,4 +117,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("inspect_task_programs", _main))

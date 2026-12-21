@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import statistics
 from pathlib import Path
+from _run_log import run_with_log
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -185,5 +186,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import sys
-    sys.exit(main())
+    def _main():
+        import sys
+        sys.exit(main())
+    raise SystemExit(run_with_log("aggregate_a3", _main))

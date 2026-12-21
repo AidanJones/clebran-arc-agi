@@ -24,6 +24,7 @@ from pathlib import Path
 
 from clebran.world_model.l1_gp import GPL1
 from clebran.world_model.l2_planner import _default_candidates
+from _run_log import run_with_log
 
 
 def _hamming_distance(a_grid, b_grid) -> int | float:
@@ -248,5 +249,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import sys
-    sys.exit(main())
+    def _main():
+        import sys
+        sys.exit(main())
+    raise SystemExit(run_with_log("scoping_l1_proposer", _main))

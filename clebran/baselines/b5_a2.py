@@ -49,6 +49,7 @@ from ..fitness import Evaluator
 from ..lineage import Lineage
 from .common import (Checkpoint, RunLog, chunk_stop_requested, finish_run,
                      run_prefix, subset_pool, subset_tasks)
+from ..run_log import run_with_log
 
 
 def run_single(
@@ -271,4 +272,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_with_log("baselines-b5_a2", main))

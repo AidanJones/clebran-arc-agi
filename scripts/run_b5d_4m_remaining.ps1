@@ -1,6 +1,11 @@
 # 4M B5D pilot — run remaining seeds (8-15) in series.
 # Skip seed 7 (the bash wrapper timed out before it finished).
 # Estimated: 8 seeds × 25-30 min = 3.5-4 hours.
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "run_b5d_4m_remaining" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+
 $ErrorActionPreference = 'Stop'
 Set-Location "C:\Users\aidan\repos\clebran-arc-agi"
 

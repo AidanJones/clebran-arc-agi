@@ -21,6 +21,7 @@ import html
 import math
 import sys
 from pathlib import Path
+from _run_log import run_with_log
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = REPO_ROOT / "docs" / "figures"
@@ -665,4 +666,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    def _main():
+        sys.exit(main())
+    raise SystemExit(run_with_log("make_readme_figures", _main))

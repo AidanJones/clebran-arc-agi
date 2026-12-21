@@ -1,4 +1,9 @@
 # B5D-NM (failure-mode dreaming) 1M pilot — 5 seeds in series.
+# Everything this script prints also goes to a timestamped file under
+# logs/ (git-ignored; scripts/prune_logs.py removes the old ones).
+. (Join-Path $PSScriptRoot "_common.ps1")
+Start-RunLog -Name "run_b5d_nm_1m" -ScriptPath $PSCommandPath -Arguments $PSBoundParameters
+
 $ErrorActionPreference = 'Stop'
 Set-Location "C:\Users\aidan\repos\clebran-arc-agi"
 

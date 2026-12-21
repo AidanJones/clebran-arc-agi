@@ -16,6 +16,7 @@ from clebran.baselines.common import subset_pool, subset_tasks
 from clebran.dsl.program import Program
 from clebran.fitness import Evaluator
 from clebran.lineage import Lineage
+from _run_log import run_with_log
 
 
 class _ProcMemCounters(ctypes.Structure):
@@ -120,4 +121,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def _main():
+        raise SystemExit(main())
+    raise SystemExit(run_with_log("diag_gc_growth", _main))

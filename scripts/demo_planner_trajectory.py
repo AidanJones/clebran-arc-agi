@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from clebran.world_model.l2_planner import (
     L2Planner, _grid_hamming,
 )
+from _run_log import run_with_log
 
 
 def fmt_grid(grid, max_rows=8, max_cols=10):
@@ -102,5 +103,7 @@ def run_task(task_id):
 
 
 if __name__ == "__main__":
-    task_id = sys.argv[1] if len(sys.argv) > 1 else "f76d97a5"
-    run_task(task_id)
+    def _main():
+        task_id = sys.argv[1] if len(sys.argv) > 1 else "f76d97a5"
+        run_task(task_id)
+    raise SystemExit(run_with_log("demo_planner_trajectory", _main))

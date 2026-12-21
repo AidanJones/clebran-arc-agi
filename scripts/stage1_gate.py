@@ -7,6 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from clebran.subset import load_subset  # noqa: E402
+from _run_log import start_logging
+
+start_logging("stage1_gate")
 
 sub = {r["task_id"]: r for r in load_subset()}
 d1 = {t for t, r in sub.items() if r["bucket"] == "D1"}

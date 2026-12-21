@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from clebran.world_model.l2_planner import L2Planner, _grid_hamming
+from _run_log import run_with_log
 
 
 def main():
@@ -91,4 +92,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("compare_distance_metrics", _main))

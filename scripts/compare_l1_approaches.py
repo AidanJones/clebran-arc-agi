@@ -31,6 +31,7 @@ from clebran.world_model import (
     KnnL1, LookupTableL1, GPL1,
     perfect_l1_fallback, safe_perfect_l1,
 )
+from _run_log import run_with_log
 
 
 TRACE_PATH = Path("data/traces.jsonl")
@@ -291,4 +292,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    def _main():
+        main()
+    raise SystemExit(run_with_log("compare_l1_approaches", _main))

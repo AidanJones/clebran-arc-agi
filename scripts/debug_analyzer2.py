@@ -2,6 +2,9 @@
 import json
 from collections import defaultdict
 from pathlib import Path
+from _run_log import start_logging
+
+start_logging("debug_analyzer2")
 
 LOGS = Path("logs")
 by_k = defaultdict(list)
