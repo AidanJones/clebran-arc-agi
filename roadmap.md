@@ -277,6 +277,18 @@ At the point of relaunch: B0 seed 4 complete (10 solved), B0 seeds 1/3
 and B5 seed 3 ~35-50% done and resumable, B0 seed 2 to restart from
 scratch, five runs not started.
 
+**Done (2026-12-22).** 10 of 10 runs complete, 0 failed, after three
+launches (the December ones were stopped by the memory hazards of §P/§Q/§R;
+the guards of §S made the third one run clean). B0 9.80 ± 1.30 solved vs
+B5 8.60 ± 1.52; paired delta on evolution solves **−1.20** (se 1.07, n=5),
+and the cost axis reverses with it (B5 needs 22% more evals/solve). This is
+the **negative** branch of the endpoint — and §B3 had already found the same
+null on stage-1 with 20 seeds (+0.00, se 0.32) — so paper 1's B5 > B0
+ranking is now scoped to within-distribution synthesis rather than
+generalisation to unseen tasks. A 20-seed replication would fix the
+magnitude; the protocol supports it unchanged. Record:
+`experiments/2026-12-22_eval_split_sweep/`.
+
 ---
 
 ### B2. Compositional-OOD split (medium, ~1 week)

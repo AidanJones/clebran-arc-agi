@@ -367,13 +367,21 @@ tasks vs ~30% of training tasks), and it is not floor-zero (evolution
 solves unseen tasks at ~7.4k evals/task).
 
 **Not done** (all on the roadmap):
-- The multi-seed B0-vs-B5 eval-split sweep (roadmap §6) — in flight at
-  13M evals/run, 5 seeds, all 400 tasks.
 - Compositional-OOD splits (no held-out split exists yet; topsim and
   cross-task reuse are the proxies).
 - The teaching/transfer loop never iterated (`curriculum₁ → agents₂ →
   curriculum₂ → …`); competence-compounding across generations is the
   actual open-endedness question.
+
+**The multi-seed B0-vs-B5 eval-split sweep is now done** (2026-12-22): 10 of
+10 runs complete, 0 failed. B0 9.80 ± 1.30 solved vs B5 8.60 ± 1.52; the
+paired delta on evolution solves is **−1.20 in B5's disfavour** (se 1.07,
+n=5) and the cost axis reverses with it (B5 needs 22% more evals/solve).
+That is the **negative** branch of the §B1 endpoint — the same null §B3 had
+already found on stage-1 with 20 seeds — and it scopes paper 1's frontier
+ranking to within-distribution synthesis. Record:
+[`experiments/2026-12-22_eval_split_sweep/`](experiments/2026-12-22_eval_split_sweep/README.md),
+§U below.
 
 ---
 
@@ -394,7 +402,7 @@ papers and the experiments directory.)
 | active learning — *choosing* what to practise next | **missing** (learning-progress teacher; on roadmap as part of curriculum §7a) |
 | continual learning without rigidity (plasticity) | **missing**, and possibly already violated (the §8b negative-transfer test is the diagnostic) |
 | compositional generalisation to novel combinations | **partial** — topsim and cross-task reuse exist; held-out compositional split does not |
-| generalisation to genuinely unseen tasks | **first data point** — the eval split was first run against on 2026-10-31 (B5, 1 seed, all 400 tasks): 5/400 solved test-exact, 3 by evolution; multi-seed B0-vs-B5 sweep in flight |
+| generalisation to genuinely unseen tasks | **scoped, not solved** — the eval split was first run against on 2026-10-31 (B5, 1 seed, all 400 tasks): 5/400 solved test-exact, 3 by evolution. The 5-seed B0-vs-B5 sweep finished on 2026-12-22: B0 9.80 ± 1.30 vs B5 8.60 ± 1.52 solved, paired delta **−1.20** on evolution solves (se 1.07, n=5). The library mechanism does not transfer to OOD; paper 1's B5 > B0 does not survive the substrate change (§B3 already found +0.00 on stage-1 with 20 seeds). §U |
 | meta-learning — adapting the *learning algorithm* itself | **null at 1M** — `Operator self-modification` (#6) closed null on 2026-10-16; the L3 evoker (#7) is the last menu bet |
 | reflection — credit assignment over *how* it learned | **missing**, and the least-explored anywhere |
 
@@ -834,6 +842,10 @@ never changed the world), pinned by
 explicitly — without it the child processes would inherit the default
 stage-1 subset and write eval-split-named logs over stage-1 data, which is
 the provenance failure this section exists to prevent.
+
+**The sweep finished on 2026-12-22** — 10 of 10 runs, 0 failed, after three
+launches (one stalled on the 17.7 GB balloon, one on the cartesian product,
+one clean). The result is §U.
 
 
 ## O. The counting rule: "solved" is not "test-exact" (2026-12-13)
@@ -1280,10 +1292,70 @@ run leaves a 450 MB checkpoint that can never be resumed.
 
 | check | result |
 |---|---|
-| new logging tests | 28, green |
+| new logging tests | 29, green |
 | every module in `clebran/` imports and resolves `run_with_log` | 61/61 |
 | every script in `scripts/` is wired | 43/43 |
 | shell scripts with a complete log | 10/10 runs, 500/500 lines |
 | PowerShell log | UTF-8, no BOM, native output captured |
 | `logs/` and root-level log files git-ignored | yes |
+
+## U. The eval-split sweep is done, and the library does not transfer (2026-12-22)
+
+The §B1 sweep — B0 vs B5, 13M evaluations per run, all 400 ARC-AGI-1 eval
+tasks, 5 paired seeds — is **complete: 10 of 10 runs, 0 failed**, after
+three launches (2026-11-05, 2026-12-13, 2026-12-21; the middle two were
+stopped by the memory hazards of §P, §Q and §R).
+
+| arm | solved | phase-1 | evolution | test-exact | evals/solve (evo) |
+|---|---|---|---|---|---|
+| B0 | 9.80 ± 1.30 | 2.40 ± 0.55 | **7.40 ± 1.67** | 8.80 ± 1.10 | 1,840,641 |
+| B5 | 8.60 ± 1.52 | 2.40 ± 0.55 | **6.20 ± 1.64** | 8.20 ± 1.30 | 2,238,121 |
+
+Paired delta (B5 − B0, evolution solves): **−1.20**, per seed
+[0, +2, −4, −3, −1], sd 2.39, SE 1.07, n = 5. B5 is ahead in **one seed of
+five**. The two arms are exactly level on the phase-1 closure (2.40 each),
+which is what makes the evolution contrast the right one to read: the
+closure solves 0.5% of eval tasks against ~30% of training tasks, so on
+this split almost every solve has to come from evolution.
+
+**This is the negative branch of the pre-registered endpoint.** Roadmap §B1:
+*"Expected payoff if negative: B5's lead shrinks on the eval split — scopes
+the claim to within-distribution synthesis. The most useful scoping result
+available."* The cost axis agrees: paper 1 had B5 as the *most*
+cost-efficient arm on frontier (1.92M vs B0's 2.33M evals/solve), and here
+B5 needs **22% more** evaluations per solve than B0.
+
+**It was predicted, and §B3 had already said it.** §B1's own hypothesis was
+that B5's library is a *compression* operator and not a *generalisation*
+operator. The §B3 stage-1 replication, with 20 seeds and four times the
+power, found B5 − B0 = **+0.00 (se 0.32, p = 1.000)**. The three
+substrates now read:
+
+| substrate | n seeds | B5 − B0 (evolution solves) | verdict |
+|---|---|---|---|
+| frontier (paper 1, 4M) | 20 | **+0.40** | the headline |
+| stage-1 (§B3, 4M) | 20 | **+0.00** (se 0.32) | null |
+| eval split (§B1, 13M) | 5 | **−1.20** (se 1.07) | null, direction against |
+
+**What it is not.** n = 5 with SE 1.07: the 95% interval on the paired
+delta is roughly ±3.0, so the data are compatible with "B5 is 4 solves
+worse" and with "B5 is 1.8 solves better". The direction is against B5;
+the magnitude is not established, and a 20-seed replication would settle
+it. The eval split is also not *solved* — 9.8 of 400 tasks is 2.5% — and
+§B2's compositional-OOD split is a separate question, still open.
+
+**The guards were load-bearing in this very sweep.** The seven runs produced
+under the §S guard batch recorded **150,196 refused candidates** (0.16% of
+the ~91M evaluations they performed): 139,996 "grid too large", 6,339
+"patch too large", 3,481 "collection too large", 380 "evaluation too
+large". The "grid too large" family is exactly the balloon class that
+reached 17.7 GB in `eval_split_b0_13m_seed3` before the batch landed, and
+this sweep ran the whole 400-task split with the **full 160-primitive
+registry** — the pool that contains every primitive the hazard needs.
+Without the guards those 150k candidates would have been attempted; with
+them the sweep ran 9 h 28 min end to end and finished. (B0 seeds 1, 2 and 4
+predate the batch and carry no counters.)
+
+Record: [`experiments/2026-12-22_eval_split_sweep/`](experiments/2026-12-22_eval_split_sweep/README.md).
+Analysis: `scripts/analyze_b1_eval_split.py`.
 
