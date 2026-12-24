@@ -237,7 +237,7 @@ honest measurement are present; but the process capabilities are the gaps.
 | active choice of what to practise | missing |
 | retention without rigidity (plasticity) | missing, and possibly already violated (§3.3) |
 | compositional generalisation to novel combinations | missing (no OOD split) |
-| generalisation to genuinely unseen tasks | first data point (§B1 pilot, 2026-10-31): 5/400 eval tasks solved test-exact, 3 of them by evolution; multi-seed sweep in flight |
+| generalisation to genuinely unseen tasks | first data point (§B1 pilot, 2026-10-31): 5/400 eval tasks solved test-exact, 3 of them by evolution; the multi-seed sweep (2026-12-22) then found B5 − B0 = −1.20 evolution solves (se 1.07, n = 5) — a null whose direction is against the library, so the central library's reach does **not** transfer to unseen tasks |
 | meta-learning — adapting the learning algorithm | missing |
 | reflection — credit assignment over *how* it learned | missing, least-explored anywhere |
 

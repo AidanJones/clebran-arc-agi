@@ -105,6 +105,73 @@ ordering reverses: B5 needs **22% more** evaluations per solve than B0.
 This is the compute axis, not the count axis, so it is the one §B1 was
 really asking about — and it agrees.
 
+## The two things the pre-registration asked for
+
+`subset-robustness-spec.md` §7 (R4) fixed the write-up's contents **before**
+the result was known — "the point of a pre-registration is that it cannot be
+edited after". Two of its three items were missing from the first version of
+this record; they are here now. Both come from
+[`analysis/families_and_reuse.py`](analysis/families_and_reuse.py), which is
+analysis only and runs no new experiments.
+
+### 1. The cross-task reuse rate
+
+The question was: *the pilot said 0 %; does it stay 0 % at 13M, or does more
+budget start to produce reuse?*
+
+**More budget does start to produce reuse — and at 13M the eval-split library
+reuses *more* across tasks than the frontier library does at 4M.**
+
+| | abstractions mined | used | cross-task reuse | topsim |
+|---|---|---|---|---|
+| eval split, 4M pilot (B5, 1 seed) | 8 | 1 (12.5 %) | **0** | 0.510 |
+| eval split, 13M (B5, 5 seeds) | 9.0 | 2.8 (30.5 %) | **1.00** | 0.332 |
+| frontier, 4M (B5, 20 seeds) | — | — | 0.15 | 0.33 |
+
+So the mechanism **is** alive on unseen tasks: the library reaches the same
+compositional quality as it does on the frontier (topsim 0.332 vs 0.33) and
+it now produces genuinely cross-task abstractions. And it buys no solves.
+That is the project's standing finding — *the library is real and reusable;
+it does not expand the frontier* — in its sharpest possible form, measured
+on the split reserved for exactly this question.
+
+### 2. The task-family breakdown
+
+The pre-registration asked for a per-family answer, "so that 'does it hold
+on a different set of tasks' has a per-family answer, not only an aggregate
+one". The solver-free tags give five families over the 400 eval tasks.
+
+| family | tasks | B0 solved | B5 solved | B5 − B0 |
+|---|---|---|---|---|
+| size-change | 129 | 15 | 14 | −1 |
+| symmetry-repair | 125 | **0** | **0** | 0 |
+| other | 100 | 1 | 0 | −1 |
+| recolour | 45 | **0** | **0** | 0 |
+| object-count | 24 | 5 | 5 | 0 |
+
+(A task may carry several tags, so the rows sum to more than 400.)
+
+**Only 18 of the 400 tasks (4.5 %) were solved by anyone** — by either arm,
+on any seed. The other **382 (95.5 %) are a floor neither arm moves**, and
+all 170 tasks tagged symmetry-repair or recolour are among them.
+
+So the entire B0-vs-B5 contrast is made inside the two reachable families,
+`size-change` and `object-count`, and per seed the two arms sit within one
+task of each other in both:
+
+| family | B0 rate per seed | B5 rate per seed |
+|---|---|---|
+| size-change | 0.070, 0.062, 0.078, 0.078, 0.085 | 0.070, 0.078, 0.054, 0.054, 0.078 |
+| object-count | 0.167, 0.125, 0.208, 0.167, 0.125 | 0.083, 0.083, 0.083, 0.083, 0.208 |
+
+**This is a different kind of answer from the aggregate one.** The eval split
+is not merely "harder" than the training subsets — at 33k evals per task it is
+*mostly out of reach*, and the part of it that is reachable is precisely
+where the two arms are indistinguishable. That is a floor, and a floor says
+nothing about which arm is better; it says the budget is not what separates
+them. The contrast that the sweep was built to make lives in the 18 tasks
+that moved.
+
 ## The guards were load-bearing in this very sweep
 
 The seven runs produced under the 2026-12-17 guard batch recorded

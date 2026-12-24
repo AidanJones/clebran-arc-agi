@@ -8,7 +8,7 @@ and the B5+planner arm.
 
 > **Provenance (2026-12-09).** The runs behind this paper's numbers used the
 > **stage-1** subset — 30 tasks (10 D1 + 15 D2 + 5 D3), 69-primitive pool —
-> not the stage-1 subset (25 D2 + 5 D3, 68 primitives). The rig reads the
+> not the frontier subset (25 D2 + 5 D3, 68 primitives). The rig reads the
 > active subset from `CLEBRAN_SUBSET`, and these sweeps did not export it, so
 > they ran on the default stage-1 subset. Every `start` record in
 > `logs/b5_4m_seed*.jsonl` and `logs/b5p_seed*.jsonl` records `pool_size: 69`.

@@ -156,9 +156,39 @@ CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.sweep \
 On PowerShell: `$env:CLEBRAN_SUBSET = "eval_split"` before the run.
 
 Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
-Reported in the combined paper, §5.5. The multi-seed B0-vs-B5 sweep on
-the eval split is in flight; when it lands it will be the first
-matched-compute contrast on unseen tasks.
+Reported in the combined paper, §5.5.
+
+## The eval-split sweep (§B1, 2026-12-22)
+
+The multi-seed B0-vs-B5 sweep on the eval split **has landed**: 5 paired seeds,
+13M candidate-evaluations per run, all 400 eval tasks, 10 of 10 runs and 0
+failed. The result is a **null on the evolution-solve endpoint** — B5 − B0 =
+**−1.20** (per seed [0, +2, −4, −3, −1], sd 2.39, SE 1.07) — with B5 ahead in
+one seed of five, and the cost axis reversed (B0 1,840,641 evals/solve against
+B5's 2,238,121, so B5 needs 22% more). It changes no number in this paper; it
+scopes the headline, and it leaves the B5 − B6 falsification intact.
+
+```sh
+uv run python scripts/analyze_b1_eval_split.py    # the table above
+```
+
+Frozen: [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+Reported in the combined paper, §5.6; `STATUS.md` §U.
+
+## The stage-1 replication (§B3, 2026-12-13)
+
+The same eight arms were re-run on the **stage-1** subset (20 seeds × 4M evals)
+to test whether paper 1's ranking survives a substrate change. It does not, for
+the library-vs-single-population contrast: **B5 − B0 = +0.00** (se 0.32,
+p = 1.000). The library-vs-diverging-channel contrast **is** substrate-robust:
+**B5 − B6 = +1.60** (se 0.43, p = 0.000).
+
+```sh
+uv run python scripts/analyze_b3_stage1.py --out experiments/2026-12-13_b3_stage1_replication/analysis.txt
+```
+
+Frozen: [`experiments/2026-12-13_b3_stage1_replication/`](../../experiments/2026-12-13_b3_stage1_replication/).
+`STATUS.md` §N.
 
 ## The cost axis (§3.3)
 

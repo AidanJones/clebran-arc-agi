@@ -1,5 +1,14 @@
 # 2026-10-07 — A1, #5 Learned L1 as proposer (1M × 5 seeds)
 
+> **Provenance note (2026-12-24).** These runs were on the **stage-1** subset
+> (30 tasks, 69-primitive pool), not the frontier subset this record names. The
+> rig reads the active subset from `CLEBRAN_SUBSET` and this sweep did not
+> export it, so it ran on the default stage-1 subset; the `start` records in
+> `logs/b5l1_seed*.jsonl` carry `pool_size: 69` (the frontier pool is 68).
+> **No number changes** — the arms, budgets, seeds and results are exactly as
+> recorded; only the substrate label does. Reproduce with `CLEBRAN_SUBSET`
+> unset. Audit: `STATUS.md` §M; `uv run python scripts/subset_provenance_audit.py`.
+
 Concrete test of the L1-as-proposer hypothesis (roadmap §A1). The
 arm is B5 augmented with an L1-proposer that seeds the initial
 population of every task with the trace dataset's most common first-

@@ -1,7 +1,9 @@
 """Build a PDF for any paper under `papers/`.
 
 Each paper is a self-contained directory with a `paper.md` and a `meta.json`
-(title / subtitle / author / date). This renders `paper.md` to academic-styled
+(title / subtitle / author / date, plus an optional `revised` stamp that is
+printed on the title page so a stale PDF is visible at a glance). This renders
+`paper.md` to academic-styled
 HTML and prints it to PDF via headless Microsoft Edge — the same
 dependency-light pipeline as `paper/build_pdf.py` (Python `markdown` + Edge,
 no pandoc/LaTeX required), generalised to take a paper directory.
@@ -61,6 +63,7 @@ hr { border: none; border-top: 1px solid #ccc; margin: 1.6em 0; }
     max-width: 5in; margin: 0 auto 1.6em; }
 .title-page .author { font-size: 1.1em; margin-top: 1.2em; }
 .title-page .date { color: #666; margin-top: 0.3em; }
+.title-page .revised { color: #888; font-size: 0.85em; margin-top: 0.2em; font-style: italic; }
 .title-page .foot { font-size: 0.8em; color: #888; margin-top: 2.4in; }
 """
 
@@ -97,6 +100,7 @@ def build(paper_dir: Path, keep_html: bool = False) -> None:
       <div class="subtitle">{meta.get('subtitle','')}</div>
       <div class="author">{meta.get('author','')}</div>
       <div class="date">{meta.get('date','')}</div>
+      <div class="revised">{('Revised ' + meta['revised']) if meta.get('revised') else ''}</div>
       <div class="foot">{meta.get('footnote','')}</div>
     </div>"""
     html = (f"<!doctype html><html><head><meta charset='utf-8'>"

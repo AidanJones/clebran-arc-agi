@@ -3,5 +3,6 @@
   "subtitle": "Teaching content between program-synthesis agents is neutral or harmful, but the order of acquisition significantly changes capability — a reorientation toward skill-acquisition efficiency",
   "author": "Aidan Jones",
   "date": "July 2026",
-  "footnote": "Source: clebran-arc-agi. Evidence reproduction in this directory's REPRODUCE.md; per-experiment data under experiments/2026-07-2*. The eval-split pilot referenced in the capability audit (first touch of ARC-AGI-1's held-out evaluation split, 2026-10-31) is frozen at experiments/2026-10-31_eval_split_pilot/."
+  "revised": "2026-12-24",
+  "footnote": "Source: clebran-arc-agi. Evidence reproduction in this directory's REPRODUCE.md; per-experiment data under experiments/2026-07-2*. The eval-split pilot referenced in the capability audit (first touch of ARC-AGI-1's held-out evaluation split, 2026-10-31) is frozen at experiments/2026-10-31_eval_split_pilot/. The multi-seed B0-vs-B5 sweep on that split (2026-12-22) is frozen at experiments/2026-12-22_eval_split_sweep/: B5-B0 = -1.20 evolution solves (se 1.07, n = 5), a null whose direction is against the library. Revised 2026-12-24: the capability-audit row updated to that result; no claim in this paper rests on it."
 }

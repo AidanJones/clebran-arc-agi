@@ -1,5 +1,22 @@
 # Paper source — `clebran-arc-agi`
 
+> **Superseded (2026-12-24).** This directory is a **frozen July-2026
+> archive**, kept for reference as the long-form write-up the focused papers
+> were extracted from. It is **not** the current text, and several of its
+> statements are now false:
+>
+> - it says the ARC **eval split "has not been touched"** — it was first run on
+>   2026-10-31 (pilot) and swept on 2026-12-22 (`STATUS.md` §U);
+> - it states the **5-seed** "B5 alone wins by 1.0 solve" — superseded by the
+>   20-seed null (`STATUS.md` §N);
+> - it predates the **2026-12-09 subset relabelling** entirely, so its "frontier"
+>   labels for paper 3 and paper 4's runs are the ones that were corrected
+>   (`STATUS.md` §M).
+>
+> The current, authoritative text is `papers/00-combined/paper.md` and the five
+> focused papers beside it. `clebran_paper.pdf` here is the archived July PDF,
+> not a current build. Audit: `STATUS.md` §M, §V.
+
 This directory contains the markdown source of an academic paper written
 from the experiments in this repository. It is a **paper-shaped write-up** of
 the work, not a substitute for the per-experiment READMEs, the

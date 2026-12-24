@@ -7,7 +7,10 @@ off-distribution / causes rigidity). If taught < control, that is
 the most important scoping result available."
 
 This file is the design — implementation requires the 4M B5D library
-from the 4M dreaming pilot (currently running in the background).
+from the 4M dreaming pilot. *(That pilot has since finished — 20 seeds at
+4M, frozen at `experiments/2026-08-30_b5d_4m/`; the library artifact this
+design needs now exists. The experiment itself is still **not run** — see
+`STATUS.md` §G and roadmap §C1.)*
 
 ## Setup (planned)
 
@@ -21,7 +24,7 @@ The 9b result gives a natural A and B:
 - **Library** — the B5D mining pass at 4M produces ~10–15 abstractions,
   70% used, 5+ reused. This is what we transfer.
 
-### Three arms (matched compute, frontier subset, 4M × ≥5 seeds)
+### Three arms (matched compute, stage-1 subset, 4M × ≥5 seeds)
 
 1. **Cold B5** (the existing baseline).
 2. **B5 + B5D-library** — fresh B5 with the B5D-mined abstractions

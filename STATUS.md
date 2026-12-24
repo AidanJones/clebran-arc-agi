@@ -103,6 +103,14 @@ frontier subset at 4M candidate-evaluations per run, matched to 0.10%:
 
 **Frontier ranking, 20 seeds × 4M evals (Paper 1 §3.3):**
 
+> **This ranking is substrate-bound** (§N, §U). On stage-1 (20 seeds) the same
+> comparison gives B5 − B0 = **+0.00** (se 0.32, p = 1.000) and on the held-out
+> eval split (5 paired seeds) **−1.20** (se 1.07). The library-vs-single-
+> population lead does not survive a substrate change; the library-vs-diverging-
+> channel contrast does (B5 − B6 = +0.85 on frontier, **+1.60** on stage-1,
+> se 0.43, p = 0.000). The *falsification* is substrate-robust; the *lead* is a
+> within-distribution result.
+
 | arm | evolution solves /30 |
 |---|---|
 | **B5** | **2.65 ± 1.31** |
@@ -114,10 +122,19 @@ frontier subset at 4M candidate-evaluations per run, matched to 0.10%:
 | B8 | 1.60 ± 0.75 |
 | B1 | 1.45 ± 0.94 |
 
-Plus the cost-axis re-score (roadmap §9a, `experiments/2026-08-29_cost_axis/`):
-B5 and B5+planner are 7–10× more cost-efficient than every multi-agent arm,
-on top of solving 6× more tasks. B5 (323,848 ± 28,776 evals/solve) is the
-cheapest arm in the study.
+Plus the cost-axis re-score (roadmap §9a, `experiments/2026-08-29_cost_axis/`).
+The table this section used to carry was **cross-subset** — its B5 and
+B5+planner rows came from stage-1 runs while the B0–B9 rows came from the
+frontier sweep — so the claims it supported ("7–10× more cost-efficient",
+"on top of solving 6× more tasks", "B5 is the cheapest arm in the study") were
+artefacts and are **withdrawn** (`STATUS.md` §M, item 3). The matched frontier
+re-score is: **B5 2.65 ± 1.31 solves, 1,920,053 evals/solve — the most
+cost-efficient arm, 1.2× B0 and 1.6× B1** (`clebran/metrics/cost.py --subset
+frontier`). The cost axis is a **co-endpoint and it moves with the substrate**:
+on stage-1 B0 is nominally cheapest (318,792 vs B5's 320,513 evals/solve), and
+on the held-out eval split B5 needs **22% more** evaluations per solve than B0
+(§U). **The B5-vs-B0 contrast is a null on both substrates** (§N, §U); the
+B5-vs-B6 contrast is not (+0.85 frontier, +1.60 stage-1).
 
 **Vocabulary metrics** (Paper 1 §3.4): B5's mined library is more
 compositional (topographic similarity 0.33 vs 0.14–0.15) and more cross-task
@@ -455,6 +472,16 @@ ones relevant to the published claims:
 | `2026-08-31_b5d_nm_aggressive_1m` | STATUS §F #1 | B5D-NM-aggressive 8.80 vs B5 10.40, **p = 0.007** |
 | `2026-08-31_b5_heterogeneous_1m` | STATUS §F #2 | B5-strongmdl 9.60 vs B5 10.40, ns |
 | `2026-09-22_task_subset_specialization` | STATUS §F #3 | hard15 arm: 0 test-exact (B5-4M also 0); random15: gain = 2× per-task compute |
+| `2026-10-31_eval_split_pilot` | STATUS §H / §B1 | Eval-split pilot (B5, 1 seed, 4M): 5/400 solved, all test-exact; the closure closes 0.5 % of eval tasks against ~30 % of training |
+| `2026-12-08_owl_class1_1m` | paper 5 | Open-world class 1: the incumbent claims 10.20 solves and verifies 6.60; repair costs 315 evals (≥1,358× cheaper) |
+| `2026-12-09_owl_class2_1m` | STATUS §L.2 | Open-world class 2: the adaptation tax is null (B5 − NULL = −0.20, p = 0.68); the arrived tasks are picked up (3.0–3.8 of 10) |
+| `2026-12-13_b3_stage1_replication` | STATUS §N / §B3 | Stage-1 replication of paper 1's ranking: **the ordering does not survive the substrate change**; B5 − B0 = +0.00 (ns), B5 − B6 = +1.60 (significant) |
+| `2026-12-13_eval_split_stall` | STATUS §P | Hazard 1: a 4 h 51 min stall inside one evaluation — diagnosed, fixed, verified |
+| `2026-12-13_test_exact_robustness` | STATUS §O | "Solved" is not "test-exact": the harder the task set, the more the train-fit count overstates capability |
+| `2026-12-16_cartesian_stall` | STATUS §Q | Hazard 2: the cartesian primitives `product` / `prapply` — diagnosed, fixed, verified |
+| `2026-12-16_quadratic_cost` | STATUS §R | Hazard 3: the quadratic primitives were slow, not just unguarded — made fast rather than policed |
+| `2026-12-17_memory_guards` | STATUS §S | Hazard 5: the guard batch — an *escapable* guard, not a missing one; frozen replay 14,600 comparisons, 0 outcomes differ |
+| `2026-12-22_eval_split_sweep` | STATUS §U | §B1 eval-split sweep: 10 of 10 runs, 0 failed; B5 − B0 = **−1.20** (ns) on evolution solves — the negative branch of the pre-registered endpoint |
 
 ---
 
@@ -805,7 +832,7 @@ B5 − B6 = +0.85, ~2.2 se) has only ever been measured on **frontier** (25 D2
 closes §M's open question empirically from the other side — and it is hours
 of compute, not weeks.
 
-**B3 is built and queued (2026-12-13).** The harness exists:
+**B3 was built on 2026-12-13 and ran 2026-12-16 → 2026-12-19.** The harness exists:
 `scripts/run_b3_stage1_replication.ps1` (8 arms × 20 seeds × 4M evals, 4
 workers, chunked with an RSS ceiling) and `scripts/analyze_b3_stage1.py`.
 **The analysis script was validated against the frozen frontier data before
@@ -826,6 +853,31 @@ B3 therefore runs against `data/stage1_replication_subset.json`: a
 (same 30 tasks, same 69-primitive pool — confirmed by
 `scripts/subset_provenance_audit.py`), so the logs take their own
 `stage1_replication_` prefix and the frozen baseline is untouched.
+
+**The result (completed 2026-12-19; launched 2026-12-16).** **160 of 160
+runs, 0 failed** (8 arms × 20 seeds × 4M evals); compute audit passed at 0.01 %
+eval spread. The **ordering does not survive the substrate change**: stage-1
+orders `B0 > B5 > B1 > B2 > B7 > B8 > B9 > B6`, against paper 1's frontier order
+`B5 > B0 > B7 > B6 > B9 > B8 = B2 > B1`. The two pre-registered readings:
+
+| contrast | frontier (paper 1) | stage-1 (§B3) | reading |
+|---|---|---|---|
+| **B5 − B6** | +0.85 (~2.2 se) | **+1.60** (se 0.43, p = 0.000, n = 20) | **significant on both → substrate-robust** |
+| B5 − B0 | +0.40 (ns) | **+0.00** (se 0.32, p = 1.000, n = 20) | null |
+
+So the pre-registration's *positive* branch is the one that happened: the
+falsification — a central library beats a diverging constrained channel — holds
+on both substrates, and **§M's provenance gap is moot** (§M asked whether the
+ranking would survive a substrate change; the ranking does not, but the
+*falsification* does, which is the claim the paper makes). The corollary is the
+scoping result: the library's *lead over a plain single population* is
+within-distribution, and its advantage over a *diverging channel* is not.
+The cost axis also moves with the substrate — on stage-1 B0 is nominally
+cheapest (318,792 vs B5's 320,513 evals/solve).
+
+Record: [`experiments/2026-12-13_b3_stage1_replication/`](experiments/2026-12-13_b3_stage1_replication/README.md).
+Frozen analysis: [`analysis.txt`](experiments/2026-12-13_b3_stage1_replication/analysis.txt).
+Analysis script: `scripts/analyze_b3_stage1.py`.
 
 **Also recorded: the eval-split sweep (roadmap §B1) was restarted on
 2026-12-13.** It had been parked at **1 of 10 runs complete** since
@@ -907,6 +959,10 @@ B3 concurrently is *methodologically safe* — the compute unit is
 candidate-evaluations, there is no wall-clock cutoff in the search path, and
 the arms seed deterministically — so the only constraint is RAM: the sweep
 holds ~1.1 GB, and B3's 4 workers are capped at 2.5 GB each (13.6 GB free).
+
+> **Update (2026-12-24).** This is a snapshot of 2026-12-13, not the current
+> state. B3 ran **2026-12-16 → 2026-12-19** and is complete (§N); the eval-split
+> sweep finished **2026-12-22** (§U).
 
 
 ## P. The interpreter guards: a five-hour stall, found and fixed (2026-12-13)
@@ -1344,6 +1400,29 @@ the magnitude is not established, and a 20-seed replication would settle
 it. The eval split is also not *solved* — 9.8 of 400 tasks is 2.5% — and
 §B2's compositional-OOD split is a separate question, still open.
 
+**The pre-registered write-up items.** `subset-robustness-spec.md` §7 fixed
+the write-up's contents before the result was known. Two of its three items
+were missing from the first version of the record and are now in it:
+
+- **The cross-task reuse rate.** The pilot (4M, one seed) mined 8
+  abstractions, used 1, and reused **0** across tasks. At 13M the eval-split
+  library mines 9.0, uses 2.8 (30.5 %) and reuses **1.00** across tasks — more
+  than the frontier library's 0.15 at 4M, with the same compositional quality
+  (topsim 0.332 vs 0.33). So the mechanism *is* alive on unseen tasks, and it
+  buys no solves: the library is real and reusable, and it does not expand
+  the frontier.
+- **The task-family breakdown.** Only **18 of the 400 eval tasks (4.5 %)** were
+  solved by anyone, by either arm, on any seed; 382 (95.5 %) are a floor
+  neither arm moves, and all 170 tasks tagged symmetry-repair or recolour are
+  among them. The whole B0-vs-B5 contrast is made inside the two reachable
+  families (`size-change`, 129 tasks; `object-count`, 24), where the two arms
+  sit within one task of each other per seed.
+
+The eval split is therefore not merely "harder" than the training subsets —
+at 33k evals per task it is *mostly out of reach*, and the part that is
+reachable is where the arms are indistinguishable. A floor says nothing about
+which arm is better; it says the budget is not what separates them.
+
 **The guards were load-bearing in this very sweep.** The seven runs produced
 under the §S guard batch recorded **150,196 refused candidates** (0.16% of
 the ~91M evaluations they performed): 139,996 "grid too large", 6,339
@@ -1358,4 +1437,92 @@ predate the batch and carry no counters.)
 
 Record: [`experiments/2026-12-22_eval_split_sweep/`](experiments/2026-12-22_eval_split_sweep/README.md).
 Analysis: `scripts/analyze_b1_eval_split.py`.
+
+---
+
+## V. Paper and documentation audit (2026-12-24) — were the papers up to date?
+
+**No. They were not, and the gaps are now closed.** This section records an
+audit of every paper and every always-current document against the December
+results, what it found, and what was changed. **No experiment was re-run and no
+number in any paper changed** — every fix is a *scope*, a *label*, or a
+*status* correction, in the shape §M established on 2026-12-09.
+
+**The headline finding: the papers' central claim was true but unqualified.**
+Paper 1's ranking (B5 2.65 > B0 2.25 > …) was reported as *the* verdict. It
+is a **frontier-subset** result, and §N and §U now scope it:
+
+| substrate | n | B5 − B0 | B5 − B6 | verdict |
+|---|---|---|---|---|
+| frontier (paper 1) | 20 | +0.40 | **+0.85** (~2.2 se) | the headline; the falsification |
+| stage-1 (§N) | 20 | **+0.00** (se 0.32) | **+1.60** (se 0.43, p = 0.000) | B5−B0 null; B5−B6 holds |
+| eval split (§U) | 5 | **−1.20** (se 1.07) | not measured | B5−B0 null, direction against |
+
+Two verdicts, not one: **the library-vs-diverging-channel falsification is
+substrate-robust; the library-vs-single-population lead is not.** The cost axis
+is a co-endpoint and moves with the substrate (B5 22% more expensive per solve
+on the eval split; B0 nominally cheapest on stage-1).
+
+**What the audit found, by category.**
+
+- **Material scoping gaps.** Paper 1's abstract, §3.3 cost axis, §3.6, §4 and
+  §5; the combined paper's abstract, §3, §6 and §7 item 5; paper 3's
+  "library-mining mechanism transfer directly" (×2) and §5's substrate scope;
+  paper 5's eval-split sentence. All now carry the scope.
+- **Status errors.** "In flight" / "run once" / "currently running in the
+  background (6 of 30 runs)" for work that finished — in `papers/README.md`,
+  papers 1, 2, 3, 5, the combined paper, and the combined paper's `meta.json`.
+- **Residual §M mislabels.** The 2026-12-09 correction did not reach every
+  spot: paper 4's abstract and §4 still said "on this frontier" for runs that
+  were **stage-1** (§M item 2), and the combined paper still said
+  "frontier-subset ceiling" for paper 3's stage-1 runs (§M item 1). Paper 4's
+  `REPRODUCE.md` was **never** corrected at all.
+- **Reproduction commands that would not reproduce.** Paper 4's `REPRODUCE.md`
+  passed `--subset frontier` for every command, which would have run the
+  **68-primitive frontier pool** instead of the frozen **69-primitive stage-1
+  pool** — and it listed five of six pilot log filenames wrongly
+  (`b5_heterogeneous_1m_seed*.jsonl` for the real `b5-strongmdl_1m_seed*.jsonl`,
+  and so on). Paper 3's `REPRODUCE.md` said "used the **stage-1** subset — not
+  the stage-1 subset", a copy-paste slip. Both are fixed.
+- **A claim `logs/` was committed.** Paper 4's `REPRODUCE.md` said "every
+  pilot's logs are committed to `logs/`". `logs/` is **gitignored and
+  local-only** — and, per §M, not complete either. Fixed.
+- **Counts that had drifted.** The combined paper's `meta.json` still said
+  "0-for-4 sweep" (the menu closed at **0-for-6 of 7** on 2026-10-16) and
+  "the **four** focused papers" (there are **five**; the combined paper
+  summarises three).
+- **An evidence-chain gap.** `experiments/2026-12-13_b3_stage1_replication/`
+  held a README and **no frozen analysis** — the weakest link in the §N chain.
+  `analysis.txt` is now frozen there, regenerated by
+  `scripts/analyze_b3_stage1.py`.
+
+**PDF drift.** `papers/build_pdf.py` renders from `paper.md` + `meta.json` and
+embeds **no build stamp**, so freshness could only be judged by mtime. Only
+`02-how-you-learned-it/paper.pdf` lagged (by ~3 months, with two concrete
+content differences: it still asserted "eval split untouched"), but all six
+predated the December results. Fixes: every paper's `meta.json` now carries a
+`revised` field, the builder prints it on the title page, and all six PDFs were
+rebuilt.
+
+**The archive is marked, not rewritten.** `papers/00-combined/paper-source/` is
+a frozen July-2026 long-form whose statements ("the eval split has not been
+touched", the 5-seed "B5 alone wins by 1.0 solve", pre-relabelling "frontier"
+labels) are now false. It is **kept as an archive** with a dated
+"superseded" banner at the head of its README rather than rewritten.
+
+**What did not need changing, and why.** Paper 1's *falsification* is
+confirmed by §N, not contradicted (+1.60 on stage-1). The discovery-bottleneck
+menu status (0-for-6 of 7, only #7 left) was current everywhere. Paper 5's
+threats-to-validity, paper 2's §3.1–§3.4 content results, and paper 4's
+headline null are all unaffected: §N and §U compare **B5 vs B0**, not
+mechanism vs B5, and §M records paper 2's teach→test probes as "not assessed"
+for provenance. `README.md` was already correct — it is the in-repo precedent
+for the wording the papers now use.
+
+**Convention used.** The five-part one from §M: a dated blockquote at the head
+of the affected document; an inline dated block at the withdrawn claim; a
+matching `REPRODUCE.md` provenance block; a `STATUS.md` section and a §K index
+row; a dated caveat in `papers/README.md`; and a PDF rebuild. **No
+pre-registration was edited** — `subset-robustness-spec.md` §R1 and §7 keep
+their hypotheses verbatim; only their status lines moved.
 

@@ -88,6 +88,32 @@ endpoint. [data: experiments/2026-07-24_order_process]
 - All arms share the total budget, so efficient teaching simply leaves more
   budget for the target — a legitimate advantage, not a confound.
 
+## The eval-split row in the capability audit (§B1)
+
+The capability audit in §4 cites the rig's reach on ARC-AGI-1's held-out
+evaluation split. It is a **separate experiment** — nothing in §1–§4 rests on
+it — and it now has two data points:
+
+```sh
+# the pilot (B5, one seed, 4M)
+CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.sweep \
+    --arms B5 --seeds 1 --budget 4000000
+
+# the sweep (B0 vs B5, 5 paired seeds, 13M)
+CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.sweep \
+    --arms B0 B5 --seeds 1 2 3 4 5 --budget 13000000
+
+uv run python scripts/analyze_b1_eval_split.py
+```
+
+On PowerShell, set the subset first: `$env:CLEBRAN_SUBSET = "eval_split"`.
+
+Pilot: 5/400 solved, all test-exact, 3 by evolution — frozen at
+[`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
+Sweep: **B5 − B0 = −1.20** evolution solves (SE 1.07, n = 5), a null whose
+direction is against the library — frozen at
+[`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+
 ## Build the PDF
 
 ```sh

@@ -188,7 +188,7 @@ function optimizes at the integration level — see §3.3 below.
 ### B5+planner integration by distance metric (3 seeds, 500K)
 
 The B5+planner arm with the *structural* distance (3 seeds, 500K
-budget, frontier subset): 9.33 mean solves (2.33 evo, mean length
+budget, **stage-1** subset): 9.33 mean solves (2.33 evo, mean length
 1.6). Hamming: 10.0 / 3.0 / 2.03. The Hamming-based planner
 produces programs that more directly compete with the GP search
 (because B5's fitness function is Hamming-based per-cell
@@ -289,7 +289,7 @@ candidate is seeded; with K>1, the top-K candidates are seeded
 capped at `pop_size // 4` to avoid swamping the random initial
 population.
 
-**Pilot result (3 seeds, 500K candidate-evaluations, frontier
+**Pilot result (3 seeds, 500K candidate-evaluations, **stage-1**
 subset, by top-K):**
 
 | K | solved | evo-solved | test-exact | mean length |
@@ -312,7 +312,7 @@ solves" is null at 500K / 3 seeds — the variance is too high
 to distinguish K=1 from K>1. The 20-seed 4M-eval sweep is the
 proper test of whether top-K helps at scale.
 
-### Pilot result (3 seeds at 500K-1M; 5 seeds at 4M, frontier subset)
+### Pilot result (3 seeds at 500K-1M; 5 seeds at 4M, **stage-1** subset)
 
 ```
                               solved       evo-solved  test-exact  mean length  n
@@ -349,7 +349,7 @@ other; at 4M the gap widens to 1.0.
 
 **Honest interpretation.** The planner seed is a useful
 seed *when the rest of the GP is starved* (500K-1M budget on
-the 30-task frontier, where B5's phase-1 closure saturates
+the 30-task stage-1 subset, where B5's phase-1 closure saturates
 at ~7 shallow tasks). At the headline 4M budget, the phase-1
 closure already finds 7-9 tasks and the evolutionary loop
 finds the rest, leaving little for the planner seed to add.
@@ -401,25 +401,28 @@ null" to "parity":
 This is a **publishable positive result on the integration**:
 with a multi-pair planner and a wide enough candidate set, the
 planner-seeded arm matches B5 at this budget, with at least one
-task B5 can't solve in 3 seeds. The natural next step is the
-20-seed 4M-eval frontier sweep that matches the headline B5
-result; the per-seed 1M pilot is already at the ceiling, so the
-remaining question is whether the parity is consistent across
-many more seeds.
+task B5 can't solve in 3 seeds. The 20-seed 4M-eval sweep that
+matches the headline B5 result has since run: **the parity held**
+(B5 12.45 ± 1.15 vs B5+planner 12.35 ± 0.99, t = 0.26 — a null,
+not a regression). The per-seed 1M pilot was already at the ceiling,
+so the sweep answered a question of consistency, and consistency
+was confirmed.
 
 ## What's next on §9f
 
-1. **5-seed 4M-eval B5+planner sweep — IN PROGRESS** (the
-   headline configuration, scoped down from 20 seeds for time).
-   The 1-seed pilot shows 13/30 solves (6 evo, 11 test-exact) at
-   4M, vs 10/30 at 500K — a 30% gain from 8x compute. The 5-seed
-   sweep is running in the background
-   (`scripts/run_topk_sweep.sh`); use `scripts/analyze_topk_sweep.py`
-   to monitor results. The full 20-seed sweep at 4M is the
-   proper headline test (~3.5 hours) — to run it, set
-   `SEEDS="1 2 3 ... 20"` when invoking the script.
-   more seeds? (Per-seed 1M is already at the ceiling of 10/30,
-   so the sweep is a question of consistency, not magnitude.)
+1. **5-seed 4M-eval B5+planner sweep — DONE, and superseded.** *(Status
+   corrected 2026-12-24: this line said "IN PROGRESS". The sweep finished,
+   and the 20-seed 4M sweep it was standing in for has since run too.)*
+   The 1-seed pilot showed 13/30 solves (6 evo, 11 test-exact) at
+   4M, vs 10/30 at 500K — a 30% gain from 8x compute. The full
+   20-seed 4M result is a **null**: B5 12.45 ± 1.15 vs B5+planner
+   12.35 ± 0.99, mean delta **−0.10**, t = 0.26 (20 seeds, **stage-1**
+   subset — not frontier; see `STATUS.md` §M item 1). The parity here
+   held at scale: the planner seed is a *budget-conditional*
+   intervention, useful at 500K–1M and null at 4M. Full record in
+   [`papers/03-world-modeling/`](../../papers/03-world-modeling/) §5
+   and `experiments/2026-08-30_b5d_4m/`; analysis via
+   `scripts/analyze_topk_sweep.py`.
 2. **Top-K planner seeds** — instead of seeding 1 planner-
    generated individual per task, seed the top-K candidates
    from the multi-pair evaluation. This expands the planner

@@ -1,0 +1,48 @@
+==============================================================================
+B3 - paper 1's eight-arm ranking, replicated on the stage-1 subset
+==============================================================================
+
+runs found: 160 (B0=20, B1=20, B2=20, B6=20, B7=20, B8=20, B9=20, B5=20)
+
+arm   n    solved/30   evo-solved     test-exact   reuse      evals/solve
+B0    20   12.60 ± 0.82  4.80 ± 0.95   11.90 ± 0.64      -       318792.19 ± 21415.04
+B1    20   12.50 ± 1.19  4.10 ± 1.25   11.95 ± 1.05  0.00 ± 0.00 322915.95 ± 32156.65
+B2    20   12.30 ± 0.98  3.90 ± 1.45   11.85 ± 0.81  0.15 ± 0.08 327285.50 ± 27173.93
+B6    20   11.75 ± 1.29  3.20 ± 1.36   11.55 ± 1.19  0.24 ± 0.06 344205.29 ± 35957.74
+B7    20   12.20 ± 1.54  3.65 ± 1.93   11.75 ± 1.33  0.28 ± 0.06 332659.57 ± 39992.23
+B8    20   12.00 ± 1.08  3.60 ± 1.19   11.70 ± 1.03  0.00 ± 0.00 335882.10 ± 29913.28
+B9    20   11.70 ± 0.86  3.30 ± 1.17   11.60 ± 0.75  0.00 ± 0.00 343673.09 ± 25434.26
+B5    20   12.60 ± 1.27  4.80 ± 1.24   12.10 ± 0.79      -       320512.57 ± 31363.72
+
+compute audit: eval spread 0.01% (PASS ≤1%)
+
+evolution-phase solve comparisons (paired by seed):
+  B5-B6 = +1.60 (significant; se 0.43, p = 0.000, n = 20)   [the central library beats the recovered-primitive channel (headline)]
+  B5-B0 = +0.00 (not significant; se 0.32, p = 1.000, n = 20)   [the central library beats the single agent without a library]
+  B6-B1 = -0.90 (significant; se 0.35, p = 0.011, n = 20)   [recovered-primitive transfer helps]
+  B6-B2 = -0.70 (significant; se 0.31, p = 0.023, n = 20)   [recovered vs given-primitive transfer]
+  B6-B7 = -0.45 (not significant; se 0.31, p = 0.149, n = 20)   [the constraint matters for a discovered vocabulary (H3)]
+  B2-B1 = -0.20 (not significant; se 0.30, p = 0.499, n = 20)   [given-primitive transfer helps (H2)]
+
+stage-1 (this replication) vs frontier (paper 1), evo-solved:
+arm   stage-1 mean ± sd      frontier mean ± sd    delta    ordering
+B0        4.80 ± 0.95          2.25 ± 1.07    +2.55
+B1        4.10 ± 1.25          1.45 ± 0.94    +2.65
+B2        3.90 ± 1.45          1.60 ± 0.99    +2.30
+B6        3.20 ± 1.36          1.80 ± 1.06    +1.40
+B7        3.65 ± 1.93          1.85 ± 1.04    +1.80
+B8        3.60 ± 1.19          1.60 ± 0.75    +2.00
+B9        3.30 ± 1.17          1.65 ± 0.75    +1.65
+B5        4.80 ± 1.24          2.65 ± 1.31    +2.15
+
+stage-1 order (best first):  B0 > B5 > B1 > B2 > B7 > B8 > B9 > B6
+frontier order (paper 1):    B5 > B0 > B7 > B6 > B9 > B8 > B2 > B1
+
+ordering preserved: NO
+  -> the arm ordering does NOT survive the substrate change; read this as a scoping result, not a footnote.
+
+Pre-registered readings (subset-robustness-spec.md §R1):
+  significant on both subsets  -> the verdict is substrate-robust
+  significant on frontier, null on stage-1 -> the verdict is
+      closure-dependent (stage-1 gives ~30 % of its tasks away free)
+  null on both -> the paper-1 headline does not survive replication

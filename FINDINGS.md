@@ -174,15 +174,22 @@ unconstrained — sits below simply not dividing the compute.**
   ([experiments/2026-07-23_amortization](experiments/2026-07-23_amortization/README.md),
   correcting [experiments/2026-07-23_transfer_probe](experiments/2026-07-23_transfer_probe/README.md))
 
-- **B5 (the central-library control): significantly best.** One agent that
-  reuses its own abstractions beats everything. Two forces explain the whole
-  ranking: (1) splitting compute across lineages is a **tax** (B1 ≪ B0);
-  (2) communication repays only part of it (B6/B7 < B0); (3) the *same* library
-  mechanism run centrally avoids the tax and *adds* to search (B5 > B0). And a
-  single agent sees *all* tasks, so its mined vocabulary generalises —
-  topographic similarity 0.33 and cross-task reuse 0.15, versus 0.14–0.15 and
-  0.05 for the multi-agent arms. **Divergence degrades vocabulary quality:**
-  partial views yield task-idiomatic abstractions.
+- **B5 (the central-library control): significantly best *against the
+  communicating arms* — and a null against a plain single agent.** One agent
+  that reuses its own abstractions beats every arm that communicates: B5 − B6 =
+  +0.85 on frontier and **+1.60 on stage-1** (p = 0.000, n = 20), so *that*
+  contrast is substrate-robust. Against **B0** — the same search with no
+  library at all — the picture is different: B5 − B0 = +0.40 (ns) on frontier,
+  **+0.00 (p = 1.000, n = 20) on stage-1** and **−1.20 (ns) on the held-out
+  eval split**. Two forces explain the frontier ranking: (1) splitting compute
+  across lineages is a **tax** (B1 ≪ B0); (2) communication repays only part of
+  it (B6/B7 < B0); (3) the *same* library mechanism run centrally avoids the
+  tax and *adds* to search (B5 > B0) — force (3) is the one that does not
+  survive a change of substrate. And a single agent sees *all* tasks, so its
+  mined vocabulary generalises — topographic similarity 0.33 and cross-task
+  reuse 0.15, versus 0.14–0.15 and 0.05 for the multi-agent arms. **Divergence
+  degrades vocabulary quality:** partial views yield task-idiomatic
+  abstractions. (See *The ranking is substrate-bound* below.)
 
 ## Process, not content: the first significant "how you learned it" effect
 
@@ -236,12 +243,18 @@ itself a record of what pure-reward program evolution needs to be reliable.
 
 ## Honest limitations
 
-- Scoped to **one frontier subset, matched budgets, pure-symbolic search**. It
-  does not prove communication can never help — it shows that *here*, at matched
-  compute, centralized abstraction reuse is the better use of the same compute.
+- Scoped to **matched budgets, pure-symbolic search**. It was measured on one
+  subset (the frontier) and has since been re-measured on two more — stage-1
+  (20 seeds) and the held-out eval split (5 seeds). It does not prove
+  communication can never help — it shows that *here*, at matched
+  compute, centralized abstraction reuse is the better use of the same compute,
+  and that the *lead* over a plain single population is within-distribution
+  while the lead over a diverging channel is not (§B3, §B1).
 - Solve counts are small (1–3 evolution solves/seed); most comparisons are
   underpowered by construction because the frontier is hard. B5 vs B6 is the one
-  effect large enough to resolve at 20 seeds.
+  effect large enough to resolve at 20 seeds — and it resolves on stage-1 too
+  (+1.60, se 0.43, p = 0.000), which is what makes it the robust half of the
+  result.
 - Compositionality metrics on a hand-designed DSL are weaker evidence of
   "emergent language" than a from-scratch signalling game (spec §11 caveat).
 
@@ -605,11 +618,14 @@ combined paper §5.5.
   evolution solves, and the free ones swamped the contrast. On eval
   ~99.5% of a solve is an evolution solve, so the comparison is
   evolution-with-library vs evolution-without — the mechanism's own
-  question. The multi-seed sweep (B0 + B5, 5 seeds, 13M evals/run) is
-  in flight.
+  question. The multi-seed sweep (B0 + B5, 5 seeds, 13M evals/run) has
+  since finished: 10 of 10 runs, 0 failed (2026-12-22). See *The eval-split
+  sweep* below.
 - **The library is the thing to watch.** 0 cross-task reuse here vs 15%
   on the frontier. If that holds across seeds, the answer is about the
-  *mechanism*, not the task distribution.
+  *mechanism*, not the task distribution. (It does not hold: at 13M the
+  eval-split library reuses 1.00 abstractions across tasks per seed. The
+  mechanism is alive; it just does not pay.)
 
 Two protocol notes: no reference solver exists for any eval task
 (Hodel's `solvers.py` covers the 400 training tasks only), so the eval
@@ -856,7 +872,7 @@ its first new solve against 363,534), so the honest summary is not
 succeeded".
 
 **What this does and does not change.** The discovery-bottleneck tally is
-unaffected: nothing here claims to expand B5's reach on the frontier, and
+unaffected: nothing here claims to expand B5's reach, and
 this is not a seventh attack on the library. What changes is that the rig now
 has a *positive* result of its own — the first one that is not about
 communication cost, process, or reach — and it is a result about a capability
@@ -985,5 +1001,115 @@ separate more as the substrate gets harder.
 
 *Artifacts:* [`experiments/2026-12-13_test_exact_robustness/`](experiments/2026-12-13_test_exact_robustness/).
 This is a re-score of frozen evidence, not a new result: no run was executed,
-no published text changed, and paper 1's headline stands.
+no published text changed, and paper 1's headline stood (as of this re-score;
+the two sections below later scoped it).
+
+## The ranking is substrate-bound (§B3, stage-1 replication, 2026-12-16)
+
+Paper 1's eight-arm ranking had only ever been measured on the **frontier**
+subset. §B3 re-ran the same eight arms, same budget (4M), same 20 seeds on
+**stage-1** — the subset papers 3–5 actually ran on. 160 of 160 runs, 0
+failed.
+
+| contrast | frontier | stage-1 | verdict |
+|---|---|---|---|
+| **B5 − B6** (library vs recovered-primitive channel) | +0.85 (~2.2 se) | **+1.60** (se 0.43, p = 0.000) | **substrate-robust** |
+| B5 − B0 (library vs no library at all) | +0.40 (ns) | **+0.00** (se 0.32, p = 1.000) | null on both |
+| B6 − B1 (recovered vs isolated) | +0.35 (ns) | −0.90 (se 0.35, p = 0.011) | recovered transfer helps |
+| B6 − B2 (recovered vs given) | +0.20 (ns) | −0.70 (se 0.31, p = 0.023) | recovered beats given |
+
+stage-1 order: **B0 > B5 > B1 > B2 > B7 > B8 > B9 > B6**
+frontier order: **B5 > B0 > B7 > B6 > B9 > B8 > B2 > B1**
+→ **the arm ordering does not survive the substrate change.**
+
+The pre-registered readings (subset-robustness-spec.md §R1) split into two
+verdicts, because two different claims are in play:
+
+- **The headline's one significant comparison replicates.** B5 − B6 is
+  significant on both subsets, so the §M provenance gap ("does it matter
+  that papers 3–5 ran on stage-1?") is **moot** — the verdict does not
+  depend on the substrate.
+- **The claim "B5 beats everything, including B0" does not.** B5 − B0 is null
+  on both, and the cost axis flips with it: on stage-1 B0 is nominally the
+  cheapest arm (318,792 evals/solve vs B5's 320,513 — a tie) where on
+  frontier B5 was **1.2× cheaper**.
+
+**What it is.** A scoping result, as §R1 says it should be read: *"read this
+as a scoping result, not a footnote."* The mechanism is real — the central
+library beats the recovered-primitive channel everywhere it was measured, and
+it builds a better vocabulary (topsim 0.33 vs 0.14–0.15). What does not
+survive a change of task set is the claim that it beats a single agent with
+no library at all.
+
+*Artifacts:* [`experiments/2026-12-13_b3_stage1_replication/`](experiments/2026-12-13_b3_stage1_replication/README.md).
+Analysis: `scripts/analyze_b3_stage1.py` (validated against the frozen
+frontier data before use).
+
+## The eval-split sweep (§B1, 2026-12-22): the mechanism is alive, and it does not pay
+
+The sweep that was "in flight" since 2026-11-05 is finished: **10 of 10 runs,
+0 failed**, 9 h 28 min. B0 vs B5, 13M evals/run, all 400 ARC-AGI-1 eval
+tasks, 5 paired seeds.
+
+| arm | solved | evolution | test-exact | evals/solve |
+|---|---|---|---|---|
+| B0 | 9.80 ± 1.30 | **7.40 ± 1.67** | 8.80 ± 1.10 | 1,840,641 |
+| B5 | 8.60 ± 1.52 | **6.20 ± 1.64** | 8.20 ± 1.30 | 2,238,121 |
+
+Paired delta (B5 − B0, evolution solves): **−1.20** (per seed
+[0, +2, −4, −3, −1], sd 2.39, SE 1.07, n = 5); B5 ahead in **one seed of
+five**. The two arms are exactly level on the phase-1 closure (2.40 each),
+which is what makes the evolution contrast the right one to read.
+
+**The cost axis agrees**, and it is the axis that matters: on frontier B5 was
+the *most* cost-efficient arm (1.2× cheaper than B0); on the eval split it
+needs **22 % more** evaluations per solve than B0.
+
+**This is the negative branch of the pre-registered endpoint** — roadmap §B1:
+*"Expected payoff if negative: B5's lead shrinks on the eval split — scopes
+the claim to within-distribution synthesis. The most useful scoping result
+available."* And it is the **same null §B3 found one substrate earlier**, with
+four times the power:
+
+| substrate | n seeds | B5 − B0 (evolution solves) | verdict |
+|---|---|---|---|
+| frontier (paper 1, 4M) | 20 | +0.40 | null (ns) |
+| stage-1 (§B3, 4M) | 20 | +0.00 (se 0.32) | null |
+| eval split (§B1, 13M) | 5 | −1.20 (se 1.07) | null, direction against |
+
+**The mechanism is alive on unseen tasks, and it buys nothing.** The pilot
+(4M, one seed) mined 8 abstractions, used 1, and reused **0** across tasks.
+At 13M the library mines 9.0, uses 2.8 (30.5 %) and reuses **1.00** across
+tasks per seed — more than the frontier library's 0.15 at 4M, with the same
+compositional quality (topsim 0.332 vs 0.33). So the library *is* real and
+reusable on genuinely unseen tasks. It just does not convert into solves.
+That is the project's standing finding in its sharpest form.
+
+**A per-family answer** (the pre-registration asked for one). Only **18 of
+the 400 eval tasks (4.5 %)** were solved by anyone, by either arm, on any
+seed; **382 (95.5 %) are a floor neither arm moves**, and all 170 tasks tagged
+symmetry-repair or recolour are among them. The whole B0-vs-B5 contrast is
+made inside the two reachable families — `size-change` (129 tasks) and
+`object-count` (24) — where the two arms sit within one task of each other
+per seed. The eval split is not merely "harder" than the training subsets:
+at 33k evals per task it is *mostly out of reach*, and the reachable part is
+where the arms are indistinguishable.
+
+**What it is not.** n = 5 with SE 1.07: the 95 % interval on the paired
+delta is roughly ±3.0, so the data are compatible with "B5 is 4 solves worse"
+and with "B5 is 1.8 solves better". The direction is against B5; the
+magnitude is not established, and a 20-seed replication would settle it. The
+eval split is not solved (9.8 of 400 is 2.5 %), and §B2's compositional-OOD
+split is a separate question, still open.
+
+**And the guards earned their keep here.** The seven runs produced under the
+2026-12-17 guard batch recorded **150,196 refused candidates** (0.16 % of the
+~91M evaluations they performed) — 139,996 of them "grid too large", the
+balloon class that reached 17.7 GB in `eval_split_b0_13m_seed3` before the
+batch landed. This sweep ran the whole 400-task split with the **full
+160-primitive registry**, the pool that contains every primitive the hazard
+needs.
+
+*Artifacts:* [`experiments/2026-12-22_eval_split_sweep/`](experiments/2026-12-22_eval_split_sweep/README.md).
+Analysis: `scripts/analyze_b1_eval_split.py`.
 

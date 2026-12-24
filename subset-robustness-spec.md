@@ -315,13 +315,21 @@ not recompose.
 
 ---
 
-## 7. R4 — The eval split (running) and how to write it up
+## 7. R4 — The eval split (completed 2026-12-22) and how to write it up
 
 **Status.** The 10-run B0/B5 × 5-seed sweep at 13M evals/run over all 400
-eval tasks (roadmap §B1) is **running now**. It was parked at 1/10 runs
-complete since 2026-11-05; it was resumed on 2026-12-13 after a checkpoint
-compatibility bug was fixed (`Evaluator.world_version` defaults to 0 on
-unpickle, so the pre-December checkpoints load).
+eval tasks (roadmap §B1) **is complete: 10 of 10 runs, 0 failed**. It was
+parked at 1/10 runs complete from 2026-11-05, resumed on 2026-12-13 after a
+checkpoint compatibility bug was fixed (`Evaluator.world_version` defaults to 0
+on unpickle, so the pre-December checkpoints load), and finished on
+2026-12-22 after the memory hazards of STATUS §P–§R were guarded.
+
+**The pre-registration below is unchanged.** It was written before the result
+was known and is not edited after the fact. The result landed on the
+**"B0 ≈ B5"** branch, which the pre-registration names as *"the most useful
+scoping result available and must be reported as such — not as a failed
+experiment."* Record: [`experiments/2026-12-22_eval_split_sweep/`](experiments/2026-12-22_eval_split_sweep/README.md);
+STATUS.md §U.
 
 **Why it matters more than its size suggests.** On the eval split ~99.5 % of
 a solve is an evolution solve, so this is the **cleanest B0-vs-B5 contrast

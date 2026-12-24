@@ -48,6 +48,37 @@ Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-3
 `README.md` (setup, results, cost model), `summaries.jsonl` (the run
 summary), `solves.jsonl` (the five solved tasks with their programs).
 
+## The eval-split sweep (§B1, 2026-12-22)
+
+The multi-seed B0-vs-B5 sweep that the pilot anticipated has since landed:
+5 paired seeds × 13M candidate-evaluations per run, all 400 eval tasks, the
+full 160-primitive registry. **10 of 10 runs, 0 failed.** It is reported in the
+combined paper, §5.6, and it is the first matched-compute contrast on
+genuinely unseen tasks.
+
+```sh
+# build the eval manifest (all 400 tasks, deterministic, committed)
+uv run python -m clebran.subset --eval
+
+# B0 vs B5, 5 paired seeds, 13M evals per run
+CLEBRAN_SUBSET=eval_split uv run python -m clebran.baselines.sweep \
+    --arms B0 B5 --seeds 1 2 3 4 5 --budget 13000000
+
+# the analysis
+uv run python scripts/analyze_b1_eval_split.py
+```
+
+On PowerShell, set the subset first: `$env:CLEBRAN_SUBSET = "eval_split"`.
+
+Frozen: [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+**Result:** B5 − B0 = **−1.20** evolution solves (per seed [0, +2, −4, −3, −1],
+sd 2.39, SE 1.07, n = 5) — a null whose direction is against the library — and
+B5 needs **22% more** evaluations per solve than B0. The stage-1 replication
+of the same contrast (20 seeds × 4M) is at
+[`experiments/2026-12-13_b3_stage1_replication/`](../../experiments/2026-12-13_b3_stage1_replication/)
+(`uv run python scripts/analyze_b3_stage1.py`): B5 − B0 = **+0.00** (se 0.32),
+B5 − B6 = **+1.60** (se 0.43, p = 0.000).
+
 **Long runs are crash-resumable.** Every arm checkpoints its full state
 after each epoch, so a crash costs at most that epoch of compute;
 re-running the same sweep command skips finished runs, resumes the
@@ -81,7 +112,13 @@ The exact runs behind the three papers are archived (not regenerated) under:
 - `experiments/2026-07-23_transfer_probe/`
 - `experiments/2026-07-24_order_process/`
 - `experiments/2026-10-31_eval_split_pilot/` (the §B1 eval-split pilot)
+- `experiments/2026-12-13_b3_stage1_replication/` (the §B3 stage-1 replication of the ranking)
+- `experiments/2026-12-22_eval_split_sweep/` (the §B1 eval-split sweep)
 
 Each contains `summaries.jsonl` (one row per arm×seed) and an
 `analysis.txt` with the headline numbers. World-modeling pilot
 runs are in `logs/b5p_seed*.jsonl` and `logs/b5_seed*.jsonl`.
+
+`logs/` is **gitignored and local-only** — it is neither committed nor
+complete (see `STATUS.md` §M, "Data completeness"). The frozen aggregates
+under `experiments/` are the record.

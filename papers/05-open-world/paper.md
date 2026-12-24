@@ -170,8 +170,12 @@ question "can you adapt by inference?" from being answered by "yes, if you
 have a gradient".
 
 **Every number here is a training-split number**, on the 30-task stage-1
-subset. The rig has been run once against ARC-AGI-1's held-out evaluation
-split as a separate pilot; no claim in this paper rests on it.
+subset. The rig has been run against ARC-AGI-1's held-out evaluation
+split — first as a pilot (B5, one seed, 2026-10-31) and then as a
+multi-seed B0-vs-B5 sweep (5 paired seeds × 13M evals, completed
+2026-12-22, **B5 − B0 = −1.20** evolution solves, se 1.07). Both are
+separate experiments; **no claim in this paper rests on either**, and
+neither affects the discovery-bottleneck tally.
 
 **Bookkeeping is not truth.** This is the single most important property for
 this paper, and it is why the measurement is done the way it is. When the

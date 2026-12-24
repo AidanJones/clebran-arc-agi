@@ -4,8 +4,12 @@
 §R1. Driver: [`scripts/run_b3_stage1_replication.ps1`](../../scripts/run_b3_stage1_replication.ps1).
 Analysis: [`scripts/analyze_b3_stage1.py`](../../scripts/analyze_b3_stage1.py).
 
-**Status (2026-12-16):** harness built and validated; the sweep is
-**running** — 8 arms × 20 seeds × 4M evals, 3 workers, alongside the
+**Status (2026-12-19): complete — 160 of 160 runs, 0 failed.** The sweep
+below was launched on 2026-12-16 and finished on 2026-12-19; the results are in
+[*Results*](#results) below and in STATUS.md §N and §U.
+
+**Status (2026-12-16, historical):** harness built and validated; the sweep
+was **running** — 8 arms × 20 seeds × 4M evals, 3 workers, alongside the
 eval-split sweep (roadmap §B1). No results yet.
 
 The sweep was originally queued to start only when the eval-split sweep
@@ -128,6 +132,84 @@ B6 1.80 ± 1.06, B7 1.85 ± 1.04 — and all four of paper 1's contrasts
 equal or smaller (e.g. B6−B7: 0.09 paired vs 0.33 unpaired), so the
 replication is if anything more sensitive.
 
+## Results
+
+**160 of 160 runs complete, 0 failed** (8 arms × 20 seeds). Full output:
+[`analysis.txt`](analysis.txt).
+
+| arm | n | solved/30 | evo-solved | test-exact | reuse | evals/solve |
+|---|---|---|---|---|---|---|
+| B0 | 20 | 12.60 ± 0.82 | 4.80 ± 0.95 | 11.90 ± 0.64 | — | 318,792 ± 21,415 |
+| B1 | 20 | 12.50 ± 1.19 | 4.10 ± 1.25 | 11.95 ± 1.05 | 0.00 ± 0.00 | 322,916 ± 32,157 |
+| B2 | 20 | 12.30 ± 0.98 | 3.90 ± 1.45 | 11.85 ± 0.81 | 0.15 ± 0.08 | 327,286 ± 27,174 |
+| B6 | 20 | 11.75 ± 1.29 | 3.20 ± 1.36 | 11.55 ± 1.19 | 0.24 ± 0.06 | 344,205 ± 35,958 |
+| B7 | 20 | 12.20 ± 1.54 | 3.65 ± 1.93 | 11.75 ± 1.33 | 0.28 ± 0.06 | 332,660 ± 39,992 |
+| B8 | 20 | 12.00 ± 1.08 | 3.60 ± 1.19 | 11.70 ± 1.03 | 0.00 ± 0.00 | 335,882 ± 29,913 |
+| B9 | 20 | 11.70 ± 0.86 | 3.30 ± 1.17 | 11.60 ± 0.75 | 0.00 ± 0.00 | 343,673 ± 25,434 |
+| B5 | 20 | 12.60 ± 1.27 | 4.80 ± 1.24 | 12.10 ± 0.79 | — | 320,513 ± 31,364 |
+
+Compute audit: eval spread **0.01 %** (PASS ≤ 1 %).
+
+**Paired-by-seed contrasts (evolution solves).**
+
+| contrast | value | reading |
+|---|---|---|
+| **B5 − B6** | **+1.60** (se 0.43, p = 0.000) | the central library beats the recovered-primitive channel — **the headline**, and it survives |
+| B5 − B0 | +0.00 (se 0.32, p = 1.000) | the central library does **not** beat the single agent without a library |
+| B6 − B1 | −0.90 (se 0.35, p = 0.011) | recovered-primitive transfer helps |
+| B6 − B2 | −0.70 (se 0.31, p = 0.023) | recovered beats given-primitive transfer |
+| B6 − B7 | −0.45 (se 0.31, p = 0.149) | the constraint does not matter for a discovered vocabulary (H3) |
+| B2 − B1 | −0.20 (se 0.30, p = 0.499) | given-primitive transfer does not help (H2) |
+
+**Stage-1 vs frontier.**
+
+| arm | stage-1 evo-solved | frontier evo-solved | Δ |
+|---|---|---|---|
+| B0 | 4.80 ± 0.95 | 2.25 ± 1.07 | +2.55 |
+| B1 | 4.10 ± 1.25 | 1.45 ± 0.94 | +2.65 |
+| B2 | 3.90 ± 1.45 | 1.60 ± 0.99 | +2.30 |
+| B6 | 3.20 ± 1.36 | 1.80 ± 1.06 | +1.40 |
+| B7 | 3.65 ± 1.93 | 1.85 ± 1.04 | +1.80 |
+| B8 | 3.60 ± 1.19 | 1.60 ± 0.75 | +2.00 |
+| B9 | 3.30 ± 1.17 | 1.65 ± 0.75 | +1.65 |
+| B5 | 4.80 ± 1.24 | 2.65 ± 1.31 | +2.15 |
+
+stage-1 order (best first): **B0 > B5 > B1 > B2 > B7 > B8 > B9 > B6**
+frontier order (paper 1): **B5 > B0 > B7 > B6 > B9 > B8 > B2 > B1**
+
+**Ordering preserved: NO.**
+
+### Which pre-registered reading this lands on
+
+Two of the four rows apply, and they apply to two different claims.
+
+1. **B5 − B6 is significant on both subsets** (+0.85 on frontier, +1.60 on
+   stage-1). That is the first row: *the verdict is **substrate-robust**; the
+   §M provenance gap becomes moot.* The headline's one significant comparison
+   — the central library beats the recovered-primitive channel — is the one
+   that replicates. **The provenance question in STATUS §M is therefore
+   settled: it does not matter which of the two subsets papers 3–5 ran on.**
+2. **B5 − B0 is null on both** (+0.40 ns on frontier, +0.00 ns on stage-1),
+   and the arm ordering flips (B0 > B5 on stage-1, B5 > B0 on frontier). That
+   is the third and fourth rows: *the paper-1 headline does not survive
+   replication; treat it as a correction* and *the library's advantage is
+   not uniform across substrates*. **The ranking "B5 beats everything",
+   including B0, does not replicate.** Only the B5-vs-B6 part does.
+
+**The cost axis flips with it.** The pre-registration made evals-per-solve a
+co-endpoint, and it is reported above: on stage-1 **B0 is nominally the
+cheapest arm** (318,792 evals/solve) and B5 is 320,513 — a 0.5 % tie, where
+on frontier B5 was **1.2× cheaper** than B0. The cost advantage does not
+survive the substrate change either.
+
+**What this is.** A scoping result, exactly as the pre-registration says it
+should be read ("read this as a scoping result, not a footnote"). The
+mechanism is real: the central library beats the recovered-primitive channel
+on every substrate, and it builds a better vocabulary (topsim 0.33 against
+0.14–0.15). What does not survive is the claim that the library beats a
+single agent with no library at all — on stage-1 it ties, and on the held-out
+eval split (roadmap §B1) it loses.
+
 ## Reproducing
 
 ```powershell
@@ -161,3 +243,10 @@ logs\plan_b3_stage1_4m.json` reports what is left).
 - The eval-split sweep (roadmap §B1) is the third leg: it asks whether the
   verdict holds on 400 genuinely unseen tasks, where ~99.5 % of a solve is
   an evolution solve and the library's cross-task reuse is currently 0 %.
+  **That sweep has since finished (2026-12-22)** and lands on the same
+  scoping verdict: B5 − B0 = −1.20 (ns) on evolution solves, with B5 needing
+  22 % *more* evals per solve than B0. See
+  [`2026-12-22_eval_split_sweep/`](../2026-12-22_eval_split_sweep/README.md).
+  (The cross-task reuse figure also moved: at 13M the eval-split library
+  reuses 1.00 abstractions across tasks per seed, against 0 in the 4M pilot —
+  the mechanism is alive on unseen tasks, it just buys no solves.)

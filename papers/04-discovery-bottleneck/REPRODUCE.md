@@ -2,9 +2,22 @@
 
 Every quantitative claim in `paper.md` is regenerable from the commands below.
 All pilots are **matched compute** (1M candidate-evaluations per seed), 5 seeds
-each; the primary metric is **test-exact solves on the 30-task frontier** —
-tasks solved *and* validated on the held-out test pairs (not train-only
-overfits). The four pilots are:
+each; the primary metric is **test-exact solves on the 30-task stage-1
+subset** — tasks solved *and* validated on the held-out test pairs (not
+train-only overfits). The four pilots are:
+
+> **Provenance (2026-12-24).** **The commands below were corrected.** They
+> previously passed `--subset frontier`, which would **not** reproduce the
+> frozen numbers: every attack log (`b5d_*`, `b5d-nm-*`, `b5a2_*`, `b5l1_*`,
+> `b5l1p_*`, `b5n_*`, and the B5 references `b5_1m_*`,
+> `b5-strongmdl_1m_*`, `b5_2m_*`) records `pool_size: 69` in its `start`
+> record, which is **stage-1's** pool; the frontier pool is 68. The rig reads
+> the active subset from `CLEBRAN_SUBSET`, and these sweeps did not export it.
+> **Leave `CLEBRAN_SUBSET` unset** — or set it to `stage1_subset` — and the
+> commands reproduce the frozen substrate. The `hard15` / `random15` arms are
+> their own 15-task subsets, as stated. This is the same relabelling the
+> paper itself carries; **no number changes**. Audit: `STATUS.md` §M;
+> `uv run python scripts/subset_provenance_audit.py`.
 
 | # | pilot | arm | kind of attack | frozen data |
 |---|---|---|---|---|
@@ -25,27 +38,31 @@ uv sync
 uv run pytest -q                       # harness + all experiment unit tests
 ```
 
-## 1. Frontier subset (30 tasks)
+## 1. The stage-1 subset (30 tasks) — the substrate for every headline number
 
 ```sh
-uv run python -m clebran.subset --frontier  # data/frontier_subset.json (25 D2 / 5 D3)
+uv run python -m clebran.subset   # data/stage1_subset.json (10 D1 / 15 D2 / 5 D3, 69 primitives)
 ```
 
-The 30-task frontier subset is the substrate for every headline number in this
-paper.
+Stage-1 is the **default** build — `clebran.subset` takes `--frontier` and
+`--eval` to build the *other* subsets, so the plain invocation is the one that
+reproduces the frozen numbers. The 30-task **stage-1** subset is the substrate
+for every headline number in
+this paper. **Do not export `CLEBRAN_SUBSET`** — the frontier subset is a
+different substrate and would not reproduce the frozen numbers.
 
 ## 2. Pilot #1 — failure-mode dreaming (B5D-NM)
 
 ```sh
-uv run python -m clebran.arms.run --arm B5D-NM-cons --subset frontier --budget 1000000 --seeds 1 2 3 4 5
-uv run python -m clebran.arms.run --arm B5D-NM-aggressive --subset frontier --budget 1000000 --seeds 1 2 3 4 5
-uv run python -m clebran.arms.run --arm B5 --subset frontier --budget 1000000 --seeds 1 2 3 4 5   # B5-1M control
+uv run python -m clebran.arms.run --arm B5D-NM-cons --budget 1000000 --seeds 1 2 3 4 5
+uv run python -m clebran.arms.run --arm B5D-NM-aggressive --budget 1000000 --seeds 1 2 3 4 5
+uv run python -m clebran.arms.run --arm B5 --budget 1000000 --seeds 1 2 3 4 5   # B5-1M control
 ```
 
 ## 3. Pilot #2 — heterogeneous fitness (B5-strongmdl)
 
 ```sh
-uv run python -m clebran.arms.run --arm B5-strongmdl --subset frontier --budget 1000000 --seeds 1 2 3 4 5 --mdl-lambda 1.5
+uv run python -m clebran.arms.run --arm B5-strongmdl --budget 1000000 --seeds 1 2 3 4 5 --mdl-lambda 1.5
 ```
 
 ## 4. Pilot #3 — task-subset specialization (B5-hard15, B5-random15)
@@ -58,7 +75,7 @@ uv run python -m clebran.arms.run --arm B5 --subset random15 --budget 1000000 --
 ## 5. Pilot #4 — novelty search (B5N)
 
 ```sh
-uv run python -m clebran.arms.run --arm B5N --subset frontier --budget 1000000 --seeds 1 2 3 4 5 --objective novelty
+uv run python -m clebran.arms.run --arm B5N --budget 1000000 --seeds 1 2 3 4 5 --objective novelty
 ```
 
 ## 6. Aggregation
@@ -73,12 +90,22 @@ reproduces the same tables byte-for-byte.
 
 ## Frozen data
 
-Every pilot's logs are committed to `logs/` (B5-1M and B5-2M as controls; the
-four pilot arms as `b5d_nm_1m_seed{1..5}.jsonl`,
-`b5d_nm_aggressive_1m_seed{1..5}.jsonl`,
-`b5_heterogeneous_1m_seed{1..5}.jsonl`,
-`b5_hard15_1m_seed{1..5}.jsonl`,
-`b5_random15_1m_seed{1..5}.jsonl`,
-`b5n_1m_seed{1..5}.jsonl`). The frozen log files are the **ground truth**;
+`logs/` is **gitignored and local-only** — it is not committed, and it is not
+complete either (see `STATUS.md` §M, "Data completeness"). The frozen
+*aggregates* under `experiments/` are the record; the raw logs are local. When
+they are present, the pilot logs are named:
+
+| arm | log files |
+|---|---|
+| B5-1M / B5-2M controls | `b5_1m_seed{1..5}.jsonl`, `b5_2m_seed{1..5}.jsonl` |
+| failure-mode dreaming (conservative) | `b5d-nm-cons_1m_seed{1..5}.jsonl` |
+| failure-mode dreaming (aggressive) | `b5d-nm-aggr_1m_seed{1..5}.jsonl` |
+| heterogeneous fitness | `b5-strongmdl_1m_seed{1..5}.jsonl` |
+| task-subset specialization | `hard15_b5_1m_seed{1..5}.jsonl`, `random15_b5_1m_seed{1..5}.jsonl` |
+| novelty search | `b5n_1m_seed{1..5}.jsonl` |
+
+(The structural-change attacks #5 and #6 — `b5l1_*`, `b5l1p_*`, `b5a2_*` — are
+reproduced by paper 3's `REPRODUCE.md`.) The frozen log files are the **ground
+truth**;
 `aggregate_menu.py` is a thin wrapper over the log format, and any change to it
 is a paper-level edit, not a re-run of the pilots.

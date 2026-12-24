@@ -1,0 +1,57 @@
+﻿==========================================================================
+1. CROSS-TASK REUSE - the library's own health check
+==========================================================================
+
+The pilot (B5, seed 1, 4M) mined 8 abstractions, used 1 (12.5%),
+and reused 0 across tasks. Does more budget start to produce reuse?
+
+  seed   mined  used  used%   reused-across-tasks   topsim
+     1      10     5   50.0%                   1   0.3676
+     2      10     3   30.0%                   1   0.1263
+     3       8     3   37.5%                   1   0.4402
+     4       6     1   16.7%                   1   0.3725
+     5      11     2   18.2%                   1   0.3523
+
+  mean abstractions mined      : 9.0
+  mean used                    : 2.8
+  mean cross-task reuse        : 1.00
+  mean topsim                  : 0.332
+
+  reference points for the same metric:
+    eval split, 4M pilot, B5 seed 1 : 0 reused across tasks (8 mined)
+    frontier, 4M, B5                : 0.15 reused across tasks
+
+==========================================================================
+2. TASK-FAMILY BREAKDOWN - by the solver-free tags
+==========================================================================
+
+  family                  tasks    B0    B5  B5-B0
+  ------------------------------------------------
+  size-change               129    15    14     -1
+  symmetry-repair           125     0     0     +0
+  other                     100     1     0     -1
+  recolour                   45     0     0     +0
+  object-count               24     5     5     +0
+
+  (a task carries several tags, so the columns sum to more than
+   the 400 tasks; the per-arm sets are the union over 5 seeds)
+
+  distinct tasks (not tag instances):
+    the split                          : 400
+    solved by at least one arm, any seed: 18
+    solved by NOBODY                   : 382   (95.5 % of the split)
+    tagged symmetry-repair or recolour : 170
+    ...of which solved by nobody       : 170
+
+  So the B0-vs-B5 contrast is made entirely inside the families
+  that are reachable at all; the rest of the split is a floor
+  that neither arm moves.
+
+  per-family solve RATE per seed (fraction of that family's tasks)
+  family                 B01   B02   B03   B04   B05   B51   B52   B53   B54   B55  
+  size-change            0.070 0.062 0.078 0.078 0.085 0.070 0.078 0.054 0.054 0.078
+  symmetry-repair        0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  other                  0.000 0.000 0.010 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  recolour               0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  object-count           0.167 0.125 0.208 0.167 0.125 0.083 0.083 0.083 0.083 0.208
+

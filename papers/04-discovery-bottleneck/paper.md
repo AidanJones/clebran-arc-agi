@@ -21,7 +21,7 @@ each through a different *kind* of mechanism (the practice pool, the fitness
 signal, the task pool, and the **objective**) — at 1M evals × 5 seeds each.
 **All four returned null.** Three of the four regress; the fourth degenerates.
 The cheapest reading is that *no mechanism operating inside the current
-DSL, interpreter, or fitness on this frontier will expand the central
+DSL, interpreter, or fitness on this **stage-1** subset will expand the central
 library's reach at 1M, regardless of which axis you vary*. The remaining
 bets on the menu — learned L1 as proposer (#5), operator self-modification
 (#6), the L3 evoker (#7) — all attack the problem by adding a *new
@@ -66,7 +66,7 @@ The result is informative because it says something specific about the rig,
 not just about a particular mechanism. We conclude:
 
 1. The bottleneck is real. Four attacks from four different axes failed, so
-   the rig has reached a saturation point on this frontier at 1M.
+   the rig has reached a saturation point on this **stage-1** subset at 1M.
 2. The bottleneck is *not* addressable by **redistributing budget inside
    the current DSL**. Each pilot tested a different kind of
    redistribution, and none paid off.
@@ -228,8 +228,8 @@ Three of the four regress, not just fail. The pattern is consistent: any
 mechanism that **redistributes budget across the same DSL** on the
 30-task stage-1 subset at 1M either matches B5 or regresses below B5. **No
 mechanism operating *inside* the current DSL, interpreter, or fitness on
-this frontier will expand B5's reach at 1M, regardless of which axis you
-vary.**
+this **stage-1** subset will expand B5's reach at 1M, regardless of which
+axis you vary.**
 
 The four attacks span the four kinds of variation that make sense *within*
 a fixed-DSL evolutionary loop. They are the natural menu: practice pool

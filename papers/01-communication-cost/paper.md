@@ -1,3 +1,18 @@
+> **Correction (2026-12-24).** The ranking reported in this paper is
+> **substrate-bound**, and two later re-measurements of the same contrast say so.
+> The eight-arm table in §3.3 was measured on the **frontier** subset only. Re-run
+> on **stage-1** (20 seeds × 4M evals) the same comparison gives **B5 − B0 = +0.00**
+> (se 0.32, p = 1.000); re-run on **ARC-AGI-1's held-out evaluation split** (5 paired
+> seeds × 13M evals) it gives **B5 − B0 = −1.20** (se 1.07) — a null on both. The
+> **B5 − B6** contrast, which is this paper's falsification, is *not* affected: it is
+> significant on the frontier (+0.85, ~2.2 se) *and* on stage-1 (+1.60, se 0.43,
+> p = 0.000). **No number in this paper changes**; the *scope* of its headline does.
+> The cost axis moves with it: B5 is the cheapest arm on the frontier (1.92M
+> evals/solve against B0's 2.33M) but needs **22% more** evaluations per solve on
+> the eval split. Audit: `STATUS.md` §M, §N, §U;
+> [`experiments/2026-12-13_b3_stage1_replication/`](../../experiments/2026-12-13_b3_stage1_replication/),
+> [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+
 # Abstract
 
 We ask whether bandwidth-limited communication between divergent agents — the
@@ -9,10 +24,16 @@ to 0.10% spread across 20 seeds. The baselines are strong enough that a null is
 trustworthy — a single population with the same total compute, an
 isolated-lineage ensemble, unconstrained and constrained channels over four
 payload types, and, critically, a single agent that grows a central abstraction
-library (a Stitch/DreamCoder-style control). On this substrate the central
+library (a Stitch/DreamCoder-style control). **On this substrate** the central
 library sits at the top of the ranking, and the only statistically significant
 comparison in the study is that it beats the strongest communicating arm by
-+0.85 evolution-phase solves (~2.2 standard errors). The multi-agent-with-channel
++0.85 evolution-phase solves (~2.2 standard errors). **That ranking is
+substrate-bound.** Re-measured on the stage-1 subset (20 seeds) and on the
+held-out evaluation split (5 seeds), the library-vs-single-population contrast
+is a null on both (+0.00, se 0.32; −1.20, se 1.07), while the
+library-vs-diverging-channel contrast stays significant everywhere it was
+measured (+0.85 on frontier, +1.60 on stage-1). The B5 lead is a
+within-distribution result; the falsification is not. The multi-agent-with-channel
 hypothesis is falsified by its own strongest control. Lineages *do* diverge
 (pairwise primitive Jaccard 0.57), but divergence is a *liability* for
 vocabulary quality: the single agent's mined library is more compositional
@@ -226,6 +247,16 @@ null, with B2 18% *more* expensive than B0 on cost. As before, only B5 has
 per-solve evals preserved; for the other arms evals/solve is the coarse
 4M/solved summary.
 
+> **Scoped (2026-12-24).** The cost axis is a **co-endpoint, and it flips with
+> the substrate.** On the held-out eval split (5 paired seeds × 13M evals) B0
+> needs **1,840,641** evals/solve and B5 needs **2,238,121** — B5 is **22% more
+> expensive** per solve, the reverse of the frontier ordering above. The *rank
+> order of the arms* still holds (both endpoints agree that B5 is not the most
+> expensive arm); what does not survive is the *direction of the B5-vs-B0 gap*.
+> So the sentence "B5 is the most cost-efficient arm" is a frontier-subset
+> statement, not a property of the library mechanism. Record:
+> [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+
 > **Corrected (2026-12-09).** The table this section used to carry was **not**
 > matched-subset. Its B5 and B5+planner rows came from the **stage-1** log
 > families (pool 69, where B5 solves 12.45/30) while the B0–B9 rows came from
@@ -272,6 +303,16 @@ every arm in the rig runs the same DSL, the same interpreter, the same
 pure-outcome fitness — and, for the six attacks below, the same 30 **stage-1**
 tasks (the rig's default subset; the runs behind this section record a
 69-primitive pool, not the frontier's 68 — see `STATUS.md` §M).
+
+> **Scoped (2026-12-24).** Two sentences above need their scope stated. "B5 sits
+> at the top of the frontier ranking" is true **of the frontier subset** and
+> false elsewhere: on stage-1 — the very substrate these six attacks ran on —
+> B5 − B0 = **+0.00** (se 0.32, p = 1.000), so on the attack substrate there is
+> **no library-reach advantage over a plain single population to expand**. That
+> *strengthens* the menu's verdict rather than weakening it: the six nulls below
+> are nulls on a substrate where the library was never ahead to begin with, and
+> no mechanism in the menu moved it. The cost claim is likewise a frontier-subset
+> claim (see §3.3). Audit: `STATUS.md` §N, §U.
 
 We attacked the discovery bottleneck six times, each through a different
 *kind* of mechanism — the practice pool, the fitness signal, the task
@@ -436,6 +477,31 @@ channel*, not that the library mechanism alone is what wins. The B5 − B6 contr
 that *is* significant compares the same library mechanism under centralisation
 versus divergence-plus-channel, which is exactly the falsification we claim.
 
+> **Updated (2026-12-24).** The caveat above was written when +0.40 was the only
+> evidence about B5 − B0. It is now measured on three substrates, and the
+> directional frontier lead does not survive either change of substrate:
+>
+> | substrate | n seeds | B5 − B0 (evolution solves) | verdict |
+> |---|---|---|---|
+> | frontier (this paper, 4M) | 20 | +0.40 | the headline; directional only |
+> | stage-1 (§B3, 4M) | 20 | **+0.00** (se 0.32, p = 1.000) | null |
+> | eval split (§B1, 13M) | 5 | **−1.20** (se 1.07) | null, direction against |
+>
+> The last row is a **negative-branch** result, and it is stated carefully: with
+> n = 5 and SE 1.07 the 95% interval on the paired delta is roughly ±3.0, so the
+> data are compatible with "B5 is 4 solves worse" and with "B5 is 1.8 solves
+> better". The **direction** is against B5; the **magnitude is not established**,
+> and a 20-seed replication would settle it. What is established is that the
+> B5-vs-B0 lead is a **within-distribution** result and must not be restated as a
+> general property of the library mechanism.
+>
+> The **B5 − B6** contrast is the opposite: +0.85 on frontier and **+1.60** on
+> stage-1 (se 0.43, p = 0.000). It is significant on both substrates it was
+> measured on, so the falsification — and only the falsification — is
+> substrate-robust. Audit: `STATUS.md` §N, §U;
+> [`experiments/2026-12-13_b3_stage1_replication/`](../../experiments/2026-12-13_b3_stage1_replication/),
+> [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+
 **What to keep, what to rethink.** The negative result has a positive corollary:
 the *library* design — the compression miner, the MDL pressure, the Stitch-style
 antiunification — is the component of `clebran` worth keeping, and B5 is a strong
@@ -469,16 +535,28 @@ a *do-nothing* control; both are developed in the companion paper.
 # 5. Limitations
 
 The result is scoped to one substrate (typed evolutionary program synthesis on
-ARC), one frontier subset, and matched budgets where solve counts are small (1–3
-evolution solves per seed). H3 is *partially confounded with AOS*: because AOS
+ARC) and matched budgets where solve counts are small (1–3 evolution solves per
+seed). It was *measured* on one subset — the frontier — and has since been
+re-measured on two others (stage-1 at 20 seeds, the held-out eval split at 5
+seeds); the falsification survives both, the B5-vs-B0 lead does not (above).
+H3 is *partially confounded with AOS*: because AOS
 regulates channel intake regardless of bandwidth, H3 may be untestable in this
 substrate rather than merely null. The B5 − B0 library-pool confound (above) is
 not yet controlled. The eval split of ARC was first touched on 2026-10-31, after
 this paper's experiments: a pilot (B5, one seed, all 400 eval tasks) solved five
-of them test-exact, three of them by evolution, and a multi-seed B0-vs-B5 sweep is
-in flight. That pilot is reported in the combined paper (§5.5) and changes no
-claim here — every result in this paper is a training-split result, and nothing
-below rests on the eval split. These bound the claim to
+of them test-exact, three of them by evolution. **The multi-seed B0-vs-B5 sweep
+on that split is now done** (5 paired seeds × 13M evals, 10 of 10 runs, 0
+failed): **B5 − B0 = −1.20 evolution solves** (se 1.07), a null with the
+direction against B5, and **B5 needs 22% more evaluations per solve** than B0
+there. That sweep **changes no number in this paper** — every result here is a
+training-split result — but it *does* scope the headline: the B5-vs-B0 lead is
+within-distribution, and the B5-vs-B6 falsification survives on every substrate
+it was measured on. The pilot and the sweep are reported in the combined paper
+(§5.5, §5.6) and frozen at
+[`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/)
+and
+[`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+These bound the claim to
 what it is: at matched compute, on this substrate, a central library
 significantly beats divergent constrained communication, and the divergence tax
 is the mechanism.
@@ -496,6 +574,16 @@ payload types; and divergence, though real, degrades vocabulary quality rather
 than improving it. Communication is a transport mechanism, not a discovery
 mechanism, and in this substrate transport does not pay back the cost of
 dividing the compute.
+
+Two later re-measurements of the same contrast sharpen that conclusion without
+changing it. On stage-1 and on the held-out eval split, the central library
+**stops** beating a plain single population (+0.00, se 0.32; −1.20, se 1.07) —
+so the library's *lead* is a within-distribution effect — while the
+library-vs-diverging-channel contrast **holds** on stage-1 (+1.60, se 0.43,
+p = 0.000). The falsification is therefore the substrate-robust part of this
+paper, and the ranking table in §3.3 is the substrate-bound part. What survives
+across three substrates is the claim the paper was written to make: *diverging
+lineages pay a tax that no channel repays*.
 
 The follow-on sweep of the discovery-bottleneck menu (§3.6) closes the
 same way. Six concrete attacks on whether any mechanism *inside* the

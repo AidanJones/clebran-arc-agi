@@ -9,6 +9,23 @@
 > headline ranking is frontier throughout and is unaffected, but its cost-axis
 > table was cross-subset and has been replaced with a matched frontier table
 > (paper 1 §3.3). Audit: `STATUS.md` §M; `uv run python scripts/subset_provenance_audit.py`.
+>
+> **Correction (2026-12-24).** The **central-library ranking reported here is
+> substrate-bound**, and two later re-measurements of the same contrast scope it.
+> The eight-arm table in §3 was measured on the **frontier** subset only. Re-run
+> on **stage-1** (20 seeds × 4M evals) the same comparison gives **B5 − B0 =
+> +0.00** (se 0.32, p = 1.000); re-run on **ARC-AGI-1's held-out evaluation
+> split** (5 paired seeds × 13M evals) it gives **B5 − B0 = −1.20** (se 1.07).
+> The library-vs-single-population lead is a **within-distribution** result. The
+> **B5 − B6** contrast — the falsification this paper is built on — is *not*
+> affected: significant on the frontier (+0.85, ~2.2 se) **and** on stage-1
+> (+1.60, se 0.43, p = 0.000). The cost axis moves with the substrate: B5 is the
+> cheapest arm on the frontier but needs **22% more** evaluations per solve on the
+> eval split. **No number in this paper changes**; the *scope* of its headline
+> does. The eval-split sweep that §5.5 called "in flight" has landed — see §5.6.
+> Audit: `STATUS.md` §N, §U;
+> [`experiments/2026-12-13_b3_stage1_replication/`](../../experiments/2026-12-13_b3_stage1_replication/),
+> [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
 # Abstract
 
 `clebran` is a small, fully-instrumented substrate for testing
@@ -28,7 +45,15 @@ agent that grows a central abstraction library (B5, a
 Stitch/DreamCoder-style learner) is the best arm; the only
 statistically significant comparison in the study is that it
 beats the recovered-primitive channel by **+0.85 evolution-phase
-solves (~2.2 standard errors)**. Lineages *do* diverge (pairwise
+solves (~2.2 standard errors)**. **That ranking is
+substrate-bound.** Re-measured on the stage-1 subset (20 seeds)
+and on the held-out evaluation split (5 seeds), the
+library-vs-single-population contrast is a null on both (+0.00,
+se 0.32; −1.20, se 1.07) while the library-vs-diverging-channel
+contrast stays significant on every substrate it was measured on
+(+0.85 on frontier, +1.60 on stage-1). The B5 lead is a
+within-distribution result; the falsification is not. Lineages
+*do* diverge (pairwise
 primitive Jaccard 0.57 ± 0.10), but divergence is a *liability* for
 vocabulary quality: B5's mined library is more compositional
 (topographic similarity 0.33 vs 0.14) and more cross-task-reused
@@ -36,17 +61,18 @@ vocabulary quality: B5's mined library is more compositional
 payload types, because adaptive operator selection self-regulates
 a failing channel regardless of bandwidth. *Communication is a
 transport mechanism, not a discovery mechanism.* A follow-on
-sweep of the *discovery-bottleneck menu* — four concrete
+sweep of the *discovery-bottleneck menu* — six concrete
 attacks on whether any mechanism *inside* the central learner
 itself can expand its frontier (failure-mode dreaming,
 heterogeneous fitness, task-subset specialization, novelty
-search) — returns null at 1M × 5 seeds each, with the most
-aggressive failure-mode variant regressing at p = 0.007. The
+search, then a learned L1 as proposer and operator
+self-modification) — returns null at 1M × 5 seeds each, with
+the most aggressive failure-mode variant regressing at p = 0.007. The
 cheapest reading is that no mechanism operating inside the
-current DSL/interpreter/fitness on this frontier will expand
-B5's reach at 1M, regardless of which axis you vary; the
-remaining bets all attack the problem by adding a new
-dimension the lineage can search, rather than redistributing
+current DSL/interpreter/fitness **on the 30-task stage-1
+subset** will expand B5's reach at 1M, regardless of which axis
+you vary; the remaining bets all attack the problem by adding a
+new dimension the lineage can search, rather than redistributing
 budget across the same DSL. **The transport side of clebran is
 solved; the discovery side is open.**
 
@@ -96,8 +122,10 @@ helps nor hurts at scale. The 5-seed pilot's "B5 alone wins
 by 1.0" was a small-sample effect. The planner is exactly
 what ARC-AGI-3 was designed to test
 (arXiv:2603.24621, *Modeling* is one of four required
-capabilities), and the clebran typed-IR substrate and
-library-mining mechanism transfer directly.
+capabilities), and the clebran typed-IR substrate transfers
+directly; the library-mining mechanism transfers with the scoping
+caveat in §6 — it is a compression operator, not a generalisation
+operator.
 
 **The contribution.** A falsification (paper 1), a reorientation
 (paper 2), and a substrate-integrated world-modeling direction
@@ -209,7 +237,13 @@ central abstraction library (B5) is the best arm**; the only
 statistically significant comparison in the study is that it
 beats the recovered-primitive channel by **+0.85 evolution-phase
 solves (~2.2 standard errors)**. The multi-agent-with-channel
-hypothesis is falsified by its own strongest control.
+hypothesis is falsified by its own strongest control. **The ranking
+is substrate-bound** (see the 2026-12-24 correction at the head of
+this paper): on stage-1 the library-vs-single-population contrast is
++0.00 (se 0.32) and on the held-out eval split it is −1.20 (se 1.07),
+while the library-vs-diverging-channel contrast holds on stage-1
+(+1.60, p = 0.000). The falsification is substrate-robust; the
+*lead* is not.
 
 **The ranking (20 seeds × 4M, evolution-phase solves /30).**
 
@@ -223,6 +257,14 @@ hypothesis is falsified by its own strongest control.
 | B2 — fragment channel | 1.60 ± 0.99 |
 | B8 — curriculum, constrained | 1.60 ± 0.75 |
 | B1 — isolated | 1.45 ± 0.94 |
+
+**This ordering is a frontier-subset result.** It was re-measured on two
+other substrates and does not survive either: on **stage-1** (20 seeds) the
+same eight arms give **B5 − B0 = +0.00** (se 0.32, p = 1.000) and on the
+**held-out eval split** (5 paired seeds) **B5 − B0 = −1.20** (se 1.07). The
+*B5 − B6* contrast is the one that holds: +0.85 on frontier and **+1.60** on
+stage-1 (se 0.43, p = 0.000). Everything below this table is read against
+that scope. Audit: `STATUS.md` §N, §U.
 
 **Three forces explain the ranking.** Splitting compute is
 expensive (three isolated lineages at 1.45 fall well short of
@@ -266,7 +308,10 @@ are the parts to rethink. The measurement rig is the asset.
 **The discovery bottleneck — six concrete nulls at 1M (2026-09-24 → 2026-10-16).**
 Paper 1 establishes that the central library sits at the top of
 the matching-compute ranking and that no multi-agent channel
-beats it. The natural follow-up is to ask whether any mechanism
+beats it. (On stage-1 — the substrate these attacks ran on — it sits
+*level* with a plain single population: B5 − B0 = +0.00, se 0.32. So there
+was no library-reach advantage on that substrate to expand in the first
+place.) The natural follow-up is to ask whether any mechanism
 *inside* the central learner itself — anything other than "more
 compute on the same DSL" — can expand B5's frontier. We attacked
 that question six times, each through a different *kind* of
@@ -289,10 +334,11 @@ B5N novelty arm at −8.20 mean solves (degeneration). The two
 structural-change pilots (#5 via A1 + A3, #6 via A2) tie within
 seed-level noise on every metric. The pattern across all six is
 that **no mechanism operating inside the current
-DSL/interpreter/fitness on this frontier will expand B5's reach
-at 1M, regardless of which axis you vary, and adding a *new
-dimension* the lineage can search (a learned L1, a self-modifying
-operator pool) also does not help.** Even B5-4M (15 seeds, 2× per-task
+DSL/interpreter/fitness on the 30-task stage-1 subset will expand
+B5's reach at 1M, regardless of which axis you vary, and adding a
+*new dimension* the lineage can search (a learned L1, a
+self-modifying operator pool) also does not help.** Even B5-4M (15
+seeds, 2× per-task
 compute) fails to solve any test-exact task in the hard15 subset;
 the only frontier "solves" on hard15 are train-only overfits on
 `1f85a75f`, which the held-out test pairs catch.
@@ -518,7 +564,7 @@ target. The Hamming metric is too coarse for many ARC tasks.
 | B5+planner (L=2, 500K) | **10.00** | **3.00** | 9.67 | 1.70 |
 | B5+planner (L=1, 1M) | **10.00** | **3.00** | 9.67 | 2.03 |
 
-B5+planner ties B5 at the 10/30 frontier-subset ceiling, with
+B5+planner ties B5 at the 10/30 **stage-1**-subset ceiling, with
 +0.33 evolution-phase solves and 1 unique task B5 misses. The
 planner-seeded programs are slightly longer (2.0 vs 1.6
 statements), which is the cost of carrying a non-trivial
@@ -605,12 +651,14 @@ program-length budget from 3 to 5-7.
   *taking up a slot in the initial population*.
 
 **The next push.** Four follow-ups are the most directly
-productive: (i) the **20-seed 4M-eval B5+planner frontier
-sweep** is currently running in the background (6 of 30
-runs complete at the time of writing, ETA ~06:00) — it
-will turn the directional ~1.8 SE result at 5 seeds into
-a 2+ SE rejection (or fail to, which is also publishable);
-(ii) an object-aware distance metric that scores primitives
+productive: (i) the **20-seed 4M-eval B5+planner sweep** has since
+**completed, and its result is a null** — B5 12.45 ± 1.15 vs B5+planner
+12.35 ± 0.99, mean delta −0.10, t = 0.26 (reported just above, and in
+paper 3 §5). The directional ~1.8 SE result at 5 seeds did **not**
+become a 2+ SE rejection; it became a parity. (The sweep ran on
+**stage-1**, not on the frontier named here — see `STATUS.md` §M, item 1.
+The remaining follow-ups are therefore: (ii) an object-aware
+distance metric that scores primitives
 on structural match rather than cell-wise Hamming, which
 would raise the planner's iterative solve rate; (iii)
 **re-arc-generated trace candidates** — re-arc's per-task
@@ -635,8 +683,9 @@ model that represents how the environment works and can predict
 the results of unseen actions." The clebran L2 planner is
 exactly that: a model (the clebran interpreter) that predicts
 the results of unseen actions, used to plan. The clebran
-typed-IR substrate and library-mining mechanism transfer
-directly.
+typed-IR substrate transfers directly; the library-mining
+mechanism transfers with the scoping caveat in §6 — it is a
+compression operator, not a generalisation operator.
 
 See [`papers/03-world-modeling/`](../03-world-modeling/) for
 the full paper, the reproduction commands, and the frozen data.
@@ -686,7 +735,7 @@ solves swamped the contrast. On the eval split ~99.5% of any solve is
 an evolution solve, so the comparison is between *evolution with the
 library* and *evolution without it* — the mechanism's own question,
 with almost no contamination. A multi-seed B0-vs-B5 sweep at 13M
-evaluations per run is in flight.
+evaluations per run was launched; **it has since landed — see §5.6.**
 
 **What this does not claim.** One arm, one seed, the cheapest budget:
 no statistical claim, no arm comparison, and no claim about the eval
@@ -697,7 +746,72 @@ across tasks**, against 15% cross-task reuse on the training frontier.
 If that holds across seeds, the answer to "does the library transfer?"
 is about the *mechanism*, not about the task distribution.
 
+> **Resolved (2026-12-22).** It did not hold across seeds, and the answer came
+> out the other way: cross-task reuse *rose* on the eval split (1.00 per seed
+> against the pilot's 0) and B5 still lost the contrast. §5.6.
+
 Frozen: [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
+
+## 5.6 Postscript (2026-12-22): the eval-split sweep answers the question
+
+The pilot above was one arm, one seed, the cheapest budget. The sweep that
+followed is **complete**: B0 vs B5, **5 paired seeds × 13M candidate-
+evaluations per run**, all 400 eval tasks, the full 160-primitive registry.
+**10 of 10 runs, 0 failed**, 9 h 28 min end to end. It is the first
+matched-compute contrast on genuinely unseen tasks, and it is a **null with
+the direction against the library**.
+
+| arm | solved | phase-1 | evolution | test-exact | evals/solve (evo) |
+|---|---|---|---|---|---|
+| B0 | 9.80 ± 1.30 | 2.40 ± 0.55 | **7.40 ± 1.67** | 8.80 ± 1.10 | 1,840,641 |
+| B5 | 8.60 ± 1.52 | 2.40 ± 0.55 | **6.20 ± 1.64** | 8.20 ± 1.30 | 2,238,121 |
+
+Paired delta (B5 − B0, evolution solves): **−1.20**, per seed
+[0, +2, −4, −3, −1], sd 2.39, SE 1.07, n = 5. B5 is ahead in **one seed of
+five**. The two arms are exactly level on the phase-1 closure (2.40 each),
+which is what makes the evolution contrast the right one to read.
+
+**The answer to the pilot's open question.** The pilot's number to watch was
+cross-task reuse: 0, against 15% on the training frontier. It *did* hold
+up — and worse than the pilot suggested. At 13M the eval-split library mines
+9.0 abstractions, uses 2.8 (30.5%), and reuses **1.00 across tasks** per
+seed, above the frontier library's 0.15 at 4M, with the same compositional
+quality (topsim 0.332 vs 0.33). So the mechanism is **alive on unseen tasks**
+— the library is real, compositional and genuinely reused across tasks — and
+it **buys no solves**. The library is a *compression* operator, not a
+*generalisation* operator; that was §B1's pre-registered hypothesis, and the
+negative branch was the pre-registered "most useful scoping result
+available".
+
+**The cost axis flips.** Paper 1 had B5 as the *most* cost-efficient arm on
+the frontier (1.92M evals/solve against B0's 2.33M). Here B5 needs **22%
+more** evaluations per solve. The cost axis is a co-endpoint, and it moves
+with the substrate.
+
+**What the eval split actually is.** Only **18 of the 400 eval tasks (4.5%)**
+were solved by anyone, by either arm, on any seed; 382 (95.5%) are a floor
+neither arm moves, and all 170 tasks tagged symmetry-repair or recolour are
+among them. The whole B0-vs-B5 contrast is made inside the two reachable
+families (`size-change`, 129 tasks; `object-count`, 24), where the two arms
+sit within one task of each other per seed. The eval split is therefore not
+merely "harder" than the training subsets — at 33k evals per task it is
+*mostly out of reach*, and the reachable part is where the arms are
+indistinguishable.
+
+**How much is established.** n = 5 with SE 1.07 gives a 95% interval of
+roughly ±3.0 on the paired delta, so the data are compatible with "B5 is 4
+solves worse" and with "B5 is 1.8 solves better". The **direction** is
+against B5; the **magnitude is not established**, and a 20-seed replication
+would settle it. The eval split is also not *solved* — 9.8 of 400 tasks is
+2.5% — and the compositional-OOD split (§B2) is a separate question, still
+open.
+
+**What this does not change.** No number in papers 1–3 moves. What it changes
+is their *scope*: the central library's advantage over a plain single
+population is a **within-distribution** result, while its advantage over a
+*diverging channel* is substrate-robust (+0.85 on frontier, +1.60 on
+stage-1). See `STATUS.md` §U; frozen at
+[`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
 
 # 6. Synthesis
 
@@ -711,6 +825,13 @@ beats the recovered-primitive channel. Divergence is real but
 across all four payloads because adaptive operator selection
 self-regulates a failing channel. *Communication is a
 transport mechanism, not a discovery mechanism.* (Paper 1.)
+**This is the substrate-robust half of the result**: the
+library-vs-diverging-channel contrast holds on frontier (+0.85,
+~2.2 se) and on stage-1 (+1.60, se 0.43, p = 0.000). The
+library-vs-single-population lead does **not** (+0.40 on
+frontier, +0.00 on stage-1, −1.20 on the eval split), so the
+library's *lead* is within-distribution and the falsification is
+not. (Paper 1, §5.6; §U.)
 
 **No mechanism inside the central learner expands its frontier
 at 1M, either.** Four concrete attacks on the discovery
@@ -720,8 +841,8 @@ specialization (the task pool), novelty search (the objective)
 — all return null at 1M × 5 seeds, with the most aggressive
 failure-mode variant regressing at p = 0.007. The cheapest
 reading is that **no mechanism operating inside the current
-DSL/interpreter/fitness on this frontier will expand B5's reach
-at 1M, regardless of which axis you vary.** The remaining bets
+DSL/interpreter/fitness on the 30-task stage-1 subset will expand
+B5's reach at 1M, regardless of which axis you vary.** The remaining bets
 in the menu all attack the problem by adding a *new dimension*
 the lineage can search — learned L1 as proposer, operator
 self-modification, the L3 evoker — rather than redistributing
@@ -751,7 +872,14 @@ budget (20 seeds: 12.45 ± 1.15 vs 12.35 ± 0.99, mean delta
 solve" was a small-sample effect. The
 world-modeling direction is exactly what ARC-AGI-3 was
 designed to test, and the clebran typed-IR substrate and
-library-mining mechanism transfer directly. (Paper 3.)
+library-mining mechanism transfer directly — with one scoping
+caveat. The **substrate** transfers; the **library-mining
+mechanism's reach** does not transfer past the training
+distribution: measured twice for generalisation, it is null
+against a plain single population on stage-1 (B5 − B0 = +0.00,
+se 0.32) and on the held-out eval split (−1.20, se 1.07). It
+is a *compression* operator, not a *generalisation* operator.
+(Paper 3; §5.6.)
 
 **Methodological lessons that recur across all three papers.**
 
@@ -856,13 +984,20 @@ order of immediacy.
    against ARC-AGI-1's held-out evaluation split (postscript §5.5)
    found a deep but floor-free split: the phase-1 closure closes 0.5%
    of eval tasks against ~30% of training tasks, and evolution solves
-   three unseen tasks at 7.4k evaluations per task. The multi-seed
-   B0-vs-B5 sweep at 13M evaluations per run is in flight. Because
-   ~99.5% of an eval solve is an evolution solve, this is the cleanest
+   three unseen tasks at 7.4k evaluations per task. **The multi-seed
+   B0-vs-B5 sweep at 13M evaluations per run has since landed
+   (2026-12-22) and answered the question** — §5.6: **B5 − B0 = −1.20**
+   evolution solves (se 1.07, n = 5), a null with the direction against
+   the library, and B5 22% more expensive per solve. Because
+   ~99.5% of an eval solve is an evolution solve, this was the cleanest
    test yet of whether the central library's advantage is a
    *generalisation* mechanism or a within-distribution compression
-   effect. See [`roadmap.md`](../../roadmap.md) §B1 and
-   [`experiments/2026-10-31_eval_split_pilot/`](../../experiments/2026-10-31_eval_split_pilot/).
+   effect, and the answer is **within-distribution compression**. What
+   remains open is the magnitude (a 20-seed replication would settle
+   it) and the **compositional-OOD split (§B2)**, which is a separate
+   question and is now a prerequisite rather than a parallel item. See
+   [`roadmap.md`](../../roadmap.md) §B1 and
+   [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
 
 # References
 
@@ -895,9 +1030,14 @@ bibliography. The most-cited works across the three papers:
 
 # Per-paper pointers
 
+This combined paper summarises papers 1–3. Papers 4 and 5 stand alone as
+separate focused papers and are not summarised here.
+
 | paper | directory | full paper |
 |---|---|---|
 | 1. Communication cost | [`../01-communication-cost/`](../01-communication-cost/) | [`paper.md`](../01-communication-cost/paper.md) |
 | 2. How you learned it | [`../02-how-you-learned-it/`](../02-how-you-learned-it/) | [`paper.md`](../02-how-you-learned-it/paper.md) |
 | 3. World modeling | [`../03-world-modeling/`](../03-world-modeling/) | [`paper.md`](../03-world-modeling/paper.md) |
+| 4. Discovery bottleneck (standalone) | [`../04-discovery-bottleneck/`](../04-discovery-bottleneck/) | [`paper.md`](../04-discovery-bottleneck/paper.md) |
+| 5. Open-world adaptation (standalone) | [`../05-open-world/`](../05-open-world/) | [`paper.md`](../05-open-world/paper.md) |
 | Long-form archive | [`paper-source/`](paper-source/) | the 53-page write-up this combined paper summarises |

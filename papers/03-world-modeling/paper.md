@@ -53,8 +53,11 @@ KnnL1 characterization) and the planner-as-substrate (the L2
 planner can be reused outside the B5 integration); the
 B5+planner integration specifically is a null result at scale. The world-modeling direction is exactly what
 ARC-AGI-3 (arXiv:2603.24621) was designed to test, and the
-clebran typed-IR substrate and library-mining mechanism transfer
-directly.
+clebran typed-IR substrate transfers directly. The
+library-mining mechanism transfers with one caveat: it is a
+*compression* operator rather than a *generalisation* operator,
+so its demonstrated reach is within-distribution (B5 − B0 = +0.00
+on stage-1, −1.20 on the held-out eval split).
 
 # 1. Introduction
 
@@ -1046,6 +1049,16 @@ actions." The clebran L2 planner is exactly that: a model
 actions, used to plan. The substrate is ARC-AGI-1; the
 direction transfers to ARC-AGI-3 with no substrate change.
 
+> **Scoped (2026-12-24).** The *substrate* transfers as stated. The
+> **library-mining mechanism's reach does not**: it is a *compression*
+> operator, not a *generalisation* operator. Measured twice for generalisation
+> it is null against a plain single population — **B5 − B0 = +0.00** (se 0.32,
+> p = 1.000) on stage-1 at 20 seeds, and **−1.20** (se 1.07, n = 5) on
+> ARC-AGI-1's held-out evaluation split. So the demonstrated reach of the
+> library is **within-distribution**. Audit: `STATUS.md` §N, §U;
+> [`experiments/2026-12-13_b3_stage1_replication/`](../../experiments/2026-12-13_b3_stage1_replication/),
+> [`experiments/2026-12-22_eval_split_sweep/`](../../experiments/2026-12-22_eval_split_sweep/).
+
 # 5. Limitations
 
 **Sample size.** The 4M-eval sweep is **20 seeds** (matching
@@ -1089,7 +1102,12 @@ rate is the planning ceiling with the current candidate set.
 (typed evolutionary program synthesis on ARC-AGI-1, 30-task
 stage-1 subset). Transfer to ARC-AGI-3, to neural program
 synthesis, or to other DSL settings is an empirical question
-for each.
+for each. The **library-mining mechanism's reach** has been
+measured for generalisation twice and is **within-distribution**:
+B5 − B0 = **+0.00** (se 0.32, p = 1.000) on stage-1 at 20 seeds and
+**−1.20** (se 1.07, n = 5) on ARC-AGI-1's held-out evaluation split.
+It is a *compression* operator, not a *generalisation* operator
+(`STATUS.md` §N, §U).
 
 **The L1 baseline is the wrong model class.** The 0% OOD
 exact-match / 5% in-distribution exact-match k-NN result is a
@@ -1187,8 +1205,11 @@ but-slow interpreter as the planner's rollout engine. Re-arc-
 generated trace candidates and object-aware distance are the
 natural supporting improvements; the direction is exactly what
 ARC-AGI-3 (arXiv:2603.24621) was designed to test, and the
-clebran typed-IR substrate and library-mining mechanism transfer
-directly.
+clebran typed-IR substrate transfers directly. The
+library-mining mechanism transfers with one caveat: it is a
+*compression* operator rather than a *generalisation* operator,
+so its demonstrated reach is within-distribution (B5 − B0 = +0.00
+on stage-1, −1.20 on the held-out eval split).
 
 The novelty-search follow-up (paper 1, §3.6.4) closed the same
 menu with the same outcome, and the remaining bets on the

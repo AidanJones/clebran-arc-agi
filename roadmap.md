@@ -251,7 +251,8 @@ findings shaped the design:
   33k evals/task gives ~12 evolution solves per seed for B5 against far
   fewer for B0 (on training, B5 solved 5.5× B0's count at 4M).
 
-**Running:** B0 + B5, 5 seeds, all 400 eval tasks, **13M evals/run
+**Launched 2026-11-01, completed 2026-12-22:** B0 + B5, 5 seeds, all 400
+eval tasks, **13M evals/run
 (33k/task)**, ~3.4 h per run, 4 workers (~10 h wall-clock). The 13M
 budget is a measurement-driven choice, not the headline-matched 53M
 (13.7 h/run): it is enough to separate the arms, and every run is
@@ -359,12 +360,32 @@ otherwise write `b5_4m_seed<N>.jsonl`, overwriting the 15 frozen stage-1
 B5-4M logs that define the hard15 subset. Record:
 [`experiments/2026-12-13_b3_stage1_replication/`](experiments/2026-12-13_b3_stage1_replication/).
 
+**Completed 2026-12-19** (launched 2026-12-16). 160 runs (8 arms × 20 seeds ×
+4M evals), compute audit
+passed at 0.01 % eval spread. **The ordering does not survive the substrate
+change.** The stage-1 order is `B0 > B5 > B1 > B2 > B7 > B8 > B9 > B6`, against
+paper 1's frontier order `B5 > B0 > B7 > B6 > B9 > B8 = B2 > B1`. Read as the
+pre-registration framed it:
+
+| contrast | frontier (paper 1) | stage-1 (§B3) | reading |
+|---|---|---|---|
+| **B5 − B6** | +0.85 (~2.2 se) | **+1.60** (se 0.43, p = 0.000) | **significant on both → the verdict is substrate-robust** |
+| B5 − B0 | +0.40 (ns) | +0.00 (se 0.32, p = 1.000) | the *library-vs-single-agent* lead is null |
+
+So the falsification (a central library beats a diverging channel) holds, and
+the **§M provenance gap is moot**. The corollary is the scoping result the
+pre-registration predicted: the *ranking* is not the claim; the **B5 − B6**
+contrast is. Frozen analysis:
+[`experiments/2026-12-13_b3_stage1_replication/analysis.txt`](experiments/2026-12-13_b3_stage1_replication/analysis.txt);
+`STATUS.md` §N.
+
 **Expected payoff if positive.** The headline is substrate-robust, and the
-§M provenance gap becomes moot.
+§M provenance gap becomes moot. *(This branch is the one that happened.)*
 
 **Expected payoff if null on stage-1.** The verdict is **closure-dependent**
 — the library wins where the frontier is contested. A scoping result that
-reframes paper 1's headline, to be reported as such.
+reframes paper 1's headline, to be reported as such. *(Not the branch that
+happened: B5 − B6 was significant on both substrates.)*
 
 ### B4. Harder-but-learnable bands (medium, ~days)
 
